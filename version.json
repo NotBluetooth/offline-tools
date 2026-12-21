@@ -1,6 +1,6 @@
 {
-  "version": "4.2.70",
-  "cache": "offline-v4.2.70",
+  "version": "4.2.71",
+  "cache": "offline-v4.2.71",
   "files": [
     "./",
     "./index.html",
@@ -226,12 +226,12 @@
     "./manifest.json": "07af9a5376a7452d2aeed7908fbd656252fef1d00902b2de2107183024430bd6",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
-    "./game.html": "bbfc9c88608bb2d78c597c2c433f890c1d20188c863b5166b56f9264dbfd71db",
+    "./game.html": "aea24454d4ef03c8269def848cb955fa9c9f899606512b3461922e28f16023a4",
     "./games.html": "026e41b101baec934f6b1cb0690b6a383690a6223bb6a2dea3f696e75b0a0db2",
     "./tools.html": "4425f7a4d718436fa42ffb178ddbf504e1e51b052ae93040026f59a55ab3a335",
     "./qr.js": "fafccd31aa8e9e440c42ad793f681339bb66c24f5527a7cec3f8bf5b57349732",
     "./update.html": "361d0fc1ea4a1dc9f52893181ca081300f96954a72bd71b5c22fcc71ec63bbdd",
-    "./update.js": "9cdc3a29e1cafba2cbe209e544a2ddb305a22afe1edda5a6e545d18315dbeae9",
+    "./update.js": "e1b962045c4e5c301a8f6279f93a788cf94bd2169659f0a05f80de89794d0d42",
     "./connect.html": "cb10f2e0ef843ae37d31e0a4165fde653f606e75f986d621c23b126217e3d6ef",
     "./versus.html": "fbe45d2cc16b5077e5a3ca304c829905a85a0b357a06a3e76421cf39a65c7e39",
     "./privacy.html": "2bad0ad0c82e558270317bb708616a915461d1234bfaa83430a1520655a9a3ba",
