@@ -375,6 +375,14 @@ html[data-sc-layout="portrait"] #starGame.sc457-wide .foot{position:absolute!imp
 #starGame .sc456-layer[data-field="1"] .sc456-event-route{font-size:16px;line-height:1.25}
 #starGame .sc456-layer[data-field="1"] .sc456-notice{font-size:15px;line-height:1.3}
 #starGame .sc456-detail{box-sizing:border-box;max-width:640px;border-color:#7993a8;background:#102333;box-shadow:0 3px 18px #0009}
+#starGame .sc456-parts{text-align:center;color:#ffe3a2;font-weight:800;white-space:pre;border-top:1px solid #425a70;line-height:1.3}
+#starGame .sc456-alert{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;background:#0b1929ed;border:1px solid currentColor;border-radius:7px;text-align:center;font-size:14px;font-weight:800;padding:3px 6px;white-space:pre-line;overflow-wrap:anywhere}
+#starGame .sc456-layer[data-field="1"] .sc456-event{gap:1px;padding:3px 5px}
+#starGame .sc456-layer[data-field="1"] .sc456-event-route{font-size:14px}
+#starGame .sc456-layer[data-field="1"] .sc456-event-time{font-size:14px!important;color:#ffebb1}
+#starGame .sc456-layer[data-narrow="1"][data-field="1"] .sc456-event-title{font-size:14px!important}
+#starGame .sc456-layer[data-narrow="1"][data-field="1"] .sc456-status,#starGame .sc456-layer[data-narrow="1"][data-field="1"] .sc456-hp{font-size:12px}
+#starGame .sc456-layer[data-field="1"] .sc456-main{grid-template-columns:minmax(85px,1fr) minmax(0,auto);gap:2px 4px}
 #starGame .sc459-tabs{display:flex;gap:4px;margin:0 0 9px;flex-wrap:wrap}
 #starGame .sc459-tabs button{background:#233b4e;color:#e4eef6;border:1px solid #658095;font:700 14px system-ui,sans-serif;border-radius:5px;min-height:44px;flex:1;pointer-events:auto;padding:6px;touch-action:manipulation}
 #starGame .sc459-tabs button[aria-selected="true"]{background:#e0eeed;color:#122b38;border-color:#e0eeed}
@@ -7542,7 +7550,16 @@ function ft05Scatter(a,damage){if(!ft||ft.phase!=='field'||a.death||damage<=0)re
  if(total>0&&used<Math.floor(total*.06)&&Math.random()<chance){let budget=Math.floor(total*.06)-used;let n=Math.min(budget,damage>=3?2:1);while(n-->0){const keys=POWER_KEYS.filter(k=>a.levels[k]>1&&(lost[k]||0)<Math.ceil((a.levels[k]+(lost[k]||0))*.20));if(!keys.length)break;const k=ftRand(keys);a.levels[k]--;lost[k]=(lost[k]||0)+1;ft05ScatterItem(a,k);count++;}}
  const parts=Object.entries(a.parts).filter(([k,v])=>v.length&&!a.built.includes(k));let partLost=false;if(parts.length&&Math.random()<clamp(.34-def*.009-turn*.002,.035,.34)){const [k,arr]=ftRand(parts),i=Math.floor(Math.random()*arr.length),part=arr.splice(i,1)[0];if(!arr.length)delete a.parts[k];ft05ScatterItem(a,'part',{sword:k,part});partLost=true;}
  if(count||partLost){a.max=ftStats(a).max;a.hp=Math.min(a.hp,a.max);if(a.id===0)ftApply();if(a.zone===ft.zone){ring(a.x,a.y,43,'#ffe09c',.24);sfx('pickup',{x:a.x,rare:partLost});}}return count;}
-ftDrop=function(a){const k=a.ftKiller;let stolen=0,parts=0;for(const [kind,arr] of Object.entries(a.parts))for(const part of arr){if(k&&ftPart(k,{sword:kind,part}))parts++;else ft05ScatterItem(a,'part',{sword:kind,part});}a.parts={};a.built=[];a.sword=null;const used=POWER_KEYS.reduce((n,key)=>n+(a.scatterLost?.[key]||0),0),base=ft05Sum(a)+used;let remaining=clamp(Math.floor(base*.20)-used,0,ft05Sum(a));const losses=Object.fromEntries(POWER_KEYS.map(key=>[key,0]));while(remaining-->0){const candidates=POWER_KEYS.filter(key=>a.levels[key]>losses[key]+1);if(!candidates.length)break;candidates.sort((x,y)=>((a.levels[y]+(a.scatterLost?.[y]||0))*.20-(a.scatterLost?.[y]||0)-losses[y])-((a.levels[x]+(a.scatterLost?.[x]||0))*.20-(a.scatterLost?.[x]||0)-losses[x]));losses[candidates[0]]++;}for(const key of POWER_KEYS){let loss=losses[key];a.levels[key]-=loss;if(k&&k.sword!=='gigan'){const take=Math.min(loss,50-k.levels[key],Math.max(0,4-stolen));if(take>0){ft04Award(k,key,take);stolen+=take;loss-=take;}}for(let i=0;i<loss;i++)ft05ScatterItem(a,key);}a.scatterLost={};a.max=ftStats(a).max;if(k){ft.lootNotice={text:'P'+(k.id+1)+' \u5f37\u596a\uff01 \u5f37\u5316 '+stolen+' / \u30d1\u30fc\u30c4 '+parts,left:4,at:ft.elapsed};ft06Feed(ft.lootNotice.text,5,'#ffe2a5','loot');if(k.id===0)sfx('ready',{x:k.x});}};
+ftDrop=function(a){const k=a.ftKiller;let stolen=0,parts=0;
+ const taken=[],dropped=[];
+ for(const [kind,arr] of Object.entries(a.parts))for(const part of arr){
+  const label=sc469Part(kind,part);
+  if(k&&ftPart(k,{sword:kind,part,transfer469:true})){parts++;taken.push(label+(k.built?.includes(kind)?'（完成）':''));}
+  else{ft05ScatterItem(a,'part',{sword:kind,part});dropped.push(label);}
+ }
+ if(dropped.length)sc469Log(a,'落とした',dropped,true);
+ if(taken.length){sc469Log(k,'P'+(a.id+1)+'から強奪成功',taken);sc469Log(a,'P'+(k.id+1)+'に奪われた',taken,true);}
+ a.parts={};a.built=[];a.sword=null;const used=POWER_KEYS.reduce((n,key)=>n+(a.scatterLost?.[key]||0),0),base=ft05Sum(a)+used;let remaining=clamp(Math.floor(base*.20)-used,0,ft05Sum(a));const losses=Object.fromEntries(POWER_KEYS.map(key=>[key,0]));while(remaining-->0){const candidates=POWER_KEYS.filter(key=>a.levels[key]>losses[key]+1);if(!candidates.length)break;candidates.sort((x,y)=>((a.levels[y]+(a.scatterLost?.[y]||0))*.20-(a.scatterLost?.[y]||0)-losses[y])-((a.levels[x]+(a.scatterLost?.[x]||0))*.20-(a.scatterLost?.[x]||0)-losses[x]));losses[candidates[0]]++;}for(const key of POWER_KEYS){let loss=losses[key];a.levels[key]-=loss;if(k&&k.sword!=='gigan'){const take=Math.min(loss,50-k.levels[key],Math.max(0,4-stolen));if(take>0){ft04Award(k,key,take);stolen+=take;loss-=take;}}for(let i=0;i<loss;i++)ft05ScatterItem(a,key);}a.scatterLost={};a.max=ftStats(a).max;if(k){ft.lootNotice={text:'P'+(k.id+1)+' \u5f37\u596a\uff01 \u5f37\u5316 '+stolen+' / \u30d1\u30fc\u30c4 '+parts,left:4,at:ft.elapsed};ft06Feed(ft.lootNotice.text,5,'#ffe2a5','loot');if(k.id===0)sfx('ready',{x:k.x});}};
 const ft05Damage=ftDamage;ftDamage=function(a,n,by){if(ft&&a.id===0&&ft.reveal)return;const old=a.hp,r=ft05Damage(a,n,by);if(ft&&by!=null&&by!==a.id&&!a.death&&a.hp<old)ft05Scatter(a,old-a.hp);return r;};
 const ft05Hit=hit;hit=function(e,...args){if(ft?.reveal)return;const a=ft&&e.ftActor?ft.actors[e.ftActor]:null,old=a?.hp,r=ft05Hit(e,...args);if(a&&!a.death&&a.hp<old){ft05Scatter(a,old-a.hp);e.hp=a.hp;e.max=a.max;}return r;};
 const ft05Collect=ftCollect;ftCollect=function(a,z){if(a.death||a.id===0&&ft?.reveal)return;const delayed=z.items.filter(q=>q.scatter&&!ft05ItemAllowed(a,q)&&!q.dead);if(!delayed.length)return ft05Collect(a,z);const waiting=new Set(delayed);z.items=z.items.filter(q=>!waiting.has(q));try{return ft05Collect(a,z);}finally{z.items.push(...delayed);}};
@@ -8012,19 +8029,19 @@ function ft29Equip(a,k,completion=true){if(a.death||a.sword==='gigan'||!FT29_TYP
  if((old==='drag'&&k==='hydra')||(old==='hydra'&&k==='drag')){next='fusion';book.drag={state:'fused'};book.hydra={state:'fused'};ft29ClearParts('drag');ft29ClearParts('hydra');}
  else if(old&&old!==k)ft29DropSword(a,old);
  a.sword=next;a.built=ft29Built(next);book[next]={state:'held',owner:a.id};
- if(next==='gigan'){const parts=ft29Parts(a);a.parts={};for(const q of parts)ft05ScatterItem(a,'part',{sword:q.sword,part:q.part});for(const v of a.ft07Pending||[])if(v.q.kind==='part'||v.q.kind==='sword')ft07Return(a,v);a.ft07Pending=[];a.buffs={};a.boost=0;a.scatterLost={};a.levels=Object.fromEntries(POWER_KEYS.map(key=>[key,0]));if(a.id===0){p.element=null;p.elementTime=0;p.toyBoost=0;p.energy=0;}}
+ if(next==='gigan'){const parts=ft29Parts(a);if(parts.length)sc469Log(a,'起動で放出',parts.map(q=>sc469Part(q.sword,q.part)),true);a.parts={};for(const q of parts)ft05ScatterItem(a,'part',{sword:q.sword,part:q.part});for(const v of a.ft07Pending||[])if(v.q.kind==='part'||v.q.kind==='sword')ft07Return(a,v);a.ft07Pending=[];a.buffs={};a.boost=0;a.scatterLost={};a.levels=Object.fromEntries(POWER_KEYS.map(key=>[key,0]));if(a.id===0){p.element=null;p.elementTime=0;p.toyBoost=0;p.energy=0;}}
  a.max=ftStats(a).max;a.hp=completion||next==='gigan'?a.max:Math.min(a.hp,a.max);if(a.id===0)ftApply();
  ft06Feed('P'+(a.id+1)+' '+FT_SWORDS[next].name+(completion||next==='fusion'?' 完成！':' 装備！'),7,FT_SWORDS[next].col,'loot');
  if(completion||next==='fusion'||next==='gigan')ft29Reveal(a,next);else if(a.zone===ft.zone){ring(a.x,a.y,72,FT_SWORDS[next].col,.5);sfx('ready',{x:a.x});}
  return true;}
-ftPart=function(a,q){const k=q.sword;if(!ft||a.death||a.sword==='gigan'||!['drag','hydra','leo','gigan'].includes(k)||!Number.isInteger(q.part)||q.part<0||q.part>2||ft29Locked(k))return false;const arr=a.parts[k]??=[];if(arr.includes(q.part))return false;arr.push(q.part);ft06Feed('P'+(a.id+1)+' '+FT_SWORDS[k].name+' '+arr.length+'/3',5,FT_SWORDS[k].col,'loot');if(arr.length===3){ft29Book()[k]={state:'held',owner:a.id};ft29ClearParts(k);return ft29Equip(a,k,true);}return true;};
+ftPart=function(a,q){const k=q.sword;if(!ft||a.death||a.sword==='gigan'||!['drag','hydra','leo','gigan'].includes(k)||!Number.isInteger(q.part)||q.part<0||q.part>2||ft29Locked(k))return false;const arr=a.parts[k]??=[];if(arr.includes(q.part))return false;arr.push(q.part);ft06Feed('P'+(a.id+1)+' '+FT_SWORDS[k].name+' '+arr.length+'/3',5,FT_SWORDS[k].col,'loot');if(arr.length===3){ft29Book()[k]={state:'held',owner:a.id};ft29ClearParts(k);const ok=ft29Equip(a,k,true);if(ok&&!q.transfer469)sc469Log(a,'完成！',[sc469Part(k,q.part)]);return ok;}if(!q.transfer469)sc469Log(a,'入手',[sc469Part(k,q.part)]);return true;};
 const ft29AllowedBase=ft05ItemAllowed;
 ft05ItemAllowed=function(a,q){if(!ft||a.death||q.dead)return false;if(q.kind==='part'&&ft29Locked(q.sword)||q.loot?.sword&&ft29Locked(q.loot.sword))return false;if(q.kind==='sword'&&(ft29Status(q.sword)!=='ground'||a.sword===q.sword))return false;if(a.sword==='gigan'&&(q.kind==='part'||q.kind==='sword'||POWER_KEYS.includes(q.kind)||FT04_ITEMS[q.kind]||elements[q.kind]))return false;return ft29AllowedBase(a,q);};
 const ft29CommitBase=ft07Commit;
 ft07Commit=function(a,v){const q=v.q;if(q.kind==='sword'){if(a.sword==='gigan'){ft07Return(a,v);return;}if(ft29Status(q.sword)!=='ground')return;if(!ft29Equip(a,q.sword,false)){ft07Return(a,v);return;}ft07Sound(a,{kind:'part',sword:q.sword,part:0});ft39ItemAcquired(a,q);return;}if(q.kind==='part'&&ft29Locked(q.sword))return;if(a.sword==='gigan'&&(POWER_KEYS.includes(q.kind)||FT04_ITEMS[q.kind]||elements[q.kind]||q.kind==='part')){ft07Return(a,v);return;}return ft29CommitBase(a,v);};
 const ft29DropBase=ftDrop;ftDrop=function(a){return ft29DropBase(a);};
 const ft29DeathBase=ftDeath;
-ftDeath=function(a,by){if(a.death||!ft)return;const k=a.sword;if(k){ft29Retire(k,'ko');a.sword=null;a.built=[];a.sc09RevealUntil=0;}return ft29DeathBase(a,by);};
+ftDeath=function(a,by){if(a.death||!ft)return;const k=a.sword;if(k){sc469Log(a,'撃破で消滅',[FT_SWORDS[k].name],true);ft29Retire(k,'ko');a.sword=null;a.built=[];a.sc09RevealUntil=0;}return ft29DeathBase(a,by);};
 const ft29StatsBase=ftStats;ftStats=function(a){if(a.sword==='gigan')return {...FT29_TANK};return ft29StatsBase(a);};
 const ft29AwardBase=ftAward;ftAward=function(a,k,n=1){if(a.sword==='gigan')return;return ft29AwardBase(a,k,n);};
 const ft29ApplyBase=ftApply;ftApply=function(){if(!ft)return;const a=ft.actors[0];p.ftLevelCap=FT29_CAP;ft29ApplyBase();if(a.sword==='gigan'){p.roadLevels=Object.fromEntries(POWER_KEYS.map(k=>[k,0]));p.speed=FT29_TANK.speed;p.damage=FT29_TANK.atk;p.reach=FT29_TANK.reach;p.maxhp=FT29_TANK.max;p.hp=clamp(a.hp,0,p.maxhp);p.toyBoost=0;}};
@@ -9590,7 +9607,7 @@ const ft430Update=update;update=function(dt){
  const r=ft430Update(dt);sc430StoryPickup();if(ft&&!ftGuest&&state==='play')ft430Audio(ft,ft.audio430??={});return r;
 };
 const ft430Draw=draw;draw=function(){const r=ft430Draw();if(ft&&!ftGuest&&state==='play'&&!cinematic){ft430FinalOverlay(ft);}return r;};
-const ft430Snapshot=sc09Snapshot;sc09Snapshot=function(slot){const q=ft430Snapshot(slot);if(q){q.eventCount=ft.eventCount||0;q.eventStart38=ft.eventStart38;q.guide455=ft455Target(ft,slot);}return q;};
+const ft430Snapshot=sc09Snapshot;sc09Snapshot=function(slot){const q=ft430Snapshot(slot);if(q){q.eventCount=ft.eventCount||0;q.eventStart38=ft.eventStart38;q.guide455=ft455Target(ft,slot);q.actors[slot].log469=ft.actors[slot].log469||[];}return q;};
 const ft430Guest=sc09GuestRender;sc09GuestRender=function(q){
  const r=ft430Guest(q);if(q?.ctx&&q.snap&&!q.snap.paused){const saved=g;g=q.ctx;try{ft430FinalOverlay(q.snap);}finally{g=saved;}ft430Audio(q.snap,q.audio430??={});ft430GuestFx(q.snap,q.audio430);}return r;
 };
@@ -11481,6 +11498,44 @@ const commands452=window.__fieldTrial.weaponCommands;window.__fieldTrial.weaponC
 
 // 4.2.56: real CSS-pixel HUD geometry, independent of canvas resolution and device pixel ratio.
 // 4.2.59: compact display, with full underlying game information retained.
+function sc469Log(a,action,items,loss=false){
+ const text=action+'　'+items.join('・');
+ (a.log469??=[]).unshift({at:ft.elapsed,text,loss,priority:action!=='入手',clock:sc456Clock(ft.time)});
+ a.log469.length=Math.min(8,a.log469.length);
+}
+function sc469Part(k,i){return FT07_SHORT[k]+'①②③'[i];}
+function sc469Parts(a,short){
+ return Object.keys(FT07_SHORT).map((k,i)=>{
+  const name=short?(short>=380?['ドラ','ハイド','レオ','ギガ']:['ド','ハ','レ','ギ'])[i]:FT07_SHORT[k];
+  return name+' '+(a.built?.includes(k)||a.sword===k?'完成':[0,1,2].map(j=>a.parts?.[k]?.includes(j)?'①②③'[j]:'−').join(''));
+ }).join(short?'  ':'\n');
+}
+function sc469Inventory(a,now){
+ const w=a.weapon34,t=a.form447,form=t?.until>now?FORM447[t.kind]?.name:null;
+ const gear=w&&w.until>now&&w.uses!==0?FT04_ITEMS[w.kind]?.name:null;
+ const el=a.elementUntil34>now?elements[a.element34]:null;
+ const base=FT_SWORDS[a.sword]?.name||'通常剣',attr=el?el.label+'属性':'無属性';
+ const seconds=until=>' '+Math.ceil(until-now)+'秒';
+ const effects=Object.entries(a.buffs||{}).filter(([k,v])=>v>0).map(([k,v])=>(({magnet:'吸引',rush:'加速',double:'強化×2'})[k]||FT04_ITEMS[k]?.icon||k)+Math.ceil(v)+'秒');
+ if(a.protection>0)effects.push('盾'+Math.ceil(a.protection)+'秒');
+ if(a.bomb448)effects.unshift('メガボム');
+ if(a.prophecy)effects.push('予言 '+(FT_RULES[a.prophecy]||'未定'));
+ return {status:(form||gear||base)+' / '+attr,color:el?.color||'',effects:effects.join('　'),
+ detail:['装備　'+base,'属性　'+attr+(el?seconds(a.elementUntil34):''),form?'変身　'+form+seconds(t.until):'',gear?'武器　'+gear+(w.uses>0?' 残り'+w.uses+'回':w.until<1e8?seconds(w.until):''):'',a.bomb448?'メガボム所持（次の攻撃で投げる）':'',a.prophecy?'予言の書　'+(FT_RULES[a.prophecy]||'未定'):''].filter(Boolean).join('\n')};
+}
+function sc469Hud(n,f,a,geo,wide,inventory){
+ const active=f?.phase==='field',log=active?a.log469||[]:[];
+ const recent=log.filter(v=>f.elapsed>=v.at&&f.elapsed-v.at<(v.priority?7:4)),msg=recent.find(v=>v.priority)||recent[0];
+ n.parts.hidden=!active;n.alert.hidden=!active||(!msg&&!inventory?.effects);
+ if(!active)return;
+ sc456Set(n.parts,(geo.w>=310?'伝説　':'')+sc469Parts(a,geo.w>=590?false:geo.w).replaceAll('\n','  '));
+ n.parts.style.fontSize=geo.w<270?'11px':geo.w<340?'12px':'14px';
+ if(!n.alert.hidden){
+  sc456Style(n.alert,'top',Math.round((wide?wide.hudY:geo.y)+n.hud.offsetHeight+2)+'px');
+  n.alert.style.color=msg?.loss?'#ffadad':'#a1ffdd';
+  sc456Set(n.alert,[msg?.text,inventory.effects].filter(Boolean).join('\n'));
+ }
+}
 function sc459Event(f,a,guide,dir,zoneName,names,slot=0){
  if(!f||f.phase!=='field'||!(f.eventTime>0)||f.event<0)return null;
  const aliases={0:'流星群',2:'金色の敵',3:'レア箱降下',14:'野生の伝説剣',26:'エリア踏破',27:'陣地占領',28:'星貨物争奪',29:'三つの光門',30:'木箱破壊',31:'魔物討伐',32:'加速台ラリー',33:'天空の星環'};
@@ -11488,13 +11543,10 @@ function sc459Event(f,a,guide,dir,zoneName,names,slot=0){
  const mission=f.mission439||f.mission36,remaining=f.missionLeft33??(f.mission33?f.mission33.targets.filter(e=>e.hp>0&&!e.ftRewarded).length:null);
  let progress=remaining!=null?' 残'+remaining+'体':'';
  if(mission&&mission.kind!=='cargo'&&Number.isFinite(mission.progress?.[slot]))progress=' '+(mission.kind==='hold'?Math.floor(mission.progress[slot]):mission.progress[slot])+'/'+mission.goal+(mission.kind==='hold'?'秒':'');
- const title=(aliases[f.event]||names[f.event]||'イベント')+progress,time=Math.ceil(f.eventTime)+'秒';
- let route=verbs[f.event]||'目標を探そう';
- if(a.death)route='復活後に案内を再開';
- else if(guide&&dir){
-  if(guide.area&&guide.zone===a.zone)route='開催地区に到着';
-  else{const action=guide.label||route;route=(dir.here?'目標付近':dir.arrow+' '+Math.max(10,Math.ceil(dir.d/10)*10)+' pt')+'　'+action+(guide.zone!==a.zone&&zoneName?' / '+zoneName:'');}
- }
+ const title=(aliases[f.event]||names[f.event]||'イベント')+progress,time='終了まで '+Math.ceil(f.eventTime)+'秒';
+ const action=f.event===28?({'搬送先':'貨物を届ける','貨物の所持者':'貨物を奪う','星貨物':'貨物を拾う'}[guide?.label]||'貨物を運ぶ'):verbs[f.event]||mission?.desc||guide?.label||'';
+ const dest=a.death?'復活待ち':guide&&dir?(guide.area&&guide.zone===a.zone?'開催地区':dir.here?'目標付近':dir.arrow+Math.ceil(dir.d/10)*10+'pt'):'';
+ const route=[action,dest].filter(Boolean).join('　');
  return {title,time,route,description:names[f.event]||title};
 }
 function sc459Pickup(a,now,own){
@@ -11555,9 +11607,9 @@ function sc456Native(f){return !!sc456ActiveCanvas&&!!sc456Layer&&!sc456Layer.hi
 function sc456Init(){
  if(sc456Layer)return;
  const layer=document.createElement('div');layer.className='sc456-layer';layer.hidden=true;
- layer.innerHTML='<div class="sc456-hud"><div class="sc456-main"><div class="sc456-title"></div><div class="sc456-row"><span class="sc456-hp"></span><span class="sc456-clock"></span></div><div class="sc456-meter"><i></i></div><div class="sc456-status"></div></div><div class="sc456-side"><canvas class="sc456-map" width="156" height="66" aria-label="現在地とイベント目標の地図"></canvas><button class="sc456-toggle" type="button" aria-label="強化値と対戦状況の詳細" aria-expanded="false">詳細</button></div></div><div class="sc456-event" hidden><div class="sc456-row"><span class="sc456-event-title"></span><span class="sc456-event-time"></span></div><div class="sc456-event-route"></div><div class="sc456-event-desc" hidden></div><div class="sc456-notice" hidden></div></div><div class="sc456-detail" hidden><div class="sc459-tabs" role="tablist" aria-label="詳細情報"><button type="button" data-info="growth" role="tab" aria-selected="true">強化</button><button type="button" data-info="map" role="tab" aria-selected="false">地図</button><button type="button" data-info="match" role="tab" aria-selected="false">対戦</button><button type="button" data-info="close" aria-label="詳細を閉じる">閉じる</button></div><div class="sc459-panel" data-info-panel="growth"><div class="sc456-detail-grid"></div><div class="sc456-detail-extra"></div></div><div class="sc459-panel" data-info-panel="map" hidden><canvas class="sc459-map-large" width="500" height="212" aria-label="フィールド全体地図"></canvas><div class="sc459-map-text"></div></div><div class="sc459-panel" data-info-panel="match" hidden><div class="sc459-match-text"></div></div></div>';
+ layer.innerHTML='<div class="sc456-hud"><div class="sc456-main"><div class="sc456-title"></div><div class="sc456-row"><span class="sc456-hp"></span><span class="sc456-clock"></span></div><div class="sc456-meter"><i></i></div><div class="sc456-status"></div></div><div class="sc456-side"><canvas class="sc456-map" width="156" height="66" aria-label="現在地とイベント目標の地図"></canvas><button class="sc456-toggle" type="button" aria-label="強化値と対戦状況の詳細" aria-expanded="false">詳細</button></div></div><div class="sc456-event" hidden><div class="sc456-row"><span class="sc456-event-title"></span><span class="sc456-event-time"></span></div><div class="sc456-event-route"></div><div class="sc456-event-desc" hidden></div><div class="sc456-notice" hidden></div><div class="sc456-parts" hidden></div></div><div class="sc456-alert" role="status" hidden></div><div class="sc456-detail" hidden><div class="sc459-tabs" role="tablist" aria-label="詳細情報"><button type="button" data-info="growth" role="tab" aria-selected="true">持ち物・強化</button><button type="button" data-info="map" role="tab" aria-selected="false">地図</button><button type="button" data-info="match" role="tab" aria-selected="false">対戦</button><button type="button" data-info="close" aria-label="詳細を閉じる">閉じる</button></div><div class="sc459-panel" data-info-panel="growth"><div class="sc456-detail-extra"></div><div class="sc456-detail-grid"></div></div><div class="sc459-panel" data-info-panel="map" hidden><canvas class="sc459-map-large" width="500" height="212" aria-label="フィールド全体地図"></canvas><div class="sc459-map-text"></div></div><div class="sc459-panel" data-info-panel="match" hidden><div class="sc459-match-text"></div></div></div>';
  root.append(layer);sc456Layer=layer;
- const nodes={};for(const k of ['hud','title','hp','clock','meter','status','map','toggle','event','event-title','event-time','event-route','event-desc','notice','detail','detail-grid','detail-extra'])nodes[k]=layer.querySelector('.sc456-'+k);
+ const nodes={};for(const k of ['hud','title','hp','clock','meter','status','map','toggle','event','event-title','event-time','event-route','event-desc','notice','parts','alert','detail','detail-grid','detail-extra'])nodes[k]=layer.querySelector('.sc456-'+k);
  nodes.bar=nodes.meter.firstElementChild;nodes.tab='growth';nodes.tabs=[...layer.querySelectorAll('.sc459-tabs [data-info]')];nodes.panels=[...layer.querySelectorAll('[data-info-panel]')];nodes.mapLarge=layer.querySelector('.sc459-map-large');nodes.mapText=layer.querySelector('.sc459-map-text');nodes.matchText=layer.querySelector('.sc459-match-text');for(const b of nodes.tabs)b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(b.dataset.info==='close'){sc456Open=false;nodes.detail.hidden=true;nodes.toggle.setAttribute('aria-expanded','false');}else{nodes.tab=b.dataset.info;sc459SelectTab(nodes);sc456Last=0;}});
  nodes.power=POWER_KEYS.map(k=>{const el=document.createElement('span');nodes['detail-grid'].append(el);return {el,k};});
  nodes.toggle.addEventListener('pointerdown',e=>e.stopPropagation());nodes.toggle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();sc456Open=!sc456Open;nodes.detail.hidden=!sc456Open;nodes.toggle.setAttribute('aria-expanded',String(sc456Open));sc456Last=0;});
@@ -11621,19 +11673,24 @@ function sc456Update(){
  const hp=Math.max(0,Number(a.hp)||0),max=Math.max(1,Number(f?a.max:a.maxhp)||1),ratio=Math.max(0,Math.min(1,hp/max));
  sc456Set(n.hp,'HP '+Math.ceil(hp*(field?10:1))+' / '+Math.round(max*(field?10:1)));
  n.hp.style.color=ratio<=.25?'#ff9b9d':'#e1fff0';sc456Style(n.bar,'width',(ratio*100).toFixed(1)+'%');n.bar.style.background=ratio<=.25?'#ff637d':ratio<=.5?'#ffbf72':'#7deab1';
- sc456Set(n.clock,f?sc456Clock(f.time):'CH '+stageRank()+'/16');
+ const inventory=f?sc469Inventory(a,f.elapsed):null;
+ n.clock.style.color=f&&f.time<=30?'#ff9494':'';
+ sc456Set(n.clock,f?'残り '+sc456Clock(f.time):'CH '+stageRank()+'/16');
  const w=f?(a.weapon34||(!guest?sc445Weapon(a):null)):p?.copy445,gear=w&&C445.kits[w.kind],sword=f&&FT_SWORDS[a.sword]?.name,element=(!f?p?.element:a.element)||null,elementName=element&&elements[element]?.label;
  let weapon=gear?gear.name:sword||'通常剣';if(elementName)weapon+=' / '+elementName+'属性';
- if(!guest&&p?.ready)weapon+='　溜め完了';
+ if(inventory)weapon=inventory.status;
+ n.status.style.color=inventory?.color||'';
+ if(!f&&!guest&&p?.ready)weapon+='　溜め完了';
  if(!f){const boss=enemies.find(e=>e.type==='boss'&&e.hp>0);if(boss)weapon+='　ボスHP '+Math.ceil(boss.hp);}
  if(f?.phase==='field'&&a.boat458)weapon='乗船中 / '+weapon;const score=sc459Score(f,a);sc456Set(n.status,score?score+' / '+weapon:weapon);n.status.title=weapon;
- n.map.hidden=f?.phase!=='field'||geo.w<390;if(!n.map.hidden)sc459DrawMap(n.map,f,me,guide);
+ n.map.hidden=f?.phase!=='field'||geo.w<460;if(!n.map.hidden)sc459DrawMap(n.map,f,me,guide);
  const compact=sc459Event(f,me,guide,info,guide?sc456ZoneName(f,guide.zone):'',FT_EVENTS,slot),notice=sc459Notice(f,slot,!!compact),final=f?.phase==='final';
- n.event.hidden=!compact&&!notice&&!final;
+ sc469Hud(n,f,a,geo,wide,inventory);
+ n.event.hidden=!compact&&!notice&&!final&&f?.phase!=='field';
  if(!n.event.hidden){
   n.event.style.setProperty('--event-color',compact?(FT38_COL[f.event]||'#ffe19a'):'#b9e9e7');
-  n['event-title'].parentElement.hidden=!compact&&!final;
-  sc456Set(n['event-title'],compact?.title||(final?FT_RULES[f.rule]||'最終決戦':''));
+  n['event-title'].parentElement.hidden=!compact&&!final&&!!notice;
+  sc456Set(n['event-title'],(compact&&geo.w>=365?'開催中　'+compact.title:compact?.title)||(final?FT_RULES[f.rule]||'最終決戦':'イベントなし'));
   sc456Set(n['event-time'],compact?.time||'');n['event-time'].hidden=!compact;
   sc456Set(n['event-route'],compact?.route||(final?FT04_RULE_HINT[f.rule]||'':''));
   n['event-route'].hidden=!compact&&!final;
@@ -11647,13 +11704,13 @@ function sc456Update(){
   sc459SelectTab(n);const levels=f?a.levels:p?.roadLevels;
   if(n.tab==='growth'){
    for(const {el,k} of n.power)sc456Set(el,(FT06_NAMES[k]||powerKinds[k]?.short||k)+' '+(levels?.[k]??0));
-   const parts=f?Object.keys(FT07_SHORT).map(k=>FT07_SHORT[k]+' '+(a.built?.includes(k)?'完成':(a.parts?.[k]?.length||0)+'/3')).join('\n'):'';
+   const parts=f?sc469Parts(a,false):'',history=a.log469?.map(v=>v.clock+'　'+v.text).join('\n');
    const buffs=f?Object.entries(a.buffs||{}).filter(([k,v])=>v>0).map(([k,v])=>(FT04_ITEMS[k]?.name||k)+' '+Math.ceil(v)+'秒').join('\n'):'';
-   sc456Set(n['detail-extra'],[weapon,f?'伝説パーツ\n'+parts:'',buffs?'発動中\n'+buffs:'',a.protection>0?'無敵 '+Math.ceil(a.protection)+'秒':''].filter(Boolean).join('\n\n'));
+   sc456Set(n['detail-extra'],[inventory?.detail||weapon,f?'伝説パーツ（− は未所持）\n'+parts:'',history?'パーツ履歴（試合残り時間）\n'+history:'',buffs?'発動中\n'+buffs:'',a.protection>0?'無敵 '+Math.ceil(a.protection)+'秒':''].filter(Boolean).join('\n\n'));
   }else if(n.tab==='map'){
    n.mapLarge.hidden=f?.phase!=='field';if(!n.mapLarge.hidden)sc459DrawMap(n.mapLarge,f,me,guide,true);
    const map=sc459MapSource(f);
-   sc456Set(n.mapText,f?.phase==='field'?[map?.name||'フィールド','現在地：'+title,compact?'目標：'+compact.route:'開催中のイベントなし','白＝自分　黄色＝目標　赤＝相手'].join('\n'):'フィールド育成中に全体地図を確認できます。');
+   sc456Set(n.mapText,f?.phase==='field'?[map?.name||'フィールド','現在地：'+title,compact?'目標：'+compact.route+(guide?' / '+sc456ZoneName(f,guide.zone):''):'開催中のイベントなし','白＝自分　黄色＝目標　赤＝相手'].join('\n'):'フィールド育成中に全体地図を確認できます。');
   }else{
    const others=f?f.actors.map(b=>'P'+(b.id+1)+(b.id===slot?' あなた':'')+'　'+(b.death?'K.O.':'HP '+Math.ceil(b.hp*10))+(f.phase==='field'?'　'+sc456ZoneName(f,b.zone):'　'+sc459Score(f,b))).join('\n'):'';
    const desc=compact?(FT430_EVENT[f.event]?.sub||f.mission439?.desc||f.mission36?.desc||compact.description):'';
