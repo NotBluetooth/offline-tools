@@ -28,7 +28,7 @@ test('browser scripts are cached at flat paths, identical to standalone PC compa
 });
 test('installer and updater agree on release and retain validation',()=>{
  const update=read('update.js').toString('utf8'),install=read('install.html').toString('utf8');assert.ok(update.includes("CURRENT='"+m.version+"'"));
- const validator=update.match(/function validate\(m,v\)\{[^\n]+\}/)?.[0];assert.ok(validator);assert.ok(install.includes(validator));assert.ok(install.includes("CURRENT='"+m.version+"'"));
+ const validator=update.match(/function validate\(m,v\)\{[^\n]+\}/)?.[0];assert.ok(validator);assert.ok(install.includes(validator));assert.ok(install.includes("CURRENT='"+m.version+"'"));assert.ok(install.includes('更新ページの版：'+m.version+'（'));assert.ok(install.includes(update.trim()),'embedded updater must be byte-for-byte identical');
  const validate=new Function('hashOk',validator+';return validate')(hashOk);validate(m,m.version);
  const invalid={...m,files:[...m.files,'./invalid/f.js'],sha256:{...m.sha256,'./invalid/f.js':'a'.repeat(64)}};assert.throws(()=>validate(invalid,m.version));
 });

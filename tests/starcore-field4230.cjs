@@ -14,11 +14,11 @@ test('all six events exhaust permanently; wild sword is not substituted with dup
  for(let seed=0;seed<1000;seed++){const used=[];let previous=-1;for(let i=0;i<6;i++){const k=picks(100,previous,used,true,()=>((seed+i*37)%1000)/1000);assert.notEqual(k,null);assert.ok(!used.includes(k));used.push(k);previous=k;}assert.equal(picks(100,previous,used,true),null);}
  assert.ok(game.includes('(ft.usedMissions37||[]).includes(i)'));assert.ok(!game.includes('if(used.includes(f.event))used.length=0'));
 });
-test('rare event has six total, three simultaneously, ordinary boxes are preserved, no replenishment after cap',()=>{
+test('rare event has six total, two simultaneously, ordinary boxes are preserved, no replenishment after cap',()=>{
  for(const instant of [false,true]){const z={id:4,obs:[],boxes:[{id:-1,x:120,y:220,type:'wood'},{id:-2,x:320,y:430,type:'wood',loot:{sword:'drag'}}]},f={phase:'field',event:3,eventCount:1,eventTime:32,elapsed:0,zones:Array(9).fill(null),rain42:{zone:4,serial:1,end:32,next:0,landed:0,falling:[]}};f.zones[4]=z;let n=0,id=0,seed=23;const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- for(let i=0;i<=1921;i++){f.elapsed=i/60;f.eventTime=Math.max(0,32-f.elapsed);rain.ft42RainStep(f,random,()=>++id,()=>n++);const live=z.boxes.filter(b=>b.event38===1);assert.ok(live.length+(f.rain42?.falling.length||0)<=3);assert.ok(n<=6);assert.ok(z.boxes.some(b=>b.id===-1)&&z.boxes.some(b=>b.id===-2));if(instant)z.boxes=z.boxes.filter(b=>b.id<0);}
- assert.equal(n,instant?6:3);assert.equal(f.rain42,null);}
- assert.equal(rain.FT42_RAIN.total,6);assert.equal(rain.FT42_RAIN.active,3);
+ for(let i=0;i<=1921;i++){f.elapsed=i/60;f.eventTime=Math.max(0,32-f.elapsed);rain.ft42RainStep(f,random,()=>++id,()=>n++);const live=z.boxes.filter(b=>b.event38===1);assert.ok(live.length+(f.rain42?.falling.length||0)<=2);assert.ok(n<=6);assert.ok(z.boxes.some(b=>b.id===-1)&&z.boxes.some(b=>b.id===-2));if(instant)z.boxes=z.boxes.filter(b=>b.id<0);}
+ assert.equal(n,instant?6:2);assert.equal(f.rain42,null);}
+ assert.equal(rain.FT42_RAIN.total,6);assert.equal(rain.FT42_RAIN.active,2);
 });
 test('all 88 elemental arts retain timings and bounded melee and ranged reach',()=>{
  let n=0;for(const [key,kit] of Object.entries(S.kits)){const cap=['blade','light'].includes(key)?245:210;for(const a of kit.arts){n++;for(const h of a.plan.hits||[])assert.ok(h[1]<=(key==='stone'?42:34));if(a.plan.land)assert.ok(a.plan.land[0]<=(key==='stone'?42:34));for(const e of a.plan.fx||[]){if(e[1]==='beam')assert.ok(e[2]<=cap);if(['mark','blast','pull'].includes(e[1]))assert.ok(e[2]+e[3]<=cap);}}}

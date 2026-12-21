@@ -12,7 +12,7 @@ test('six distinct activities, no repeats throughout one match, no forced fever'
 });
 test('gold target flees rather than attacking and balance constants are applied',()=>{
  const i=s.indexOf(' function ft37GoldStep('),j=s.indexOf(' const ft37EnemyBase=',i);
- const gold=new Function('const TAU=Math.PI*2,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),ft34Locked=()=>false,ft34Speed=()=>1;const segmentDist=()=>Infinity;'+s.slice(i,j)+';return ft37GoldStep')();
+ const gold=new Function('SC444','const ft436Active={combatModel444:{cells:new Uint8Array(200000)},bridges:[]},FT433_W=830,FT433_H=352,FT433_L=65,FT433_T=158,ft458Grid=()=>3;'+s.slice(s.indexOf('function ft433World('),s.indexOf('function ft433View('))+s.slice(s.indexOf('function ft458World('),s.indexOf('function ft458Local('))+'const TAU=Math.PI*2,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),ft34Locked=()=>false,ft34Speed=()=>1;const segmentDist=()=>Infinity;'+s.slice(i,j)+';return ft37GoldStep')(require('../starcore-combat-model444.js'));
  const e={hp:10,x:480,y:335,born:0},z={id:4,obs:[]},a={id:0,zone:4,x:420,y:335};const before=Math.hypot(e.x-a.x,e.y-a.y);gold(e,z,[a],.1);assert.ok(Math.hypot(e.x-a.x,e.y-a.y)>before);assert.equal(e.phase,'idle');
- assert.ok(s.includes('cracker?.80:2.10'));assert.ok(s.includes('Math.max(0,8-stolen)'));assert.ok(s.includes('Math.ceil(base*.40)'));
+ assert.ok(s.includes('cracker?.80:2.10'));assert.ok(s.includes('Math.max(0,8-stolen)'));assert.ok(s.includes('Math.ceil(a.levels[key]*.40)'));
 });

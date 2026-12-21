@@ -21,7 +21,7 @@ function launchSwordWave(a){swordWaves.push({a,damage:p.damage+4})}
 function attackKey(k){return k==='KeyZ'||k==='KeyJ'}function dodgeKey(k){return k==='KeyK'}
 function move(){return [(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0),(keys.has('KeyS')?1:0)-(keys.has('KeyW')?1:0)]}
 function press(k){keys.add(k);if(attackKey(k)&&p.atk<=0)p.charging=true}function release(k){keys.delete(k);if(attackKey(k))cancelCharge()}function attack(){cancelCharge();p.atk=.1}
-`+part("const scArts=","const scPose=motionPose;")+part("const scCommandMap=","const scNeutralStick=stickSet;")+`
+`+part('function contact468(','function edge468(')+part("const scArts=","const scPose=motionPose;")+part("const scCommandMap=","const scNeutralStick=stickSet;")+`
 function reset(){p={x:300,y:300,face:0,damage:4,reach:95,hp:20,anim:{},jumpZ:0,jumpV:0,atk:0,heavyLock:0,charging:false,dash:0,spinTime:0};enemies=[{x:375,y:300,r:26,hp:999,born:0,type:'grunt'},{x:230,y:300,r:26,hp:999,born:0,type:'grunt'}];swordWaves=[];keys.clear();scArt=scArtPending=scCommand=null;scArtCd=0;now=contacts=0;}
 function tick(dt){now+=dt*1000;scArtCd=Math.max(0,scArtCd-dt);scArtTick(dt);p.atk=Math.max(0,p.atk-dt);if(p.jumpZ>0||p.jumpV>0){p.jumpV-=1450*dt;p.jumpZ+=p.jumpV*dt;if(p.jumpZ<=0)p.jumpZ=p.jumpV=0;}}
 return {reset,press:(k)=>press(k),release:(k)=>release(k),tick,start:(id)=>scArtStart(id,0),get:()=>({p,art:scArt?.id,contacts,waves:swordWaves.length}),ids:scArts.map(x=>x[0])};

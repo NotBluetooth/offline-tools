@@ -2,15 +2,16 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const game=fs.readFileSync(path.join(__dirname,'..','game.html'),'utf8'),maps=require('../starcore-map-pack.js');
 function part(a,b){const i=game.indexOf(a),j=game.indexOf(b,i+1);assert.ok(i>=0&&j>i);return game.slice(i,j);}
-const names=[],A=new Function('FT436_MAPS','FT_NAMES',part('const FT433_FIELD=','function ft433Edge(')+';return {ft433Layout,ft433SeedPlan,ft433FreePoint,ft433World,ft433View,ft433Origin,ft433Visible,ft433CrossPoint,ft436Activate,ft436Next,ft434Water,ft436Wet,ft436BoatAt,ft434WaterFactor,ft434Dry,ft434Bridge,ft433Field}')(maps,names);
-const P=new Function(part('function ft40Distance(','function ft40PickupValue(')+';return {ft40Path,ft40LineClear}')();
+const names=[],A=new Function('FT436_MAPS','FT_NAMES','const ft=null;'+part('function ground474(','function absolute474(')+part('const FT433_FIELD=','function ft433Edge(')+';return {ft433Layout,ft433SeedPlan,ft433FreePoint,ft433World,ft433View,ft433Origin,ft433Visible,ft433CrossPoint,ft436Activate,ft436Next,ft434Water,ft436Wet,ft436BoatAt,ft434WaterFactor,ft434Dry,ft434Bridge,ft433Field}')(maps,names);
+const geometry='const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));'+game.slice(game.indexOf('function segmentDist('),game.indexOf('function breakCrystal('));
+const P=new Function(geometry+part('function ft40Distance(','function ft40PickupValue(')+';return {ft40Path,ft40LineClear}')();
 const neighbors=i=>[{dx:-1,dy:0,id:i-1},{dx:1,dy:0,id:i+1},{dx:0,dy:-1,id:i-3},{dx:0,dy:1,id:i+3}].filter(n=>n.id>=0&&n.id<9&&(n.dy||Math.floor(n.id/3)===Math.floor(i/3)));
 test('all generated maps retain 9 districts, equal supply and reachable placements',()=>{
  assert.equal(maps.length,8);assert.equal(new Set(maps.map(m=>m.id)).size,8);
  for(const m of maps){A.ft436Activate(m.id);assert.equal(m.zones.length,9);assert.deepEqual(names,m.zones.map(z=>z.name));
  for(let i=0;i<9;i++){const obs=A.ft433Layout(i),seed=A.ft433SeedPlan(i);assert.equal(seed.length,13);assert.equal(seed.filter(q=>q.kind==='item').length,6);assert.equal(seed.filter(q=>q.kind==='box').length,5);assert.equal(seed.filter(q=>q.kind==='pad').length,2);
  for(const q of seed){assert.ok(obs.every(o=>Math.hypot(q.x-o.x,q.y-o.y)>=o.r+25));assert.ok(seed.every(v=>v===q||Math.hypot(q.x-v.x,q.y-v.y)>=38));assert.equal(q.floating,!A.ft434Dry(i,q));}
- const exits=[{x:65,y:334},{x:895,y:334},{x:480,y:158},{x:480,y:510}];for(const a of exits)for(const b of [...exits,...seed])assert.ok(P.ft40Path(a,b,obs).length>0);}
+ const exits=[{x:65,y:334},{x:895,y:334},{x:480,y:158},{x:480,y:510}];for(const a of exits)for(const b of [...exits,...seed]){const route=P.ft40Path(a,b,obs);assert.ok(route.length>0,m.id+':'+i);assert.deepEqual(route.at(-1),{x:b.x,y:b.y});for(let k=0;k<route.length;k++)assert.ok(P.ft40LineClear(k?route[k-1]:a,route[k],obs),m.id+':'+i);}}
  }
 });
 test('all 24 directional seams preserve world position and camera',()=>{

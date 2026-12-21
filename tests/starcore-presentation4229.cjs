@@ -16,9 +16,9 @@ test('all 88 elemental and 24 original arts have finite time-synchronized weapon
 test('all effect primitives draw on a canvas-compatible context and restore transforms',()=>{
  let depth=0,calls=0;
  const g={globalAlpha:1,save(){depth++;},restore(){assert.ok(depth>0);depth--;},createLinearGradient(){return {addColorStop(){}};}};
- for(const k of ['beginPath','closePath','moveTo','lineTo','arc','fill','stroke','translate','rotate','scale'])g[k]=()=>{calls++;};
+ for(const k of ['beginPath','closePath','moveTo','lineTo','arc','fill','stroke','translate','rotate','scale','clip'])g[k]=()=>{calls++;};
  const effectsLevel=1,TAU=Math.PI*2,poly=()=>{calls++;},line=()=>{calls++;},arcStroke=()=>{calls++;};
- const render=new Function('g','effectsLevel','TAU','poly','line','arcStroke',part('function sc429Path(','function sc429DrawTrace()')+';return {sc429Motif,sc429DrawBurst}')(g,effectsLevel,TAU,poly,line,arcStroke);
+ const render=new Function('g','effectsLevel','TAU','poly','line','arcStroke',part('function edge468(','function touches467(')+part('function sc429Path(','function sc429DrawTrace()')+';return {sc429Motif,sc429DrawBurst}')(g,effectsLevel,TAU,poly,line,arcStroke);
  for(const style of Object.values(P.SC429_STYLE)){
   render.sc429Motif(28,style);
   for(const kind of ['beam','slash','area','pull'])for(const life of [.4,.2,.01])render.sc429DrawBurst({style,kind,life,max:.4,r:130,x:400,y:300,a:.2,spread:-.3,width:20,heavy:true,hit:true});

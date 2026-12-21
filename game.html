@@ -8888,7 +8888,20 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
   for(let k=0;k<n;k++){let best=-1;for(let i=0;i<n;i++)if(!done[i]&&(best<0||cost[i]<cost[best]))best=i;if(best<0||!Number.isFinite(cost[best]))break;if(best===1)break;done[best]=true;
    for(let j=1;j<n;j++){if(done[j]||j===best||!ft40LineClear(points[best],points[j],obs))continue;const d=cost[best]+ft40Distance(points[best],points[j]);if(d<cost[j]){cost[j]=d;prev[j]=best;}}
   }
-  if(prev[1]<0)return [];const out=[];for(let i=1;i>0;i=prev[i])out.unshift(points[i]);return out;
+  if(prev[1]<0){
+   // Fast local graph can miss a tight passage or a detour outside the ten nearest covers.
+   // Retry with denser clearance points, including routes along the room boundary.
+   const nodes=[points[0],target],add=v=>{if(inside(v)&&clear(v))nodes.push(v);};
+   for(const o of obs)for(let i=0;i<24;i++){const a=i*Math.PI/12,r=o.r+20;add({x:o.x+Math.cos(a)*r,y:o.y+Math.sin(a)*r});}
+   for(let x=65;x<=895;x+=25){add({x,y:158});add({x,y:510});}
+   for(let y=158;y<=510;y+=25){add({x:65,y});add({x:895,y});}
+   const costs=nodes.map(()=>Infinity),parents=nodes.map(()=>-1),visited=nodes.map(()=>false);costs[0]=0;
+   for(let k=0;k<nodes.length;k++){let u=-1;for(let i=0;i<nodes.length;i++)if(!visited[i]&&(u<0||costs[i]<costs[u]))u=i;if(u<0||!Number.isFinite(costs[u])||u===1)break;visited[u]=true;
+    for(let j=1;j<nodes.length;j++){if(visited[j]||j===u)continue;const d=costs[u]+ft40Distance(nodes[u],nodes[j]);if(d<costs[j]&&ft40LineClear(nodes[u],nodes[j],obs)){costs[j]=d;parents[j]=u;}}
+   }
+   if(parents[1]<0)return [];const route=[];for(let i=1;i>0;i=parents[i])route.unshift(nodes[i]);return route;
+  }
+  const out=[];for(let i=1;i>0;i=prev[i])out.unshift(points[i]);return out;
  }
  function ft40PickupValue(a,q,field,rule){
   if(q.dead)return -Infinity;
@@ -9771,7 +9784,7 @@ function ft431FreePoint(obs,avoid=[],random=Math.random){
  return {x:110,y:335}; // Clear edge corridor in every authored room.
 }
 function ft431Pads(length=11000){
- const out=[];for(let j=0;210+j*285<length-60;j++)for(let lane=0;lane<4;lane++){if(j>1&&j%4===2&&lane===(j*3)%4)continue;if(j>2&&j%4===3&&lane%2===Math.floor(j/4)%2)continue;const wx=210+j*285;const offset=j%3===0?0:(j%3===1?1:-1)*(lane<2?12:-12);out.push({wx,x:wx+105,y:200+lane*85+offset,r:24,cd:0,use:{}});}return out;
+ const out=[],rows=Math.max(0,Math.ceil((length-270)/285));for(let j=0;j<rows;j++)for(let lane=0;lane<4;lane++){const block=Math.floor(j/4),slot=j%4;if(block>0&&block*4+3<rows&&slot>=2&&lane%2===(block+slot)%2)continue;const wx=210+j*285;const offset=j%3===0?0:(j%3===1?1:-1)*(lane<2?12:-12);out.push({wx,x:wx+105,y:200+lane*85+offset,r:24,cd:0,use:{}});}return out;
 }
 function ft431Setup(f){
  for(const z of f.zones){z.obs=ft431Layout(f.rule,z.id);z.terrain40=[];}

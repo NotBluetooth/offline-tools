@@ -3,7 +3,8 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const game=fs.readFileSync(path.join(__dirname,'..','game.html'),'utf8');
 function part(a,b){const i=game.indexOf(a),j=game.indexOf(b,i+1);assert.ok(i>=0&&j>i);return game.slice(i,j);}
 const A=new Function(part('const FT431_MAPS=','function ft431Setup(')+';return {FT431_MAPS,ft431Layout,ft431Clear,ft431Spawns,ft431FreePoint,ft431Pads,ft431Room}')();
-const P=new Function(part('function ft40Distance(','function ft40PickupValue(')+';return ft40Path')();
+const geometry='const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));'+game.slice(game.indexOf('function segmentDist('),game.indexOf('function breakCrystal('));
+const P=new Function(geometry+part('function ft40Distance(','function ft40PickupValue(')+';return ft40Path')();
 test('all nine current rules have their own named map and different collision geometry',()=>{
  const rules=Object.keys(A.FT431_MAPS);assert.equal(rules.length,9);assert.equal(new Set(Object.values(A.FT431_MAPS).map(m=>m.name)).size,9);
  assert.equal(new Set(rules.map(k=>JSON.stringify(A.ft431Layout(k,4).map(({x,y,r})=>[x,y,r])))).size,9);
@@ -22,10 +23,15 @@ test('all real arena exits remain connected and all spawn sites clear of obstacl
  }
  assert.ok(A.ft431Clear({x:480,y:335},A.ft431Layout('hill',4),80));assert.equal(A.ft431Layout('race',4).length,0);
 });
-test('equal distance boost opportunities in all four lanes of the 13500m course',()=>{
- const pads=A.ft431Pads();assert.equal(pads.length,188);
- for(let j=0;j<47;j++){const row=pads.slice(j*4,j*4+4);assert.equal(new Set(row.map(p=>p.wx)).size,1);for(let i=0;i<4;i++)assert.ok(Math.abs(row[i].y-(200+i*85))<=12);assert.equal(row[0].wx,210+j*285);}
- assert.ok(pads.every(p=>p.wx<13500-60));assert.equal(A.ft431Pads(4500).length,60);assert.equal(A.ft431Pads(200).length,0);assert.ok(game.includes("f.time=f.rule==='race'?100:75"));assert.ok(game.includes('length:13500,offset:0'));assert.ok(game.includes('z.pads=ft431Pads(f.race.length)'));assert.ok(game.includes('ft431RaceBG(ft)'));
+test('equal boost opportunities in all four lanes of the shortened 11000m course',()=>{
+ for(const length of [11000,13500,4500,200]){
+  const pads=A.ft431Pads(length);assert.equal(pads.length,({11000:120,13500:148,4500:52,200:0})[length]);const rows=Math.max(0,Math.ceil((length-270)/285));
+  const lanes=[0,1,2,3].map(i=>pads.filter(p=>Math.abs(p.y-(200+i*85))<=12));
+  assert.equal(lanes.reduce((n,a)=>n+a.length,0),pads.length);
+  for(const lane of lanes){assert.equal(lane.length,lanes[0].length);assert.ok(lane.length>=rows*.7);assert.equal(new Set(lane.map(p=>p.wx)).size,lane.length);assert.ok(lane.every(p=>p.wx>=210&&p.wx<length-60&&(p.wx-210)%285===0));}
+  for(let j=0;j<rows;j++){const row=pads.filter(p=>p.wx===210+j*285);assert.ok(row.length>=2&&row.length<=4);}
+ }
+ assert.deepEqual(A.ft431Pads(),A.ft431Pads(11000));assert.ok(game.includes("f.time=f.rule==='race'?80:60"));assert.ok(game.includes('length:11000,offset:0'));assert.ok(game.includes('z.pads=ft431Pads(f.race.length)'));assert.ok(game.includes('ft431RaceBG(ft)'));
 });
 test('stadium floor, race and cover art use valid canvas operations and balanced transforms',()=>{
  const g={globalAlpha:1,save(){depth++;},restore(){assert.ok(depth>0);depth--;},createLinearGradient(){return {addColorStop(){}};}};let depth=0,calls=0;
