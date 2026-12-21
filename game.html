@@ -7237,7 +7237,7 @@ const scNeutralUpdate=update;update=function(dt){if(scCommand&&!scCommandValid()
 const scNeutralMove=move;move=function(){return scCommandReady()?[0,0]:scNeutralMove();};
 // The in-game move list is a reference only; it never fires an art.
 let scArtHelpReturn='play';
-scArtMenu=function(){if(!['play','pause','title'].includes(state)||cinematic||scArt)return;scArtHelpReturn=state;const rows=Object.entries(scElementCommandMap()).map(([cmd,id])=>{const a=scArts.find(v=>v[0]===id);return `<tr><td style="white-space:nowrap;color:#f5dfa1;font-weight:800">${[...cmd].map(v=>scArrow[v]).join('・')}</td><td>${a[1]}</td><td>${a[2]}</td></tr>`;}).join('');menu(`<div class="eyebrow">NEUTRAL Z / 剣技一覧</div><h2>${scElementKey()?elements[scElementKey()].label+'属性の剣技':'無属性の剣技24種類'}</h2>${scElementKey()?'<p><b>通常：'+SC428.kits[scElementKey()].arts[0].name+' ／ 溜め：'+SC428.kits[scElementKey()].arts[1].name+'</b></p>':''}<p>斬撃ボタン（Z／J）を押したまま方向を入力し、離すと発動。斜め1回の技もあり、違う方向なら中央に戻さず入力可能。<br>同じ方向を2回入力する場合だけ中央に戻す。最初の方向は3.5秒以内、次の方向は2.4秒以内、技が確定したら3秒以内にボタンを離す。スティックを一瞬通過した方向は無視します。<br>${scElementKey()?'通常攻撃を4回つなぐと「'+scores465[scElementKey()][0]+'」が発動。':'<b>近距離で通常斬りを2回当ててさらに連打：めった斬り。めった斬り中に追加入力：ファイナルカッター。</b>'}<br>攻撃方向はボタンを押した時の向き。通常攻撃・溜め・回避斬りは維持。</p><div style="max-height:46vh;overflow:auto"><table style="width:100%;font-size:14px;text-align:left;border-spacing:5px 6px"><tr><th>方向入力</th><th>技名</th><th>動作</th></tr>${rows}</table></div><p>ドラグーン空中：方向なし＋斬撃＝銀翼螺旋、横＋斬撃＝神速竜牙、上＋斬撃＝星天突破（1飛行1回）、下＋斬撃＝天壊の一閃。</p>${practiceMode&&!ft?'<p>練習用：属性を試す</p><div style="display:flex;flex-wrap:wrap;gap:6px">'+['none',...Object.keys(SC428.kits)].map(k=>'<button data-sc-element="'+k+'">'+(k==='none'?'無属性':SC428.kits[k].label)+'</button>').join('')+'</div>':''}<button class="primary" data-sc="help-back">戻る</button>`,'sc-arts');};
+scArtMenu=function(){if(!['play','pause','title'].includes(state)||cinematic||scArt)return;scArtHelpReturn=state;const rows=Object.entries(scElementCommandMap()).map(([cmd,id])=>{const a=scArts.find(v=>v[0]===id);return `<tr><td style="white-space:nowrap;color:#f5dfa1;font-weight:800">${[...cmd].map(v=>scArrow[v]).join('・')}</td><td>${a[1]}</td><td>${a[2]}</td></tr>`;}).join('');menu(`<div class="eyebrow">NEUTRAL Z / 剣技一覧</div><h2>${scElementKey()?elements[scElementKey()].label+'属性の剣技':'無属性の剣技24種類'}</h2>${scElementKey()?'<p><b>通常：'+SC428.kits[scElementKey()].arts[0].name+' ／ 溜め：'+SC428.kits[scElementKey()].arts[1].name+'</b></p>':''}<p>斬撃ボタン（Z／J）を押したまま方向を入力し、離すと発動。斜め1回の技もあり、違う方向なら中央に戻さず入力可能。<br>同じ方向を2回入力する場合だけ中央に戻す。最初の方向は3.5秒以内、次の方向は2.4秒以内、技が確定したら3秒以内にボタンを離す。スティックを一瞬通過した方向は無視します。<br>${scElementKey()?'通常攻撃を4回つなぐと「'+scores465[scElementKey()][0]+'」が発動。'+edges466[scElementKey()][0]+'で直接攻撃 ＋'+edges466[scElementKey()][1]+'%。':'<b>近距離で通常斬りを2回当ててさらに連打：めった斬り。めった斬り中に追加入力：ファイナルカッター。</b>'}<br>攻撃方向はボタンを押した時の向き。通常攻撃・溜め・回避斬りは維持。</p><div style="max-height:46vh;overflow:auto"><table style="width:100%;font-size:14px;text-align:left;border-spacing:5px 6px"><tr><th>方向入力</th><th>技名</th><th>動作</th></tr>${rows}</table></div><p>ドラグーン空中：方向なし＋斬撃＝銀翼螺旋、横＋斬撃＝神速竜牙、上＋斬撃＝星天突破（1飛行1回）、下＋斬撃＝天壊の一閃。</p>${practiceMode&&!ft?'<p>練習用：属性を試す</p><div style="display:flex;flex-wrap:wrap;gap:6px">'+['none',...Object.keys(SC428.kits)].map(k=>'<button data-sc-element="'+k+'">'+(k==='none'?'無属性':SC428.kits[k].label)+'</button>').join('')+'</div>':''}<button class="primary" data-sc="help-back">戻る</button>`,'sc-arts');};
 function scArtHelpBack(){if(scArtHelpReturn==='title'){title();return;}scMenuResume();if(scArtHelpReturn==='pause')pause();}
 root.addEventListener('click',e=>{if(e.target.closest('[data-sc="help-back"]'))scArtHelpBack();});
 const scNeutralPause=pause;pause=function(){const r=scNeutralPause();if(state==='pause'&&!panel.querySelector('[data-sc="arts"]')){const b=document.createElement('button');b.dataset.sc='arts';b.textContent='Z剣技一覧';panel.append(b);}return r;};
@@ -8268,7 +8268,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
   if(!ft)return ft34HitBase(e,n,push,k,angle,counter);const a=ft.actors[0],t=e.ftActor?ft.actors[e.ftActor]:e,before=t.hp;
   const r=ft34HitBase(e,n,push,k,angle,counter);if(DIRECT_HITS.has(k)&&t.hp<before&&ft34Alive(t))ft34ElementHit(a,t,k);return r;
  };
- const ft34DamageBase=ftDamage;ftDamage=function(a,n,by){const hp=a.hp,r=ft34DamageBase(a,ft34Melee&&!ft34NoElement?n*sc443Bonus(a,true):n,by);if(ft34Melee&&ft34Melee.id===by&&a.hp<hp&&ft34Alive(a))ft34ElementHit(ft34Melee,a);return r;};
+ const ft34DamageBase=ftDamage;ftDamage=function(a,n,by){const hp=a.hp,r=ft34DamageBase(a,ft34Melee&&!ft34NoElement?n*sc443Bonus(a,true,ft34Melee):n,by);if(ft34Melee&&ft34Melee.id===by&&a.hp<hp&&ft34Alive(a))ft34ElementHit(ft34Melee,a);return r;};
  const ft34StatsBase=ftStats;ftStats=function(a){const s=ft34StatsBase(a);s.speed*=ft34Speed(a);s.atk=ft34MobPower(a,s.atk);return s;};
  function ft34UpdateStatus(t,zone,dt){const v=t.status34;if(!v||!ft34Alive(t))return;const now=ft.elapsed;
   if(v.flyUntil>now){const nx=clamp(t.x+v.flyVX*dt,65,895),ny=clamp(t.y+v.flyVY*dt,158,510);if(!ft.zones[zone].obs.some(o=>Math.hypot(nx-o.x,ny-o.y)<o.r+15)){t.x=nx;t.y=ny;}else v.flyUntil=now;if(ft34IsActor(t)){if(t.id===0){p.x=t.x;p.y=t.y;}else{const e=ftRivalProxy(t);if(e)Object.assign(e,{x:t.x,y:t.y});}}}
@@ -9276,7 +9276,7 @@ const sc428Rival=ft43Strike;ft43Strike=function(a,z,base){
  for(const t of targets.sort((u,v)=>dist(a,u)-dist(a,v))){
   if(count>=3||!ft34CanHit(t)||t.hp<before.get(t)||dist(a,t)>max+(t.r||16)||!ft40LineClear(a,t,z.obs,1))continue;
   if(dist(a,t)>25&&Math.cos(Math.atan2(t.y-a.y,t.x-a.x)-a.face)<spread)continue;
-  if(ft34Damage(a,t,st.atk*power)){count++;ft34ElementHit(a,t);if(a.element34==='leaf'||a.element34==='shadow'){const v=ft34Status(t),dx=a.x-t.x,dy=a.y-t.y,d=Math.hypot(dx,dy);if(d>5&&t.sword!=='gigan'&&!(v.flyUntil>ft.elapsed)){v.flyUntil=ft.elapsed+.16;v.flyVX=dx/d*250;v.flyVY=dy/d*250;}}}
+  if(ft34Damage(a,t,st.atk*power*sc443Bonus(t,true,a))){count++;ft34ElementHit(a,t);if(a.element34==='leaf'||a.element34==='shadow'){const v=ft34Status(t),dx=a.x-t.x,dy=a.y-t.y,d=Math.hypot(dx,dy);if(d>5&&t.sword!=='gigan'&&!(v.flyUntil>ft.elapsed)){v.flyUntil=ft.elapsed+.16;v.flyVX=dx/d*250;v.flyVY=dy/d*250;}}}
  }
  cone464(a,a,a.face,max,spread);if(a.zone===ft.zone){ring(a.x,a.y,max,kit?.color||'#c7f2ff',.26);if(count)sfx('element',{x:a.x,kind:a.element34});}return r;
 };
@@ -9306,7 +9306,7 @@ const sc428DrawPlayer=drawPlayer;drawPlayer=function(){
  return r;
 };
 elementGuide=function(){
- const rows=Object.values(SC428.kits).map(k=>'<p><b style="color:'+k.color+'">'+k.label+'属性</b>　'+k.description+'<br>通常：'+k.arts[0].name+' ／ 溜め：'+k.arts[1].name+'</p>').join('');
+ const rows=Object.entries(SC428.kits).map(([id,k])=>'<p><b style="color:'+k.color+'">'+k.label+'属性</b>　'+k.description+'<br>'+edges466[id][0]+'で直接攻撃 ＋'+edges466[id][1]+'% ／ 4段目：'+scores465[id][0]+'<br>通常：'+k.arts[0].name+' ／ 溜め：'+k.arts[1].name+'</p>').join('');
  menu('<div class="eyebrow">ELEMENT SWORD SCHOOLS</div><h2>11属性の剣術</h2><p>赤木箱から24秒間の属性を取得。通常・溜め・コマンド技が変化。炎の燃焼、氷の凍結、雷の連鎖も維持。ドラグーンは空中で高速滑空し、斬撃・方向で空中技が変わる。下＋斬撃で急降下。</p><div style="text-align:left;max-height:55vh;overflow:auto">'+rows+'</div><button class="primary" data-act="title">ステージ選択</button>','elementguide');
 };
 root.addEventListener('click',e=>{const b=e.target.closest('[data-sc-element]');if(!b||!practiceMode||ft||!p||state!=='sc-arts')return;
@@ -10232,11 +10232,110 @@ const sc442Hud=drawRushHUD;drawRushHUD=function(){const r=sc442Hud(),s=sc442;if(
 window.__starCoreStoryField={version:1,plan:SC442.plan,inspect:()=>sc442Valid()?JSON.parse(JSON.stringify(sc442)):null};
 
 // 4.2.43: target-local status, authoritative field effects, no recursive procs.
-function sc443Bonus(t,field){return SC428.bonus443(field?t?.status34:t?.status443,field?ft.elapsed:played);}
+// Bonuses are evaluated before applying the next status, never on damage ticks.
+const edges466={
+ fire:['燃焼中',12,(t,v,n)=>v.scorch>n||v.burn>n||t.burnTime>0],
+ ice:['冷却中または水濡れ',10,(t,v,n)=>v.chill>n||v.wet>n||t.iceTime>0],
+ thunder:['感電中または水濡れ',15,(t,v,n)=>v.shock443>n||v.wet>n],
+ wind:['空中または吹き飛び中',18,(t,v,n)=>t.air>5||v.flyUntil>n||t.flight466?.left>0],
+ water:['距離60以内',12,(t,v,n,a)=>dist(t,a)<=60],
+ stone:['装甲破砕中',9,(t,v,n)=>v.crack>n],
+ blast:['起爆印の爆発前',18,(t,v,n)=>v.fuseAt443>n],
+ blade:['裂傷中',11,(t,v,n)=>v.bleed>n],
+ leaf:['蔓で足止め中',10,(t,v,n)=>v.root443>n],
+ light:['残りHPが75%以上',13,t=>t.hp>=(t.max||t.maxhp||Infinity)*.75],
+ shadow:['残りHPが35%以下',22,t=>t.hp<=(t.max||t.maxhp||0)*.35]
+};
+function sc443Bonus(t,field,a=field?ft?.actors[0]:p){
+ const v=(field?t?.status34:t?.status443)||{},now=field?ft.elapsed:played;
+ const k=field?(a?.elementUntil34>now?a.element34:null):(a?.elementTime>0?a.element:null);
+ const edge=edges466[k],base=SC428.bonus443(v,now);
+ if(!edge||!edge[2](t,v,now,sc445Pos(a)))return base;
+ return base+edge[1]/100;
+}
+function launch466(a,t,angle,ratio,force=false){
+ if(!a||!t||t.hp<=0||t.death||t.type==='boss'||t.boss||t.fieldBoss42||t.sword==='gigan'||t.held452>sc445Now()||!Number.isFinite(angle))return;
+ if(!Number.isFinite(ratio)||!force&&ratio<1.55)return;
+ const now=sc445Now(),status=ft?ft34Status(t):(t.status443??={});
+ if(status.launch466>now||ft&&ft34IsActor(t)&&sc444ActorGuard(t))return;
+ const d=clamp(52+ratio*21,74,133),duration=.24,dx=Math.cos(angle)*d,dy=Math.sin(angle)*d;
+ if(ft){
+  if(status.flyUntil>now&&Math.hypot(status.flyVX||0,status.flyVY||0)*(status.flyUntil-now)>=d)return;
+  const zone=ft.zones[a.zone],steps=Math.ceil(d/5);
+  let free=0;
+  for(let i=1;i<=steps;i++){
+   const probe={x:t.x+dx*i/steps,y:t.y+dy*i/steps};
+   if(probe.x<65||probe.x>895||probe.y<158||probe.y>510||
+      !ft40LineClear(t,probe,zone.obs||[],15)||
+      (ft.phase==='field'&&!t.boat458&&!ft434Dry(zone.id,probe)))break;
+   free=i/steps;
+  }
+  if(!free)return;
+  status.flyUntil=now+duration;status.flyVX=dx*free/duration;status.flyVY=dy*free/duration;
+ }else{
+  if(marching)return;
+  delete t.playerPull;
+  t.flight466={dx,dy,left:duration,duration};
+  t.stun=Math.max(t.stun||0,.18);
+ }
+ status.launch466=now+.48;
+ if(!ft||a.zone===ft.zone){
+  speedLines(t.x,t.y-15,8,'#ffdd99',angle);
+  ring(t.x,t.y-14,37,'#ffe4b7',.22);
+  sfx('heavy',{x:t.x});
+ }
+}
+function drift466(e,dt){
+ const f=e.flight466;if(!f||ft||e.hp<=0||e.type==='boss'||marching)return;
+ const before=f.left/f.duration;
+ f.left=Math.max(0,f.left-dt);
+ const fraction=before**2-(f.left/f.duration)**2;
+ playerCombatMove(e,f.dx*fraction,f.dy*fraction,(e.r||20)*.7);
+ e.x=clamp(e.x,65,895);e.y=clamp(e.y,158,510);
+ if(!f.left)delete e.flight466;
+}
+function sigil466(t,v,now,x,y){
+ const fx=v.flash466;if(!fx||!effectsLevel)return;
+ const u=(now-fx.at)/.48;if(u<0||u>=1)return;
+ const k=fx.key,c=elements[k].color,h=1-u,r=15+36*(1-h*h),n=effectsLevel===1?8:4;
+ g.save();g.translate(x,y);g.globalAlpha*=h;
+ for(let i=0;i<n;i++){
+  const a=TAU*i/n,dx=Math.cos(a),dy=Math.sin(a);
+  g.save();
+  if(k==='fire'){
+   g.translate(dx*r*.6,dy*8-u*37);
+   poly([[-6,3],[Math.sin(i+u*8)*9,-18*h-7],[5,4]],i%2?c:'#ffd666');ellipse(0,0,2,5,'#fff5aa');
+  }else if(k==='thunder'){
+   g.rotate(a+.24*Math.floor(u*7));line(13,0,r,6,c,3);line(r,6,r-5,-3,'#fff',2);line(r-5,-3,r+13,0,c,2);
+  }else if(k==='water'){
+   if(i<3){g.scale(1,.42);arcStroke(0,i*14,Math.max(2,r-i*7),0,TAU,c,2);}
+   ellipse(dx*r,dy*14-26*Math.sin(u*Math.PI),3,5,'#b9eeff');
+  }else if(k==='wind'){
+   if(i<4){g.translate(0,8-i*9-u*17);g.scale(1,.38);arcStroke(0,0,r*.8+i,u*10+i,u*10+i+4,c,3);}
+  }else if(k==='blade'){
+   if(i<3){g.rotate(-.74);line(-r,-9+i*9,r,-9+i*9,c,4);line(-r*.8,-10+i*9,r,-10+i*9,'#fff',1);}
+  }else if(k==='shadow'){
+   g.rotate(a-u*3);ellipse(30*h,0,8,4,c);if(i===0){ellipse(0,0,19,19,'#241232');arcStroke(0,0,19,.3,4.8,c,4);}
+  }else if(k==='stone'){
+   g.rotate(a);line(0,0,14,i%2?7:-7,'#55341d',4);line(14,i%2?7:-7,r,0,c,2);poly([[r,-4],[r+8,-2],[r+6,5],[r,4]],c);
+  }else if(k==='blast'){
+   g.rotate(a);arcStroke(0,0,15+h*17,0,.54,c,4);line(r-4,0,r+6,0,'#fff2a8',2);
+  }else if(k==='light'){
+   g.rotate(a);poly([[3,0],[12,-4],[i%2?r*.62:r,0],[12,4]],'#fffce2',c,1);
+  }else if(k==='leaf'){
+   g.rotate(a+u*3);g.translate(r*.68,0);poly([[-9,0],[0,-6],[13,-4],[5,4]],c);line(-10,0,10,-3,'#f2ffd3',1);
+  }else if(k==='ice'){
+   g.rotate(a);line(0,0,r,0,c,3);for(const s of [-1,1])line(r*.61,0,r*.84,s*7,'#f2feff',2);
+  }
+  g.restore();
+ }
+ g.restore();
+}
+
 function sc443Apply(a,t,k,kind,field){
  const now=field?ft.elapsed:played,v=field?ft34Status(t):(t.status443??={}),strong=STRONG_HITS.has(kind),atk=field?ftStats(a).atk:p.damage;
  const event=SC428.proc443(k,v,now,strong,field?a.id:0,atk);if(!event)return;
- const visible=!field||(t.zone??a.zone)===ft.zone;
+ v.flash466={at:now,key:k};const visible=!field||(t.zone??a.zone)===ft.zone;
  if(event.heal&&!(a.heal443>now)){a.heal443=now+.80;if(field){a.hp=Math.min(a.max,a.hp+event.heal);if(a.id===0)p.hp=a.hp;}else p.hp=Math.min(p.maxhp,p.hp+event.heal);}
  if(event.cleanse&&field){const own=ft34Status(a);for(const key of ['burn','slow','wet','curse','root443','bleed','shock443','chill'])own[key]=0;}
  if(event.push&&t.type!=='boss'&&t.sword!=='gigan'){const angle=Math.atan2(t.y-a.y,t.x-a.x);if(field){if(!(v.flyUntil>now)){v.flyUntil=now+.15;v.flyVX=Math.cos(angle)*event.push/.15;v.flyVY=Math.sin(angle)*event.push/.15;}}else if(!marching)playerCombatMove(t,Math.cos(angle)*event.push,Math.sin(angle)*event.push,t.r*.64);}
@@ -10255,12 +10354,18 @@ function sc443Tick(t,field,zone){
 }
 const sc443HitBase=hit;hit=function(e,n,push=0,k='normal',...rest){
  const isStory=!ft,old=e.hp,element=p?.elementTime>0?p.element:null,owner=p,r=sc443HitBase(e,n,push,k,...rest);
+ if(owner===p&&p&&e.hp>0&&e.hp<old&&push>0&&(STRONG_HITS.has(k)||k==='terrain'||k==='burst')&&!scArt?.score465){
+  const target=ft&&e.ftActor?ft.actors[e.ftActor]:e,source=own447();
+  if(source){const scale=Math.max(.1,sc445Power(source));
+   launch466(source,target,rest[0]??Math.atan2(e.y-p.y,e.x-p.x),Math.max(old-e.hp,n)/scale);
+  }
+ }
  if(isStory&&!ft&&owner===p&&e.hp>0&&e.hp<old&&DIRECT_HITS.has(k)){SC428.consume443(e.status443,played);if(element)sc443Apply(p,e,element,k,false);}return r;
 };
 const sc443StatsTick=tickRoadStats;tickRoadStats=function(dt){const r=sc443StatsTick(dt);if(!ft)for(const e of [...enemies])sc443Tick(e,false,0);return r;};
 const sc443FieldStatus=ft34UpdateStatus;ft34UpdateStatus=function(t,zone,dt){const r=sc443FieldStatus(t,zone,dt);if(ft)sc443Tick(t,true,zone);return r;};
-const sc443EnemyTick=enemyUpdate;enemyUpdate=function(e,dt){return sc443EnemyTick(e,ft?dt:dt*(e.type==='boss'?Math.max(.85,SC428.speed443(e.status443,played)):SC428.speed443(e.status443,played)));};
-function sc443StatusDraw(t,v,now,x,y){if(!v)return;const keys=SC428.active443(v,now).filter(k=>!['fire','ice','thunder'].includes(k));for(const [i,k] of keys.slice(0,4).entries()){const col=elements[k].color,px=x+(i-(Math.min(4,keys.length)-1)/2)*16;ellipse(px,y,7,7,'#152435',col,1.5);txt(elements[k].icon,px,y+3,col,9,'center',900);}}
+const sc443EnemyTick=enemyUpdate;enemyUpdate=function(e,dt){drift466(e,dt);return sc443EnemyTick(e,ft?dt:dt*(e.type==='boss'?Math.max(.85,SC428.speed443(e.status443,played)):SC428.speed443(e.status443,played)));};
+function sc443StatusDraw(t,v,now,x,y){if(!v)return;sigil466(t,v,now,x,t.y-(t.air||0)-19);const keys=SC428.active443(v,now).filter(k=>!['fire','ice','thunder'].includes(k));for(const [i,k] of keys.slice(0,4).entries()){const col=elements[k].color,px=x+(i-(Math.min(4,keys.length)-1)/2)*16;ellipse(px,y,7,7,'#152435',col,1.5);txt(elements[k].icon,px,y+3,col,9,'center',900);}}
 const sc443StoryFx=drawElementEffects;drawElementEffects=function(){const r=sc443StoryFx();if(!ft)for(const e of enemies)if(e.hp>0)sc443StatusDraw(e,e.status443,played,e.x,e.y-70);return r;};
 const sc443FieldFx=ft34DrawFX;ft34DrawFX=function(f,z){const r=sc443FieldFx(f,z);if(!f)return r;g.save();g.beginPath();g.rect(0,148,W,382);g.clip();applyWorld451(f,z);try{const mobs=f.room?f.mobs:z===f.zone?enemies:f.zones[z]?.mobs||[];for(const t of f.actors.filter(a=>a.zone===z&&!a.death).concat((mobs||[]).filter(e=>e.ftMob&&!e.ftActor&&e.hp>0)))sc443StatusDraw(t,t.status34,f.elapsed,t.x,t.y-(t.air||0)-100);}finally{g.restore();}return r;};
 const sc443BurstBase=sc429DrawBurst;sc429DrawBurst=function(v){if(v.kind==='tail465'){if(scArt?.score465!==v.seq)draw465(v.seq,v.start465+v.max-v.life);return;}if(v.kind==='fault')return fault464(v,1-v.life/v.max);sc443BurstBase(v);if(!effectsLevel||['star','wing'].includes(v.style[4]))return;const u=1-v.life/v.max;if(u<0||u>=1)return;g.save();try{g.translate(v.x,v.y);g.rotate(v.a);g.globalAlpha=(1-u)*.58;const n=effectsLevel===1?6:3;for(let i=0;i<n;i++){g.save();if(v.kind==='beam'){g.translate(v.r*(i+1)/(n+1),0);g.rotate(Math.PI/2);}else{const half=v.kind==='slash'?Math.acos(clamp(v.spread??-.15,-1,1)):Math.PI;g.rotate(-half+(i+.5)/n*half*2);g.translate(Math.min(130,v.r)*(.5+.42*u),0);g.rotate(u*2);}sc429Motif(12+16*(1-u),v.style);g.restore();}}finally{g.restore();}};
@@ -10378,11 +10483,12 @@ function sc445Box(a,b,z){if(b.dead)return;if(b.loot?.target){b.dead=true;a.score
 function sc445AirHeight(a){return ft&&a.id!==0?a.air||0:p.jumpZ||0;}
 function sc445TargetHeight(t){return ft&&ft34IsActor(t)?t.id===0?p.jumpZ||0:t.air||0:t.air||0;}
 function sc445Damage(a,t,power,ev,angle){if(!Number.isFinite(power)||power<=0)return false;const kind=C445.damageMode(ev.mode),hp=t.hp;if(ev.tip&&dist(sc445Pos(a),t)>ev.r*.58)power*=ev.tip;
- if(ft){if(!ft34Damage(a,t,power*sc443Bonus(t,true)))return false;if(t.hp>0)ft34ElementHit(a,t,kind);}else hit(t,power,ev.kind==='grab'?0:8,kind,angle);
+ if(ft){if(!ft34Damage(a,t,power*sc443Bonus(t,true,a)))return false;if(t.hp>0)ft34ElementHit(a,t,kind);}else hit(t,power,ev.kind==='grab'?0:8,kind,angle);
  if(t.hp>=hp)return false;
+ if(ft&&!ev.pull&&ev.kind!=='grab'&&ev.kind!=='catch')launch466(a,t,angle,power/Math.max(.1,sc445Power(a)));
  if(ev.flame&&t.hp>0){if(ft){const v=ft34Status(t),now=ft.elapsed;if(!(v.burn>now))v.burnNext=now+.6;v.burn=Math.max(v.burn||0,now+2.4);v.burnOwner=a.id;}else ignite(t,1);}
  const q=sc445Pos(a);if(t.hp>0&&t.type!=='boss'&&t.sword!=='gigan'&&(ev.push||ev.pull)){const an=Math.atan2(t.y-q.y,t.x-q.x)+(ev.pull||ev.reverse?Math.PI:0),d=ev.pull?Math.min(55,Math.max(0,dist(q,t)-31)):ev.push;
- if(ft){const v=ft34Status(t),duration=ev.kind==='grab'&&!ev.pull?.34:.22;v.flyUntil=ft.elapsed+duration;v.flyVX=Math.cos(an)*d/duration;v.flyVY=Math.sin(an)*d/duration;if(ev.kind==='grab'&&!ev.pull){v.freeze=0;v.iceImmune=ft.elapsed+1.1;}}else if(!marching)playerCombatMove(t,Math.cos(an)*d,Math.sin(an)*d,t.r||18);}
+ if(ft){const v=ft34Status(t);if(!(v.launch466>ft.elapsed)||ev.pull||ev.kind==='grab'){const duration=ev.kind==='grab'&&!ev.pull?.34:.22;v.flyUntil=ft.elapsed+duration;v.flyVX=Math.cos(an)*d/duration;v.flyVY=Math.sin(an)*d/duration;if(ev.kind==='grab'&&!ev.pull){v.freeze=0;v.iceImmune=ft.elapsed+1.1;}}}else if(!marching&&!t.flight466)playerCombatMove(t,Math.cos(an)*d,Math.sin(an)*d,t.r||18);}
  if(ev.throwBurst){for(const b of sc445Targets(a).filter(b=>b!==t&&dist(b,t)<62&&sc445Clear(t,b,sc445Zone(a))).slice(0,2)){if(ft)ft34Damage(a,b,power*.30);else hit(b,power*.30,8,'element-arc',angle);}}
  if(!ft||a.zone===ft.zone){const col=C445.kits[sc445Weapon(a)?.kind]?.color||'#fff1c5';ring(t.x,t.y,34,col,.24);sparks(t.x,t.y-17,col,7,120);}return true;
 }
@@ -10649,8 +10755,18 @@ function beat465(a,seq,i){
  for(const e of sc445Targets(a)){
   if(dist(e,b)>b.r+(e.r||14)||!sc445Clear(b,e,zone)||sc445TargetHeight(e)>85)continue;
   const angle=Math.atan2(e.y-b.y,e.x-b.x),power=sc445Power(a)*b.power;
-  if(ft){if(!ft34Damage(a,e,power))continue;if(!FORM447[k]&&a.element34===k)ft34ElementHit(a,e);}
-  else hit(e,power,style==='rock'?18:6,style==='rock'?'heavy':'terrain',angle);
+  const last=i===seq.points.length-1,elemental=!FORM447[k],before=e.hp;
+  if(ft){
+   if(!ft34Damage(a,e,power*(elemental?sc443Bonus(e,true,a):1)))continue;
+   if(elemental&&a.element34===k)ft34ElementHit(a,e,last?'heavy':'normal');
+  }else{
+   hit(e,power,0,elemental?(last?'heavy':'normal'):'terrain',angle);
+   if(e.hp>=before)continue;
+  }
+  if(last&&['stone','blast','light','wind','steelBall','ball','wheel','wing','needle'].includes(k)){
+   const an=Math.atan2(e.y-origin.y,e.x-origin.x);
+   launch466(a,e,an,b.power,true);
+  }
   if(k==='jelly')e.gel447=Math.max(e.gel447||0,sc445Now()+1.35);
   if(visible)sparks(e.x,e.y-15,color,5,110);
   if(++count>=6)break;
@@ -10813,7 +10929,9 @@ function action462(a,f,q,now){
   if(r>range+(t.r||0)||dx*Math.cos(aim)+dy*Math.sin(aim)<r*Math.cos(half)-.001||!sc445Clear(q,t,sc445Zone(a)))continue;
   if(k==='jelly')t.gel447=Math.max(t.gel447||0,now+1.6);
   const n=sc445Power(a)*power;
-  if(ft)ft34Damage(a,t,n);else hit(t,n,k==='ball'?18:8,'terrain',Math.atan2(dy,dx));
+  const dir=Math.atan2(dy,dx),before=t.hp;
+  if(ft)ft34Damage(a,t,n);else hit(t,n,k==='ball'?18:8,'terrain',dir);
+  if(t.hp<before&&(k==='ball'||k==='steelBall'))launch466(a,t,dir,power,true);
   if(visible)sparks(t.x,t.y-12,color,6,108);
  }
 }
@@ -11049,7 +11167,7 @@ function launchBomb448(a,angle){if(!a?.bomb448||a.death||state!=='play'||cinemat
  const list=bombList448();if(list.length>=B448.max)return false;a.bomb448=0;list.push({id:++serial448,owner:ft?a.id:0,zone:sc445Zone(a),phase:ft?.phase||'story',x0:q.x,y0:q.y,x:d.x,y:d.y,at:sc445Now(),power:ft?ftStats(a).atk:p.damage});if(!ft||a.zone===ft.zone)sfx('heavy',{x:q.x});return true;}
 function explosion448(q){const f=ft,z=f?.zones[q.zone],a=f?.actors[q.owner],R=B448.radius,point={x:q.x,y:q.y};
  const effect={zone:q.zone,x:q.x,y:q.y,at:sc445Now()};(f?(f.blast448??=[]):storyBlast448).push(effect);
- if(f&&z&&a){for(const t of ft34Targets(a,z)){if(!ft34CanHit(t))continue;const d=dist(t,point);if(d>R+(t.r||12))continue;const n=q.power*(2.6-1.05*Math.min(1,d/R));if(ft34Damage(a,t,n)&&ft34Alive(t)&&t.sword!=='gigan'){const ang=Math.atan2(t.y-q.y,t.x-q.x),s=ft34Status(t);s.flyUntil=f.elapsed+.28;s.flyVX=Math.cos(ang)*200;s.flyVY=Math.sin(ang)*200;}}
+ if(f&&z&&a){for(const t of ft34Targets(a,z)){if(!ft34CanHit(t))continue;const d=dist(t,point);if(d>R+(t.r||12))continue;const n=q.power*(2.6-1.05*Math.min(1,d/R));if(ft34Damage(a,t,n)&&ft34Alive(t)&&t.sword!=='gigan'){const ang=Math.atan2(t.y-q.y,t.x-q.x),ratio=n/Math.max(.1,q.power);launch466(a,t,ang,ratio,true);}}
   if(f.phase==='field'){const broken=z.obs.filter(o=>C445.destructible(o)&&dist(o,point)<=R+(o.r||0));if(broken.length){z.obs=z.obs.filter(o=>!broken.includes(o));(z.rubble??=[]).push(...broken.map(o=>({...o,at:f.elapsed})));ft08Covers(z);for(const b of f.actors.filter(b=>b.zone===z.id)){b.goal=b.plan40=b.nav40=null;}if(q.zone===f.zone)for(const o of broken)fracture(o.x,o.y,'#d6b68b',12);}}
   for(const b of z.boxes.slice())if(!b.dead&&dist(b,point)<=R+(b.r||0))sc445Box(a,b,z);
  }else if(!f){for(const e of enemies.slice())if(e.hp>0&&!(e.born>0)&&dist(e,point)<=R+(e.r||0))hit(e,q.power*(2.6-1.05*Math.min(1,dist(e,point)/R)),28,'terrain',Math.atan2(e.y-q.y,e.x-q.x));
