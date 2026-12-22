@@ -17,6 +17,7 @@ jobs:
       - run: node tests/starcore-rig.test.cjs
       - run: node --test tests/starcore-big-capsule477.cjs
       - run: node --test tests/starcore-drill-story477.cjs
+      - run: node --test tests/starcore-modes430.cjs
       - run: node tests/arcade-fx413.cjs
       - run: node --test tests/arcade418-model.test.cjs
       - run: node tests/online412.cjs

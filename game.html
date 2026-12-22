@@ -413,7 +413,7 @@ html[data-sc-layout="portrait"] #starGame.sc457-wide .foot{position:absolute!imp
 #starGame .panel :is(p,label,small,select,button),#starGame.touchMode .panel :is(p,label,small,select,button),#starGame.touchMode .actions button[data-key] :is(.actionText,#actionMobility){font-size:16px!important;line-height:1.4}
 #starGame .panel :is(select,button){min-height:44px}
 #starGame .sc456-layer[data-narrow="0"] .sc456-hud{padding-block:4px}
-</style><script src="sc-audio53-sound-00.js"></script><script src="sc-audio53-sound-01.js"></script><script src="sc-audio53-sound-02.js"></script><script src="sc-audio53-sound-03.js"></script><script src="sc-audio53-harmonic-00.js"></script><script src="sc-audio53-harmonic-01.js"></script><script src="sc-audio53-harmonic-02.js"></script><script src="sc-audio53-harmonic-03.js"></script><script src="map-inflate393.js"></script><script src="starcore-rig.js"></script><script src="starcore-elements428.js"></script><script src="starcore-copy-gear445.js"></script><script src="starcore-map-pack.js"></script><script src="starcore-combat-model444.js"></script><script src="field-stage-workshop.js"></script><script src="field-map-builder.js"></script><script src="field-auto-generator.js"></script><script src="field-events439.js"></script><script src="field-gimmicks440.js"></script><script src="story-field442.js"></script><script src="game-bgm52.js"></script><script src="award-effects72.js"></script><script src="trophy-collection.js"></script><script src="offline-trophies.js"></script><script src="match-config.js"></script><script src="lobby.js"></script><script src="friend34.js"></script><script id="sc-orientation-controller">
+</style><script src="sc-audio53-sound-00.js"></script><script src="sc-audio53-sound-01.js"></script><script src="sc-audio53-sound-02.js"></script><script src="sc-audio53-sound-03.js"></script><script src="sc-audio53-harmonic-00.js"></script><script src="sc-audio53-harmonic-01.js"></script><script src="sc-audio53-harmonic-02.js"></script><script src="sc-audio53-harmonic-03.js"></script><script src="map-inflate393.js"></script><script src="starcore-rig.js"></script><script src="starcore-elements428.js"></script><script src="starcore-copy-gear445.js"></script><script src="starcore-modes430.js"></script><script src="starcore-modes430-ui.js"></script><script src="starcore-map-pack.js"></script><script src="starcore-combat-model444.js"></script><script src="field-stage-workshop.js"></script><script src="field-map-builder.js"></script><script src="field-auto-generator.js"></script><script src="field-events439.js"></script><script src="field-gimmicks440.js"></script><script src="story-field442.js"></script><script src="game-bgm52.js"></script><script src="award-effects72.js"></script><script src="trophy-collection.js"></script><script src="offline-trophies.js"></script><script src="match-config.js"></script><script src="lobby.js"></script><script src="friend34.js"></script><script id="sc-orientation-controller">
 (()=>{
  const doc=document.documentElement, root=document.getElementById('starGame');
  const controls=document.createElement('div'); controls.className='sc-rotate-controls';
@@ -13233,6 +13233,48 @@ const practiceDraw475=draw;draw=function(){
  }
  return out;
 };
+
+
+// 4.3.0: original offline arena modes are isolated from Field Trial and story save data.
+const title430=title;title=function(){const r=title430(),box=panel.querySelector('.sc09-center')||panel;
+ if(window.StarCoreModes430UI&&!box.querySelector('[data-sc430]')){const b=document.createElement('button');b.dataset.sc430='modes';b.textContent='新ゲームモード：ドロケイ・バトルデラックス・ハンターズ';b.style.cssText='font-size:14px;max-width:100%;margin:5px auto;padding:10px;white-space:normal';b.onclick=()=>{keys.clear();state='sc430';window.StarCoreModes430UI.open(()=>title());};box.append(b);}
+ return r;};
+// Parasol: a held attack is an active forward hitbox, not a damage-reduction passive.
+function parasolGuard430(a,now=sc445Now()){const w=sc445Weapon(a,now);return w?.kind==='gearParasol'&&w.shield430Until>now?w:null;}
+function parasolRange430(){return 82/(ft?.phase==='field'?ft458Metric():1);}
+function parasolContact430(a,point,z=0){const q=sc445Pos(a),face=a.id===0||!ft?p.face:a.face;return Math.abs((sc445AirHeight(a)||0)-z)<65&&contact468(point.x-q.x,point.y-q.y,point.r||0,face,parasolRange430(),0,12);}
+const parasolAttack430=sc445Attack;sc445Attack=function(a,mode,angle){const w=sc445Weapon(a);if(w?.kind==='gearParasol'&&w.shield430Held){w.shield430Held=false;w.shield430Until=0;return false;}if(w?.kind==='gearParasol'&&w.shield430Until>sc445Now())return false;return parasolAttack430(a,mode,angle);};
+const parasolTick430=sc445Tick;sc445Tick=function(a){
+ const now=sc445Now(),w=sc445Weapon(a);if(w?.kind==='gearParasol'&&sc445Playing(a)){
+  const h=!ft||a.id===0?p.gearHold445:a.gearPress445,manual=!ft||a.id===0||a.local||a.remote;
+  const holding=manual&&h?.kind===w.kind&&now-h.at>=.28;
+  if(holding){w.shield430Held=true;w.shield430Until=now+.12;}
+  else if(manual){w.shield430Held=false;w.shield430Until=0;}
+  else if(!manual&&(!w.shield430Next||now>=w.shield430Next)&&!w.action&&ft34Targets(a).some(t=>dist(a,t)<110)){
+   w.shield430Until=now+.72;w.shield430Next=now+1.8;
+  }
+  if(parasolGuard430(a,now)&&(!w.shield430Hit||now>=w.shield430Hit)){
+   w.shield430Hit=now+.26;const q=sc445Pos(a),face=!ft||a.id===0?p.face:a.face;
+   for(const t of sc445Targets(a))if(parasolContact430(a,t,sc445TargetHeight(t))&&sc445Clear(q,t,sc445Zone(a)))sc445Damage(a,t,sc445Power(a)*.28,{kind:'arc',mode:'normal',r:parasolRange430(),link468:true},face);
+   if(!ft||a.zone===ft.zone)sfx('guard',{x:q.x});
+  }
+ }
+ return parasolTick430(a);
+};
+const parasolBlock430=sc445Block;sc445Block=function(a,x,y){if(a&&parasolGuard430(a)){const q=sc445Pos(a),face=!ft||a.id===0?p.face:a.face;if(Math.cos(Math.atan2(y-q.y,x-q.x)-face)>.05)return true;}return parasolBlock430(a,x,y);};
+function parasolIntercept430(list,dt,gear=false){for(const q of list||[]){if(q.life<=0)continue;const vx=gear?Math.cos(q.angle)*(q.ev?.speed||0):q.vx,vy=gear?Math.sin(q.angle)*(q.ev?.speed||0):q.vy;if(!Number.isFinite(vx)||!Number.isFinite(vy))continue;
+ const steps=Math.max(1,Math.ceil(Math.hypot(vx,vy)*dt/8));
+ for(const a of ft?ft.actors:[p]){if(!a||a.death||ft&&(a.id===q.owner||a.zone!==q.zone)||!parasolGuard430(a))continue;
+  for(let i=0;i<=steps;i++){const f=i/steps,pt={x:q.x+vx*dt*f,y:q.y+vy*dt*f,r:q.r||q.ev?.radius||8};const height=q.kind==='cracker'&&Number.isFinite(q.flight)?ft34ArcHeight(q,(q.age||0)+dt*f):q.height451||0;if(parasolContact430(a,pt,height)&&sc445Clear(sc445Pos(a),pt,sc445Zone(a))){q.life=0;break;}}
+  if(q.life<=0)break;
+ }
+}}
+const parasolProject430=ft34ProjectileTick;ft34ProjectileTick=function(dt){parasolIntercept430(ft?.projectiles34,dt);return parasolProject430(dt);};
+const parasolStoryUpdate430=update;update=function(dt){if(!ft&&p&&state==='play'&&!cinematic)parasolIntercept430(shots,dt);return parasolStoryUpdate430(dt);};
+const parasolGearProject430=sc445ProjectileStep;sc445ProjectileStep=function(dt){parasolIntercept430(ft?.gearShots445,dt,true);return parasolGearProject430(dt);};
+function parasolPaint430(a,z){if(!parasolGuard430(a))return;const q=sc445Pos(a),face=!ft||a.id===0?p.face:a.face,r=parasolRange430();g.save();g.translate(q.x,q.y-z-16);g.rotate(face);g.globalAlpha=.28;g.fillStyle='#f8c4e8';g.beginPath();g.moveTo(0,0);g.arc(0,0,r,-Math.PI/2,Math.PI/2);g.closePath();g.fill();g.globalAlpha=.9;arcStroke(0,0,r,-Math.PI/2,Math.PI/2,'#ffe8ff',3);g.restore();}
+const parasolMarks430=ft04FighterMarks;ft04FighterMarks=function(a,z){parasolMarks430(a,z);parasolPaint430(a,z);};
+const parasolDraw430=drawPlayer;drawPlayer=function(){const r=parasolDraw430();if(!ft&&p)parasolPaint430(p,p.jumpZ||0);return r;};
 
 ft436Activate(FT436_MAPS[0].id);
 

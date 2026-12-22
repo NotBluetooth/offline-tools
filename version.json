@@ -1,6 +1,6 @@
 {
-  "version": "4.2.77",
-  "cache": "offline-v4.2.77",
+  "version": "4.3.0",
+  "cache": "offline-v4.3.0",
   "files": [
     "./",
     "./index.html",
@@ -218,7 +218,9 @@
     "./field-gimmicks440.js",
     "./story-field442.js",
     "./starcore-combat-model444.js",
-    "./starcore-copy-gear445.js"
+    "./starcore-copy-gear445.js",
+    "./starcore-modes430.js",
+    "./starcore-modes430-ui.js"
   ],
   "sha256": {
     "./index.html": "f9fef0d31e4d0e34ebed89dbde82480e7c02e071f102504ce8ad164ad0e3fb2c",
@@ -226,12 +228,12 @@
     "./manifest.json": "07af9a5376a7452d2aeed7908fbd656252fef1d00902b2de2107183024430bd6",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
-    "./game.html": "3719a412fd77fc69e4a343cfc649efba802bc924c5cb0b29270bd8ea2caee8e2",
+    "./game.html": "a375e4f04d75c21e36a4b0feae43dc3b4a1608746202d60d8485b68f9223b9ba",
     "./games.html": "026e41b101baec934f6b1cb0690b6a383690a6223bb6a2dea3f696e75b0a0db2",
     "./tools.html": "4425f7a4d718436fa42ffb178ddbf504e1e51b052ae93040026f59a55ab3a335",
     "./qr.js": "fafccd31aa8e9e440c42ad793f681339bb66c24f5527a7cec3f8bf5b57349732",
     "./update.html": "361d0fc1ea4a1dc9f52893181ca081300f96954a72bd71b5c22fcc71ec63bbdd",
-    "./update.js": "aa6f43656b84d80fa132903a120ce304aa26ccb4d103ce5be5613390fa332ce9",
+    "./update.js": "3236b3cf2da9d7a494c983b22a5023dd23f56ae317a2629ca2b470dcb4215c02",
     "./connect.html": "cb10f2e0ef843ae37d31e0a4165fde653f606e75f986d621c23b126217e3d6ef",
     "./versus.html": "fbe45d2cc16b5077e5a3ca304c829905a85a0b357a06a3e76421cf39a65c7e39",
     "./privacy.html": "2bad0ad0c82e558270317bb708616a915461d1234bfaa83430a1520655a9a3ba",
@@ -272,7 +274,7 @@
     "./friend34.js": "e7139654e30214434b388cfaf5bb1191dacd7b0394989c3101c0ac8ab475ecb6",
     "./desk35.css": "4915c0fea2cd262437e5b9f687be2b65f669c4175b74ca001e1a047bdc019bc0",
     "./desk35.js": "f8580cf9364f9bb9a0ca534d82f90366d9cc1a1181b4827fee0a454ee1202822",
-    "./install.html": "381ab287b8abe6e6d63ba5e3749a1b7647102bb9366e0cfe38b604f6d112daf5",
+    "./install.html": "a998fa9b5a64ae3ff77089c7fa99d134b17aefde7c20b538fdb4fe2815a0d904",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "fa1b71cebd59d848a74aaee5fc8df9a4bdd4402b49ecf86a70a639b893c01c79",
     "./desk39.js": "5fa8ac5aa1e12ff21fc1a80d5df8b20bfc01cc06d94ee98995745f16b0040b8f",
@@ -435,6 +437,8 @@
     "./field-gimmicks440.js": "4e172bb04fefb34c0d419eb64d60d4a8b724dfea7c3879efc6a30cc57ca80d6a",
     "./story-field442.js": "4fbcf4559a993072b6736289a495e61e4d8c2c360f619d40fe32c8adbc716221",
     "./starcore-combat-model444.js": "37b65a8635a4dff02e7cbcdbc282a4acd6092ba98840613f00995daa1fce0fa4",
-    "./starcore-copy-gear445.js": "fce39b56ac2ea93e2a4a870c373077937f00d92399896bee000669feed2bc7a2"
+    "./starcore-copy-gear445.js": "fce39b56ac2ea93e2a4a870c373077937f00d92399896bee000669feed2bc7a2",
+    "./starcore-modes430.js": "95541bcdbf7958830d4d2f0ed069c7f59540dc34af9ba946b31c9bca82d02ea5",
+    "./starcore-modes430-ui.js": "4e64c7fffee4745fddea0932e020fe8fb4b6ca4f38a3e8c2fd7743536718e762"
   }
 }
