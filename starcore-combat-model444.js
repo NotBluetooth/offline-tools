@@ -113,15 +113,15 @@ function guard(z,v,left){return z>0&&v>0&&left>0;}
 
 // Wide field: scale the existing geography uniformly, without any coastline editing.
 const FACTOR458=5/3,METRIC458=Math.sqrt(3)/FACTOR458,WW458=CW*5,HH458=CH*5,expandedCache458=new WeakMap();
-function world458(id,x,y){return [id%5*CW+x-65,Math.floor(id/5)*CH+y-158];}
-const scalePoly458=list=>list.map(p=>p.map(([x,y])=>[x*FACTOR458,y*FACTOR458]));
-function dry458(m,id,x,y,pad=0){return [[0,0],[pad,0],[-pad,0],[0,pad],[0,-pad]].every(([dx,dy])=>!water(m,...world458(id,x+dx,y+dy)));}
+function world458(id,x,y,n=5){return [id%n*CW+x-65,Math.floor(id/n)*CH+y-158];}
+const scalePoly458=(list,scale)=>list.map(p=>p.map(([x,y])=>[x*scale,y*scale]));
+function dry458(m,id,x,y,pad=0){return [[0,0],[pad,0],[-pad,0],[0,pad],[0,-pad]].every(([dx,dy])=>!water(m,...world458(id,x+dx,y+dy,m.grid)));}
 function zone458(m,base,id){
- const ox=id%5*CW,oy=Math.floor(id/5)*CH,source=sector((ox+CW/2)/FACTOR458,(oy+CH/2)/FACTOR458),old=base.zones[source],random=rnd(hash(base.id+':wide:'+id)),obs=[],supply=[],grid=[];
+ const ox=id%m.grid*CW,oy=Math.floor(id/m.grid)*CH,scale=m.expanded458.scale,source=sector((ox+CW/2)/scale,(oy+CH/2)/scale),old=base.zones[source],random=rnd(hash(base.id+':wide:'+id)),obs=[],supply=[],grid=[];
  for(let y=178;y<=494;y+=16)for(let x=81;x<=879;x+=16)if(dry458(m,id,x,y,14))grid.push([x,y]);
  const ratio=Math.min(100,Math.round(grid.length/10)),theme=ratio<6?'sea':ratio<70?'harbor':old.theme==='sea'?'plain':old.theme,k=themes[theme]||themes.plain;
  for(const kind of k[3].slice(0,theme==='capital'?5:4)){
-  const r=kind==='office'?29:kind==='tree'?22:24,points=grid.filter(p=>p[0]>125&&p[0]<835&&p[1]>205&&p[1]<465&&Math.abs(p[0]-480)>90&&Math.abs(p[1]-334)>65&&dry458(m,id,...p,r+16)&&obs.every(o=>dist(o,p)>o[2]+r+45)&&m.docks.every(d=>dist([d.x,d.y],world458(id,...p))>100));
+  const r=kind==='office'?29:kind==='tree'?22:24,points=grid.filter(p=>p[0]>125&&p[0]<835&&p[1]>205&&p[1]<465&&Math.abs(p[0]-480)>90&&Math.abs(p[1]-334)>65&&dry458(m,id,...p,r+16)&&obs.every(o=>dist(o,p)>o[2]+r+45)&&m.docks.every(d=>dist([d.x,d.y],world458(id,...p,m.grid))>100));
   if(points.length)obs.push([...points[Math.floor(random()*points.length)],r,kind]);
  }
  const clean=grid.filter(q=>obs.every(o=>dist(o,q)>o[2]+30)),targetCount=Math.min(13,Math.floor(clean.length/9));
@@ -132,9 +132,9 @@ function zone458(m,base,id){
 function compileExpanded(src){
  if(src?.expanded458)return src;if(expandedCache458.has(src))return expandedCache458.get(src);
  if(!src||typeof src.mask!=='string'||src.mask.length!==10296||src.zones?.length!==9||!Array.isArray(src.land)||!Array.isArray(src.water))throw Error('Invalid stage atlas');
- const base=src,scale=FACTOR458,scalePoint=p=>p.map(v=>v*scale),m={...base,grid:5,world:[WW458,HH458],physicalWorld:[WW458*METRIC458,HH458*METRIC458],unit458:METRIC458,expanded458:{base,scale},atlasDirect460:true,combatModel444:{schema:1,source:src.id,atlasDirect460:true},land:scalePoly458(base.land),water:scalePoly458(base.water),roads:scalePoly458(base.roads||[]),rail:scalePoly458(base.rail||[]),cities:(base.cities||[]).map(c=>({...c,p:scalePoint(c.p)})),stations:(base.stations||[]).map(c=>({...c,p:scalePoint(c.p)})),bridges:(base.bridges||[]).map(b=>({...b,x:b.x*scale,y:b.y*scale,half:b.half*scale,width:10*scale})),docks:(base.docks||[]).map(d=>({...d,x:d.x*scale,y:d.y*scale,land:d.land.map(v=>v*scale)})),zones:[]};
- for(let i=0;i<25;i++)m.zones.push(zone458(m,base,i));
- m.start458=m.zones.map((z,id)=>({id,z,score:Math.abs(id%5-2)+Math.abs(Math.floor(id/5)-2)+(100-z.landRatio)/40})).filter(q=>q.z.spawnPoints458.length>=20).sort((a,b)=>a.score-b.score)[0]?.id??12;
+ const base=src,n=src.areaScale433===3?9:5,scale=n/3,scalePoint=p=>p.map(v=>v*scale),m={...base,grid:n,world:[CW*n,CH*n],physicalWorld:[CW*n*METRIC458,CH*n*METRIC458],unit458:METRIC458,expanded458:{base,scale},atlasDirect460:true,combatModel444:{schema:1,source:src.id,atlasDirect460:true},land:scalePoly458(base.land,scale),water:scalePoly458(base.water,scale),roads:scalePoly458(base.roads||[],scale),rail:scalePoly458(base.rail||[],scale),cities:(base.cities||[]).map(c=>({...c,p:scalePoint(c.p)})),stations:(base.stations||[]).map(c=>({...c,p:scalePoint(c.p)})),bridges:(base.bridges||[]).map(b=>({...b,x:b.x*scale,y:b.y*scale,half:b.half*scale,width:10*scale})),docks:(base.docks||[]).map(d=>({...d,x:d.x*scale,y:d.y*scale,land:d.land.map(v=>v*scale)})),zones:[]};
+ for(let i=0;i<n*n;i++)m.zones.push(zone458(m,base,i));
+ m.start458=m.zones.map((z,id)=>({id,z,score:Math.abs(id%n-(n-1)/2)+Math.abs(Math.floor(id/n)-(n-1)/2)+(100-z.landRatio)/40})).filter(q=>q.z.spawnPoints458.length>=20).sort((a,b)=>a.score-b.score)[0]?.id??Math.floor(n*n/2);
  expandedCache458.set(src,m);return m;
 }
 function sweep458(m,from,to,boat=false,grounded=true,allowBoat=true){
@@ -147,7 +147,7 @@ function sweep458(m,from,to,boat=false,grounded=true,allowBoat=true){
 }
 function dryLine458(m,a,b){const n=Math.max(1,Math.ceil(dist(a,b)/4));for(let i=0;i<=n;i++){const t=i/n;if(water(m,a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t))return false;}return true;}
 function drawExpanded458(m,id,g){
- const ox=id%5*CW,oy=Math.floor(id/5)*CH;if(m.atlasDirect460){g.save();try{g.translate(65-ox,158-oy);drawAtlas460(m,g,ox,oy,CW,CH,true);}finally{g.restore();}return;}
+ const ox=id%m.grid*CW,oy=Math.floor(id/m.grid)*CH;if(m.atlasDirect460){g.save();try{g.translate(65-ox,158-oy);drawAtlas460(m,g,ox,oy,CW,CH,true);}finally{g.restore();}return;}
  const z=m.zones[id],theme=themes[z.theme]||themes.plain,scale=m.expanded458.scale,cells=m.expanded458.base.combatModel444.cells,cell=CELL*scale;
  g.save();try{g.translate(65-ox,158-oy);g.fillStyle='#5d94b2';g.fillRect(ox,oy,CW+.5,CH+.5);
  for(let y=Math.max(0,Math.floor(oy/cell));y<Math.min(ROWS,Math.ceil((oy+CH)/cell));y++)for(let x=Math.max(0,Math.floor(ox/cell));x<Math.min(COLS,Math.ceil((ox+CW)/cell));x++){const xx=x*cell,yy=y*cell,i=y*COLS+x,n=hash(x+':'+y+':'+m.id);g.fillStyle=cells[i]?['#5b97b8','#629fbb','#6ba9c3'][n%3]:theme[4][n%3];g.fillRect(xx,yy,cell+.2,cell+.2);if(cells[i]){g.fillStyle='#d0eaf23a';g.fillRect(xx+6+n%12,yy+12,15,1.5);g.fillRect(xx+20,yy+32,11,1);}else{g.fillStyle='#d8cda0';if(x>0&&cells[i-1])g.fillRect(xx,yy,5,cell);if(x<COLS-1&&cells[i+1])g.fillRect(xx+cell-5,yy,5,cell);if(y>0&&cells[i-COLS])g.fillRect(xx,yy,cell,5);if(y<ROWS-1&&cells[i+COLS])g.fillRect(xx,yy+cell-5,cell,5);}}

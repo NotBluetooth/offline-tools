@@ -9,5 +9,12 @@ function route(a,b,g,dist){const es=segments(g),s=snap(a,es,dist),t=snap(b,es,di
 if(near(s.t,0))add(START,s.e.a,0);if(near(s.t,1))add(START,s.e.b,0);if(near(t.t,0))add(t.e.a,END,0);if(near(t.t,1))add(t.e.b,END,0);
 if(Number.isFinite(s.e.ab))add(START,s.e.b,(1-s.t)*s.e.ab);if(Number.isFinite(s.e.ba))add(START,s.e.a,s.t*s.e.ba);if(Number.isFinite(t.e.ab))add(t.e.a,END,t.t*t.e.ab);if(Number.isFinite(t.e.ba))add(t.e.b,END,(1-t.t)*t.e.ba);if(s.e===t.e){if(near(s.t,t.t))add(START,END,0);else if(t.t>s.t&&Number.isFinite(s.e.ab))add(START,END,(t.t-s.t)*s.e.ab);else if(t.t<s.t&&Number.isFinite(s.e.ba))add(START,END,(s.t-t.t)*s.e.ba)}
 const costs=new Map([[START,0]]),prev=new Map(),heap=new MinHeap();heap.push([0,START]);let expanded=0;while(heap.a.length){const [c,id]=heap.pop();if(costs.get(id)!==c)continue;if(++expanded>1500000)throw Error('経路探索の処理上限に達しました');if(id===END){const ids=[END];while(ids.at(-1)!==START)ids.push(prev.get(ids.at(-1)));const points=ids.reverse().map(id=>id===START?s.p:id===END?t.p:g.coords.get(id)).filter((p,i,a)=>!i||dist(p,a[i-1])>.005);return {points,distance:c,snapStart:s.d,snapEnd:t.d,startRoad:s.p,endRoad:t.p}}for(const [next,w] of [...(g.adj.get(id)||[]),...(extra.get(id)||[])]){const n=c+w;if(n>=(costs.get(next)??Infinity))continue;costs.set(next,n);prev.set(next,id);heap.push([n,next])}}throw Error('保存済み徒歩道路だけでは経路が見つかりません。')}
-const api={projection,segments,snap,route};if(typeof window!=='undefined')window.OFFLINE_ROUTE396=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+function guide(points,p,dist){
+ if(points.length<2||dist(p,points.at(-1))<22)return {message:'目的地付近に到着しました。'};
+ let best=null;for(let i=0;i<points.length-1;i++){const q=projection(p,points[i],points[i+1]),d=dist(p,q.p);if(!best||d<best.d)best={...q,d,i};}
+ if(best.d>80)return {message:'保存経路から離れています（約'+Math.round(best.d)+'m）。道路上の地点から再計算してください。'};
+ let remaining=dist(best.p,points[best.i+1]);for(let j=best.i+2;j<points.length;j++){const a=points[j-2],b=points[j-1],c=points[j],k=Math.cos(b[1]*Math.PI/180),u=Math.atan2((b[0]-a[0])*k,b[1]-a[1]),v=Math.atan2((c[0]-b[0])*k,c[1]-b[1]),turn=Math.atan2(Math.sin(v-u),Math.cos(v-u));if(Math.abs(turn)>Math.PI/5)return {message:'約'+Math.round(remaining)+'m先を'+(turn>0?'右':'左')+'へ'};remaining+=dist(b,c);}
+ return {message:'目的地まで約'+Math.round(remaining)+'m、経路に沿って進んでください。'};
+}
+const api={projection,segments,snap,route,guide};if(typeof window!=='undefined')window.OFFLINE_ROUTE396=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })();
