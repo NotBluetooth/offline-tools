@@ -5,10 +5,10 @@ const source=s.slice(s.indexOf('function sc459Event('),s.indexOf('function sc456
 const {sc459Event:E,sc459Pickup:P,sc459Notice:N,sc459Score:S,sc459DesktopGeometry:G}=new Function(source+';return {sc459Event,sc459Pickup,sc459Notice,sc459Score,sc459DesktopGeometry}')();
 const a={id:0,zone:12},g={zone:13,label:'搬送先'},d={d:312,arrow:'→'},names={28:'星貨物争奪戦'};
 assert.equal(E({phase:'field',event:28,eventTime:0},a,g,d,'地区',names),null);
-const q=E({phase:'field',event:28,eventTime:12.1},a,g,d,'地区',names);assert.equal(q.title,'星貨物争奪');assert.equal(q.time,'13秒');assert.match(q.route,/→ 320 pt.*搬送先.*地区/);
-assert.equal(E({phase:'field',event:28,eventTime:12},a,{zone:12,area:true},{here:true},'地区',names).route,'開催地区に到着');
+const q=E({phase:'field',event:28,eventTime:12.1},a,g,d,'地区',names);assert.equal(q.title,'星貨物争奪');assert.equal(q.time,'終了まで 13秒');assert.match(q.route,/^→ 東 320pt$/);
+assert.equal(E({phase:'field',event:28,eventTime:12},a,{zone:12,area:true},{here:true},'地区',names).route,'開催地区');
 assert.match(E({phase:'field',event:28,eventTime:12},{...a,death:1},g,d,'地区',names).route,/復活/);
-assert.equal(E({phase:'field',event:27,eventTime:9,mission36:{kind:'hold',goal:8,progress:{0:3.8}}},a,g,d,'地区',names).title,'陣地占領 3/8秒');
+assert.equal(E({phase:'field',event:27,eventTime:9,mission36:{kind:'hold',goal:8,progress:{0:3.8}}},a,g,d,'地区',names).title,'エリア争奪 3/8秒');
 assert.equal(P({pickCombo:{count:5,until:4}},1,true)[0].text,'強化 +5');assert.equal(P({pickCombo:{count:8,until:4}},1,true)[0].text,'8 COMBO!');
 assert.deepEqual(P({pickCombo:{count:5,until:4}},1,false),[]);assert.deepEqual(P({pickCombo:{count:5,until:0}},1,true),[]);
 assert.equal(P({pickup39:[{text:'伝説パーツ',until:4}]},1,false)[0].text,'伝説パーツ');

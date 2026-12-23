@@ -196,11 +196,16 @@ function rules(m,dt){const A=m.actors.filter(live);
 }
 function finish(m,winners,reason){if(m.result)return;if(!winners){const max=Math.max(...m.scoreIds.map(i=>m.scores[i]));winners=m.scoreIds.filter(i=>Math.abs(m.scores[i]-max)<.001);}
  const success=m.mode==='hunters'&&winners.includes(0),rank=success?(m.t<[35,35,45][m.difficulty-1]?'S':m.t<[65,70,80][m.difficulty-1]?'A':'B'):null;m.result={winners,reason,time:m.t,scores:m.scores.slice(),rank,reward:success?(rank==='S'?120:rank==='A'?90:60)*m.difficulty:0};}
-function step(m,dt,inputs=[]){if(m.result||m.paused)return;dt=clamp(dt,0,.05);m.t+=dt;m.time=Math.max(0,m.time-dt);m.noticeTime=Math.max(0,m.noticeTime-dt);
+// Rule-only entry point: the shared StarCore engine can supply actor positions,
+ // damage and boss state without running this module's legacy movement/attack AI.
+function advanceClock(m,dt){dt=clamp(dt,0,.05);m.t+=dt;m.time=Math.max(0,m.time-dt);m.noticeTime=Math.max(0,m.noticeTime-dt);return dt;}
+function settleTime(m){if(m.time<=0&&!m.result){if(m.event==='police')finish(m,[1],'逃走成功');else if(m.event==='hunters')finish(m,[],'時間切れ');else finish(m,null,'競技終了');}}
+function advanceRules(m,dt){if(m.result||m.paused)return;dt=advanceClock(m,dt);rules(m,dt);m.effects=m.effects.filter(e=>(e.life-=dt)>0);settleTime(m);}
+function step(m,dt,inputs=[]){if(m.result||m.paused)return;dt=advanceClock(m,dt);
  for(const a of m.actors){const wasBurrow=a.burrow>0;for(const k of ['cd','stagger','buff','shield','breakTime','burrow','supportCD','dash','safe'])a[k]=Math.max(0,a[k]-dt);if(wasBurrow&&a.burrow===0)emerge(m,a);if(a.respawn>0){a.respawn=Math.max(0,a.respawn-dt);if(a.respawn===0){a.hp=a.max;a.safe=1;[a.x,a.y]=spawnPoints[a.id];}}if(a.down>0&&a.down<999){a.down=Math.max(.01,a.down-dt);if(a.down<=.02&&m.event==='hunters')a.down=999;}if(a.caught)continue;inputActor(m,a,a.human?inputs[a.id]||{}:m.lesson&&!m.lesson.done&&m.lesson.step<4?{}:cpu(m,a),dt);}
  projectiles(m,dt);if(!m.lesson||m.lesson.done||m.lesson.step>=4){bossTick(m,dt);rules(m,dt);}
  if(m.lesson&&!m.lesson.done){const a=m.actors[0],l=m.lesson;if(l.step===0&&dist(a,l.origin)>40)l.step++;if(l.step===1&&a.lastAttack)l.step++;if(l.step===2&&a.z>35)l.step++;if(l.step===3&&(a.supportCD>0||a.shield>0||a.guard))l.step++;if(l.step>=4){l.objectiveAt??=m.t;const progressed=m.event==='police'?(a.team===0?m.actors.some(b=>b.caught):m.t-l.objectiveAt>8):m.event==='hunters'?m.boss.hp<m.boss.max:m.scores[a.team]>0;if(progressed){l.done=true;tell(m,'操作練習完了！');}}if(!l.done)m.time=Math.max(m.time,60);}
- m.effects=m.effects.filter(e=>(e.life-=dt)>0);if(m.time<=0&&!m.result){if(m.event==='police')finish(m,[1],'逃走成功');else if(m.event==='hunters')finish(m,[],'時間切れ');else finish(m,null,'競技終了');}}
+ m.effects=m.effects.filter(e=>(e.life-=dt)>0);settleTime(m);}
 function tournamentPoints(total,result){const ids=Object.keys(total).map(Number),ranks=ids.slice().sort((a,b)=>result.scores[b]-result.scores[a]);for(const id of ids){const place=ranks.findIndex(i=>result.scores[i]===result.scores[id]);total[id]+=([5,3,2,1][place]||0);}return total;}
-return {W,H,JOBS,EVENTS,BOSSES,COLORS,create,step,attack,support,hurt,shapeHit,live,finish,tournamentPoints,travel,objective,surface,route};
+return {W,H,JOBS,EVENTS,BOSSES,COLORS,create,step,advanceRules,defeat,drop,revive,attack,support,hurt,shapeHit,live,finish,tournamentPoints,travel,objective,surface,route};
 });

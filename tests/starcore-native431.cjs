@@ -1,0 +1,99 @@
+/* Executes the actual game.html script and simulation under a deterministic DOM/canvas shim.
+   Not a replacement for visual/audio, device or Service Worker tests. */
+const fs=require('fs'),vm=require('vm'),path=require('path');process.chdir(path.resolve(__dirname,'..'));
+const noop=()=>{},proxy=(o={})=>new Proxy(o,{get:(a,k)=>k in a?a[k]:noop,set:(a,k,v)=>(a[k]=v,true)});
+const ctx=proxy({canvas:null,getTransform:()=>({a:1,b:0,c:0,d:1,e:0,f:0}),measureText:s=>({width:String(s).length*9}),createLinearGradient:()=>proxy(),createRadialGradient:()=>proxy(),getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4),width:w,height:h}),createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4),width:w,height:h}),isPointInPath:()=>false});
+
+class El {
+ constructor(tag='div'){this.tagName=tag.toUpperCase();this.style=proxy();this.dataset={};this.children=[];this.classList=proxy({contains:()=>false});this.value='';this.hidden=false;this.width=960;this.height=560;this.clientWidth=960;this.clientHeight=560;this.scrollHeight=0;this.textContent='';this.id='';this._html='';this.checked=false;this._attrs={};this.nodeType=1;}
+ get innerHTML(){return this._html}set innerHTML(s){this._html=s;this.children=[];}
+ querySelector(s){if(!this._map)this._map=new Map();if(!this._map.has(s))this._map.set(s,new El(s.includes('canvas')?'canvas':'div'));return this._map.get(s);}
+ querySelectorAll(s){return [];} append(...xs){this.children.push(...xs);}appendChild(x){this.append(x);return x;}remove(){}removeChild(){}replaceChildren(...xs){this.children=xs;}insertBefore(x){this.children.push(x);return x;}setAttribute(k,v){this._attrs[k]=v;}getAttribute(k){return this._attrs[k]??null;}removeAttribute(k){delete this._attrs[k];}hasAttribute(k){return k in this._attrs;}addEventListener(){}removeEventListener(){}getContext(){return ctx;}getBoundingClientRect(){return {x:0,y:0,left:0,top:0,right:960,bottom:560,width:960,height:560};}focus(){}click(){}matches(){return false;}closest(){return null;}contains(){return false;}cloneNode(){return new El(this.tagName);} scrollTo(){}setPointerCapture(){}releasePointerCapture(){}hasPointerCapture(){return false;}
+}
+const doc=new El('document');doc.createElement=t=>new El(t);doc.getElementById=k=>doc.querySelector('#'+k);doc.documentElement=new El('html');doc.body=new El('body');doc.head=new El('head');doc.readyState='complete';doc.visibilityState='visible';doc.fonts={ready:Promise.resolve()};doc.createTextNode=t=>({textContent:t});doc.createElementNS=(ns,t)=>new El(t);
+let rng=731;const math=Object.create(Math);math.random=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296;};
+const store=new Map();const box={console,document:doc,navigator:{userAgent:'Node test',getGamepads:()=>[],maxTouchPoints:0},localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},sessionStorage:{getItem:()=>null,setItem:noop},location:{search:'',protocol:'http:',href:'http://localhost/game.html',origin:'http://localhost',pathname:'/game.html'},history:proxy(),performance:{now:()=>0},screen:{width:960,height:560,orientation:{type:'landscape-primary',addEventListener:noop}},innerWidth:960,innerHeight:560,devicePixelRatio:1,URL,URLSearchParams,TextDecoder,TextEncoder,Uint8Array,Uint32Array,Uint8ClampedArray,ArrayBuffer,DataView,atob,btoa,Intl,Date,Math:math,Promise,Map,Set,WeakMap,Image:class{constructor(){this.width=0;this.height=0;this.complete=false;}},HTMLElement:El,HTMLCanvasElement:El,Element:El,DOMMatrix:class{},ResizeObserver:class{observe(){} disconnect(){}},MutationObserver:class{observe(){}disconnect(){}},requestAnimationFrame:()=>1,cancelAnimationFrame:noop,setTimeout:()=>1,clearTimeout:noop,setInterval:()=>1,clearInterval:noop,addEventListener:noop,removeEventListener:noop,matchMedia:()=>({matches:false,addListener:noop,addEventListener:noop,removeEventListener:noop}),getComputedStyle:()=>proxy({getPropertyValue:()=>'',fontSize:'16px'}),fetch:()=>Promise.reject(new Error('offline')),alert:noop,confirm:()=>false,crypto:require('crypto').webcrypto};
+box.window=box;box.self=box;box.globalThis=box;const c=vm.createContext(box);
+const html=fs.readFileSync('game.html','utf8'), scripts=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
+for(const [_,attrs,code] of scripts){const src=attrs.match(/src="([^"]+)"/);if(src){if(src[1].startsWith('motion-')||['game-bgm52.js','lobby.js','friend34.js','award-effects72.js','offline-trophies.js','trophy-collection.js','match-config.js'].includes(src[1]))continue;try{vm.runInContext(fs.readFileSync(src[1],'utf8'),c,{filename:src[1]});}catch(e){console.error(src[1],e.message);throw e;}}else if(code.length>100000){const inject=`window.__native431Test={startArena431,startMode431,mode:()=>ft,player:()=>p,actors:()=>ft.actors,enemies:()=>enemies,setState:s=>state=s,getState:()=>state,tick:dt=>ftTick(dt),update:dt=>update(dt),draw:()=>draw(),support:a=>arenaSupport431(a),ability:a=>modeAbility431(a),tunnel:a=>modeTunnel431(a),think:(a,z,dt)=>ft05Think(a,z,ftStats(a),dt),supply:()=>supply432(ft),legend:(a,k)=>ft29Equip(a,k,false),shatter:(a,z,angle,reach,all)=>ft29Shatter(a,z,angle,reach,all),gearEvent:(a,w,e)=>sc445Event(a,w,e),projectile:dt=>sc445ProjectileStep(dt),cueTest:()=>{const saved=[osc,noise,audioReady,allowSfx,sound,sfxVolume],out=[];try{osc=(...args)=>out.push(args);noise=(...args)=>out.push(args);audioReady=()=>true;allowSfx=()=>true;sound=true;sfxVolume=1;const results={};for(const name of Object.keys(cues433)){out.length=0;sfx(name,{x:480});results[name]=JSON.stringify(out);}sound=false;out.length=0;sfx("legendBreak433");return {results,muted:out.length};}finally{[osc,noise,audioReady,allowSfx,sound,sfxVolume]=saved;}},status:k=>ft29Status(k),scrolls:()=>scrolls432(),unlock:id=>unlockScroll432(id),fall:(a,v)=>fall470(a,10,v),mobReward:(a,e)=>ftMobReward(a,e),final:rule=>ftFinal(rule),gear:(a,mode,angle)=>sc445Attack(a,mode,angle),gearTick:a=>sc445Tick(a),netTick:dt=>ft34ProjectileTick(dt),break:(a,ev,angle)=>sc445Break(a,ev,angle),press:k=>press(k),release:k=>release(k),enter:(...args)=>ftEnter(...args),damage:(a,n,by)=>ftDamage(a,n,by),hit:(e,n)=>hit(e,n),mob:(a,e,n)=>ft08DamageMob(a,e,n),kill:(a,by)=>ftDeath(a,by),finish:()=>arenaFinish431(ft.arena431),sync:dt=>arenaSync431(ft.arena431,dt),title:()=>title(),pause:()=>pause(),ftStart,ftFinal,spawn:()=>ftSpawnMob(4,true,true)};`;let pos=code.lastIndexOf('})();');const patched=code.slice(0,pos)+inject+code.slice(pos);vm.runInContext(patched,c,{filename:'game.html'});}else if(!attrs.includes('sc-orientation')&&!attrs.includes('sc-boot'))vm.runInContext(code,c,{filename:'inline'});}
+const t=box.__native431Test;
+const {test}=require('node:test'),assert=require('node:assert/strict'),M=box.StarCoreModes430;
+const base={mode:'deluxe',event:'basket',jobs:['sword','hammer','wing','healer'],humans:1,difficulty:2};
+const play=(config=base)=>{t.startArena431(config);const f=t.mode();f.intro=null;return f;};
+const updates=n=>{for(let i=0;i<n;i++)t.update(1/30);};
+const at=(a,x,y)=>{a.x=x;a.y=y;a.air=0;a.inv=0;if(!a.id)Object.assign(t.player(),{x,y,jumpZ:0,jumpV:0,inv:0});};
+test('actual native engine boots and every Deluxe event starts, simulates, draws, finishes, and replays',()=>{
+ assert.equal(box.__starCoreBooted,true);
+ for(const e of M.EVENTS)for(const team of [false,true]){
+  const f=play({...base,event:e.id,team});assert.equal(f.phase,'final');assert.equal(f.arena431.m.event,e.id);assert.equal(f.zones[4].items.length,0);assert.equal(f.zones[4].boxes.length,0);
+  const expiry=f.actors[1].weapon34.until;updates(180);assert.equal(f.actors[1].weapon34.until,expiry,'permanent job expiry must not reset every frame');assert.ok(f.arena431.m.t>0,e.id);
+  assert.ok(f.actors.every(a=>Number.isFinite(a.x+a.y+a.hp)),e.id);t.draw();if(!f.arena431.m.result){f.arena431.m.time=.01;updates(1);}
+  assert.ok(f.arena431.m.result,e.id);assert.equal(f.phase,'result');t.draw();t.title();
+ }
+ const f=play();t.pause();assert.equal(t.getState(),'pause');t.title();assert.notEqual(t.mode(),f);
+});
+test('native team combat and sword shield, wing buff, healer recovery, permanent gear and drill damage',()=>{
+ let f=play({...base,team:true});let [a,b,c,d]=f.actors;at(a,400,300);at(b,442,300);at(c,420,305);at(d,800,450);
+ const hp=c.hp;t.damage(c,2,0);assert.equal(c.hp,hp);assert.ok(t.support(a));t.damage(c,2,1);assert.equal(c.hp,hp);assert.equal(f.arena431.m.actors[0].shieldHP,18);t.damage(c,3,1);assert.ok(f.arena431.m.actors[0].breakTime>0);assert.ok(c.hp<hp);
+ assert.ok(t.support(c));assert.equal(f.arena431.m.actors[0].buff,6);assert.equal(t.support(c),false);
+ f=play({...base,team:true,jobs:['healer','beam','drill','hammer']});[a,b,c,d]=f.actors;at(a,400,300);at(c,440,302);c.hp=3;assert.ok(t.support(a));assert.ok(c.hp>6);
+ // Native gear projectile persists across frames, its expiry must stay identical.
+ at(b,450,300);at(a,610,300);f.zones[4].obs=[];assert.ok(t.gear(b,'dash',0));updates(10);assert.ok(f.gearShots445.some(s=>s.owner===1)||a.hp<a.max);
+ const fixed={x:c.x+30,y:c.y,r:15,arenaFragile431:false},fragile={x:c.x+36,y:c.y+12,r:15,arenaFragile431:true};f.zones[4].obs=[fixed,fragile];t.break(c,{kind:'burst',r:120,break:true},0);assert.ok(f.zones[4].obs.includes(fixed));
+});
+test('three native hunter bosses, rewards, team reviving and complete defeat',()=>{
+ const key='starcore-430-hunter-progress-v1';store.set(key,JSON.stringify({funds:12,levels:{beam:2},records:{old:7}}));
+ for(const boss of ['sentinel','prism','storm']){
+  const f=play({...base,mode:'hunters',boss,jobs:['healer','drill','parasol','beam'],levels:{beam:2}});assert.ok(f.arena431.boss.arenaBoss431);assert.equal(f.actors[3].max,10);
+  const a=f.actors[0],b=f.actors[1];at(a,400,300);at(b,430,300);t.kill(b);assert.equal(b.death,999);assert.ok(t.support(a));updates(1);assert.equal(b.death,0);
+  updates(120);t.draw();t.mob(f.actors[2],f.arena431.boss,10000);updates(1);assert.ok(f.arena431.m.result?.rank);assert.equal(f.phase,'result');t.title();
+ }
+ assert.ok(JSON.parse(store.get(key)).funds>12);assert.equal(JSON.parse(store.get(key)).records.old,7);assert.equal(JSON.parse(store.get(key)).levels.beam,2);
+ const f=play({...base,mode:'hunters',boss:'sentinel'});for(const a of f.actors)t.kill(a);updates(1);assert.equal(f.arena431.m.result.reason,'全員戦闘不能');
+});
+test('actual native chase and war on all maps, 8–16 actors, tunnel and tag freeze, net capture, results',()=>{
+ const maps=['castle431','factory431','forest431','island431'];
+ for(const mapId of maps)for(const mode of ['police','tag']){
+  t.startMode431({mode431:mode,count:mapId==='island431'?16:8,duration:300,mapId,side:'police',rule:'death',cpuDifficulty:3,locals:0});const f=t.mode(),r=f.mode431;f.intro=null;
+  assert.equal(f.zones.length,25);assert.ok(f.actors.length>=8);assert.equal(f.map436,mapId);
+  if(mode==='police'){
+   const a=f.actors[0],b=f.actors.find(v=>v.team431!==a.team431);b.zone=a.zone;b.local=true;at(a,380,320);at(b,445,320);t.player().face=0;f.zones[a.zone].obs=[];b.inv=0;
+   assert.ok(t.ability(a));assert.ok(f.projectiles34.some(q=>q.kind==='net431'));for(let i=0;i<20&&!b.caught431;i++)t.netTick(.02);assert.ok(b.caught431,'net capture uses real shared projectile collision');
+  }else{const a=f.actors[r.tagger],b=f.actors.find(v=>v.id!==r.tagger);b.zone=a.zone;at(a,380,320);at(b,387,320);f.zones[a.zone].obs=[];box.StarCoreRules431.step(r,f.actors,.03,{contact:()=>true,freeze:()=>{},thaw:()=>{}});assert.ok(f.actors[r.tagger].freeze431>r.elapsed);}
+  updates(30);if(!r.result){r.time=.01;updates(1);}assert.ok(r.result);assert.equal(f.phase,'result');t.draw();t.title();
+ }
+ t.startMode431({mode431:'war',count:12,duration:360,mapId:'sekigahara431',side:'west',rule:'death',cpuDifficulty:4});const f=t.mode(),r=f.mode431;f.intro=null;assert.equal(f.map436,'sekigahara431');assert.equal(f.actors[0].team431,1);updates(60);t.draw();r.time=.01;updates(1);assert.ok(r.result);t.title();
+});
+test('actual Field Trial final spawns a single boss and cannot spawn the next one',()=>{
+ t.ftStart({final:true,rule:'boss',count:4,locals:0});const f=t.mode();f.intro=null;assert.ok(f.singleBoss431);assert.equal(t.enemies().filter(e=>e.type==='boss'&&e.hp>0).length,1);assert.equal(t.spawn(),null);t.mob(f.actors[1],f.singleBoss431,10000);assert.ok(f.finishSeq||f.phase==='result');const scores=f.actors.map(a=>a.damage);updates(150);assert.deepEqual(f.actors.map(a=>a.damage),scores);
+});
+test('factory terrain has moving platforms and timed underground routes with locked controls',()=>{
+ t.startMode431({mode431:'tag',count:8,duration:300,mapId:'factory431',rule:'death',cpuDifficulty:2});const f=t.mode(),r=f.mode431;f.intro=null;
+ assert.ok(r.motionProps.some(d=>d.kind==='platform'));assert.ok(r.motionProps.some(d=>d.kind==='door'));
+ const platform=r.motionProps.find(d=>d.kind==='platform'),x=platform.ref.x;
+ const route=r.tunnels[0],a=f.actors[0];t.enter(route.a.zone,route.a.x,route.a.y);at(a,route.a.x,route.a.y);
+ assert.ok(t.tunnel(a));assert.ok(box.StarCoreRules431.locked(a,r.elapsed));t.press('KeyC');assert.equal(t.player().jumpV,0);
+ updates(12);assert.equal(a.zone,route.a.zone);updates(35);assert.equal(a.zone,route.b.zone);assert.ok(!a.tunnelTarget431);assert.notEqual(platform.ref.x,x);assert.ok(!t.tunnel(a));t.title();
+});
+test('field stock replenishes slowly, natural upgrades spawn, and a KO drops at most one mob reward',()=>{
+ t.ftStart({duration:300,legend:'none',cpuDifficulty:'world'});const f=t.mode();f.intro=null;const z=f.zones[f.zone];const a=f.actors[0];
+ for(const q of f.zones){q.boxes=[];q.items=[];}f.elapsed=3;t.supply();assert.ok(z.items.some(q=>q.natural432));assert.equal(f.zones.flatMap(q=>q.boxes).length,0);
+ f.elapsed=30;t.supply();const boxes=f.zones.flatMap(q=>q.boxes);assert.ok(boxes.length>0);assert.ok(boxes.some(q=>q.type==='red'));t.supply();assert.equal(f.zones.flatMap(q=>q.boxes).length,boxes.length);
+ const n=z.items.length;t.mobReward(a,{ftMob:true,ftZone:z.id,x:a.x,y:a.y,type:'boss'});assert.ok(z.items.length-n<=1);
+ a.levels.flight=50;assert.ok(t.fall(a,-200)>-200);t.title();
+});
+test('native legend drop lasts, Gigantes initializes, coalition legendary equipment survives KO, contested CPU fights',()=>{
+ t.ftStart({duration:300,legend:'none',cpuDifficulty:'world'});let f=t.mode();f.intro=null;let a=f.actors[1];t.legend(a,'leo');a.inv=0;const zone=f.zones[a.zone];t.kill(a,0);assert.equal(t.status('leo'),'ground');assert.ok(zone.items.some(q=>q.sword==='leo'&&q.expires432>f.elapsed));t.title();
+ t.ftStart({final:true,rule:'gigan',count:4});f=t.mode();f.intro=null;assert.equal(f.rule,'gigan');assert.ok(f.actors[f.gigan].sword==='gigan');a=f.actors.find(a=>a.id!==f.gigan);t.legend(a,'hydra');a.inv=0;t.kill(a,f.gigan);assert.equal(a.sword,'hydra');t.title();
+ t.ftStart({final:true,rule:'hill',count:4,cpuDifficulty:'world'});f=t.mode();f.intro=null;let [p,a1,a2]=f.actors;for(const [i,v] of [p,a1,a2].entries()){v.zone=4;at(v,480+i*4,335);v.cd=0;v.inv=0;v.protection=0;}f.zones[4].obs=[];const r=t.think(a1,f.zones[4],.033);assert.ok(r.attackNow||r.dashNow||Math.hypot(r.dx,r.dy)>.1);t.title();
+});
+test('story scroll storage does not replace prior saves; duplicate pickup grants nothing',()=>{
+ const before=store.get('starcore-430-hunter-progress-v1');const n=t.scrolls().length;assert.ok(t.unlock('meteor'));assert.equal(t.scrolls().length,n+1);assert.equal(t.unlock('meteor'),false);assert.equal(store.get('starcore-430-hunter-progress-v1'),before);
+});
+
+test('landed legends can be shattered before the 25 second expiry, not during the landing grace period or through walls',()=>{
+ t.ftStart({final:true,rule:'death',count:4});const f=t.mode(),z=f.zones[4],a=f.actors[1],b=f.actors[2];f.intro=null;z.obs=[];at(a,480,320);t.legend(a,'leo');a.inv=0;t.kill(a,0);const q=z.items.find(q=>q.sword==='leo');assert.ok(q);at(b,q.x-55,q.y);assert.equal(t.shatter(b,z,0,100),0);f.elapsed+=.7;z.obs=[{x:q.x-27,y:q.y,r:15}];assert.equal(t.shatter(b,z,0,100),0);z.obs=[];assert.ok(t.shatter(b,z,0,100));assert.equal(t.status('leo'),'lost');assert.ok(!z.items.some(q=>q.sword==='leo'));t.title();
+});
+test('semantic sound cues dispatch distinct synth signatures and obey mute',()=>{
+ const {results,muted}=t.cueTest();assert.ok(Object.keys(results).length>=50);assert.equal(new Set(Object.values(results)).size,Object.keys(results).length);assert.equal(muted,0);for(const name of ['legendBreak433','freeze433','thaw433','shieldBreak433','gear433:gearBeam','scroll433'])assert.ok(results[name]&&results[name]!=='[]');
+});

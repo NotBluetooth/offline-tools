@@ -4,8 +4,8 @@ const s=fs.readFileSync(path.join(__dirname,'..','game.html'),'utf8');
 const i=s.indexOf(' const FT42_RAIN='),j=s.indexOf(' const ft42EventBase=',i),api=new Function(s.slice(i,j)+';return {ft42BoxType,ft42DropCount,ft42DropPoints,ft42MobLoot,ft42RainStep,ft42Land,ft42BossReady}')();
 test('earned payouts, box mix, ordinary supply and backlog',()=>{
  assert.equal(api.ft42DropCount('wood'),3);assert.equal(api.ft42DropCount('rare'),7);assert.equal(api.ft42DropCount('red'),0);
- for(const seeded of [true,false]){const n={};for(let i=0;i<10000;i++){const k=api.ft42BoxType((i+.5)/10000,seeded);n[k]=(n[k]||0)+1;}assert.equal(n.fake,200);assert.ok(n.wood>=4800);}
- assert.deepEqual([{}, {ftElite:true},{ftBounty:true},{ft29Guardian:true},{ftGold:true},{type:'boss'}].map(e=>api.ft42MobLoot(e).count),[2,6,8,10,12,20]);assert.ok(api.ft42MobLoot({type:'boss'}).crates);
+ for(const seeded of [true,false]){const n={};for(let i=0;i<10000;i++){const k=api.ft42BoxType((i+.5)/10000,seeded);n[k]=(n[k]||0)+1;}assert.deepEqual(n,seeded?{fake:200,rare:700,red:3500,green:1900,wood:3700}:{fake:200,red:3000,green:2000,wood:4800});}
+ for(const e of [{},{ftElite:true},{ftBounty:true},{ft29Guardian:true},{ftGold:true},{type:'boss'}]){assert.deepEqual(api.ft42MobLoot(e,()=>.59),{count:1,crates:false});assert.deepEqual(api.ft42MobLoot(e,()=>.60),{count:0,crates:false});}
  for(const x of [80,480,880])for(const y of [175,335,490])for(const n of [2,3,6,8,10,12,20]){const a=api.ft42DropPoints({x,y},n);assert.equal(a.length,n);assert.ok(a.every(q=>q.x>=79&&q.x<=881&&q.y>=174&&q.y<=497));assert.equal(new Set(a.map(q=>q.x+':'+q.y)).size,n);}
  const a=s.indexOf('function ft06Push('),b=s.indexOf('function ft06Fill(',a),push=new Function('const ft={phase:"field"},FT06_CAP={items:24,boxes:12,pads:6};'+s.slice(a,b)+';return ft06Push')();
  const z={items:Array.from({length:24},()=>({kind:'hp'})),itemsPending:Array.from({length:32},()=>({kind:'hp'}))};for(let k=0;k<8;k++)push(z,'items',{kind:'hp',boxReward42:true});for(let k=0;k<20;k++)push(z,'items',{kind:'hp',mobReward42:true});assert.equal(z.items.length,24);assert.equal(z.itemsPending.length,60);

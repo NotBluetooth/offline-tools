@@ -17,6 +17,7 @@ test('11 elemental schools, 88 individually named arts and 24 recognized gesture
  }
  assert.equal(ids.size,88);assert.deepEqual(S.commandMap(null,base),base);
  assert.equal(new Set(Object.keys(S.kits).map(k=>S.commandMap(k,base)['9'])).size,11);
+ assert.equal(new Set(Object.keys(S.kits).map(k=>Object.values(S.commandMap(k,base)).filter(v=>v.startsWith('el428_')).map(v=>v.split('_').pop()).join(','))).size,11);
 });
 test('all elemental action families have a runtime handler; return flight and gesture selection are wired',()=>{
  const effects=new Set(Object.values(S.kits).flatMap(k=>k.arts.flatMap(a=>(a.plan.fx||[]).map(e=>e[1]))));

@@ -93,3 +93,9 @@ test('new parasol deflects incoming shots only from front and comparable elevati
 test('hunters CPU plays all three bosses from start to real result across difficulties',()=>{
  for(const b of M.BOSSES)for(const difficulty of [1,2,3]){const m=M.create({mode:'hunters',boss:b.id,difficulty,random:seed(23),jobs:['sword','hammer','parasol','healer']});m.actors.forEach(a=>a.human=false);run(m,122);assert.ok(m.result,b.id);assert.ok(m.boss.phase>2);assert.ok(m.actors.some(a=>a.lastAttack));if(m.result.winners.length)assert.ok(m.result.reward>0);else assert.equal(m.result.reward,0);}
 });
+test('external engine can advance objectives and time without simulating actor movement or boss attacks',()=>{
+ const m=empty('basket');const a=m.actors[0];set(a,m.items[0].x,m.items[0].y);a.human=false;
+ M.advanceRules(m,.05);assert.equal(a.carrying,0);set(a,m.goals[0].x,m.goals[0].y);const before=[a.x,a.y,a.hp];M.advanceRules(m,.05);assert.equal(m.scores[0],1);assert.deepEqual([a.x,a.y,a.hp],before);assert.equal(m.shots.length,0);
+ m.time=.01;M.advanceRules(m,.05);assert.deepEqual(m.result.winners,[0]);const t=m.t;M.advanceRules(m,.05);assert.equal(m.t,t);
+ const h=M.create({mode:'hunters',humans:4});const phase=h.boss.phase;for(let i=0;i<60;i++)M.advanceRules(h,.05);assert.equal(h.boss.phase,phase);h.boss.hp=0;M.advanceRules(h,.05);assert.equal(h.result.reason,'討伐成功');
+});

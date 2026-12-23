@@ -128,7 +128,9 @@ leaf:'rise crescent cross sweep rebound backflip phantom cyclone reverse windwhe
 light:'rise cross vault spiral rebound phantom comet pierce starfan finalcutter drillblade reverse',
 shadow:'crescent cross moonfall rebound backflip phantom reverse pierce reversewheel finalcutter drillblade cyclone'};
 const ids=k=>kits[k]?.arts.map((_,i)=>'el428_'+k+'_'+i)||[];
-function commandMap(k,base){if(!kits[k])return {...base};const out={},a=ids(k),other=compatible[k].split(' ');let j=0;for(const key of Object.keys(base)){const i=commands.indexOf(key);out[key]=i>=0?a[2+i%6]:other[j++%other.length];}return out;}
+// Directional techniques vary by school rather than using one shared ordering.
+const gestures428={fire:[0,1,2,3,4,5],ice:[2,3,1,0,5,4],thunder:[0,4,2,5,3,1],wind:[0,1,5,3,4,2],water:[0,3,2,1,5,4],stone:[1,0,4,2,5,3],blast:[0,1,4,5,2,3],blade:[1,3,5,4,0,2],leaf:[0,3,4,5,1,2],light:[0,5,1,4,3,2],shadow:[5,2,3,0,1,4]};
+function commandMap(k,base){if(!kits[k])return {...base};const out={},a=ids(k),other=compatible[k].split(' '),order=gestures428[k];let j=0;for(const key of Object.keys(base)){const i=commands.indexOf(key);out[key]=i>=0?a[2+order[i%6]]:other[j++%other.length];}return out;}
 const names={"fire":"焔牙斬|紅蓮焔龍・獄炎突破|炎獄昇龍|焔天爆界|灼滅紅蓮輪|三叉獄炎刃|焔翼落星|逆焔滅斬","ice":"氷華閃|絶零奥義・銀晶氷陣|凍牙穿刃|氷獄天墜|白銀氷輪|永久氷華壁|氷燕散華|絶零砕界","thunder":"紫電一閃|雷帝奥義・天雷奔流|閃雷昇天|迅雷双閃|天罰雷陣|三叉雷牙|轟雷輪舞|影雷疾駆","wind":"風牙旋刃|風神奥義・滅空大旋風|蒼天竜巻|逆嵐天輪|真空三日月|虚空風獄|天翼滑空|烈風燕返し","water":"蒼波閃|海皇奥義・蒼龍奔流|蒼龍昇天|深淵逆潮|大海渦獄|水鏡双刃|天瀑墜斬|潮龍交叉","stone":"岩王砕牙|地皇奥義・天崩地裂|岩柱昇撃|大地断層|震界双輪|三重地鳴|巨岩墜星|不動鉄壁斬","blast":"爆牙閃|爆皇奥義・終焉三連爆|爆翼昇天|紅星大爆界|轟爆連鎖|爆影退避|爆滅螺旋|爆裂星刃","blade":"銀月帰刃|銀翼奥義・三重月輪|月影乱斬|双燕帰刃|五芒月刃|双月交叉|空転銀月斬|月光貫穿","leaf":"翠蔓牙|翠皇奥義・千葉刃庭|翠蔓翔斬|茨獄結界|翠葉旋刃|万葉刃雨|翠蔓引斬|根刃地走","light":"聖光穿牙|天照奥義・日輪神光剣|黎明光柱|天光裁き|極光五芒輪|閃光天渡|陽光反界|星芒三連","shadow":"黒影一閃|冥王奥義・暗黒断界|幻影天翔|虚無影界|黒月螺旋|双影帰刃|冥月墜星|無影貫牙"};
 for(const [key,list] of Object.entries(names))list.split('|').forEach((name,i)=>{kits[key].arts[i].name=name;});
 // 4.2.43: three-beat elemental chains, distinct charged attacks and bounded passives.
