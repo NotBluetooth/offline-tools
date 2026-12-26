@@ -1,6 +1,6 @@
 {
-  "version": "4.3.5",
-  "cache": "offline-v4.3.5",
+  "version": "4.3.6",
+  "cache": "offline-v4.3.6",
   "files": [
     "./",
     "./index.html",
@@ -230,7 +230,8 @@
     "./map-transit-sync435.js",
     "./map-transit-fares435.js",
     "./map-transit-rt435.js",
-    "./map-transit-worker435.js"
+    "./map-transit-worker435.js",
+    "./mini-arcade436.js"
   ],
   "sha256": {
     "./index.html": "f9fef0d31e4d0e34ebed89dbde82480e7c02e071f102504ce8ad164ad0e3fb2c",
@@ -239,11 +240,11 @@
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
     "./game.html": "ddafbaff24835cf7ce9a810b61c778dcaab77e793e6f674bfbe6bd73fc055fc1",
-    "./games.html": "179e8f83d70831ae7d6bf125220895152c9874d5372bc3c6469720d8a44dd182",
+    "./games.html": "391428c7a513cdcfd12e938082a9748ab5af36f3aa5d86008484c980a695fcf6",
     "./tools.html": "4425f7a4d718436fa42ffb178ddbf504e1e51b052ae93040026f59a55ab3a335",
     "./qr.js": "fafccd31aa8e9e440c42ad793f681339bb66c24f5527a7cec3f8bf5b57349732",
     "./update.html": "361d0fc1ea4a1dc9f52893181ca081300f96954a72bd71b5c22fcc71ec63bbdd",
-    "./update.js": "df84cef47ae3187125e806ff252b6dbb9d323ba1401d76e4e98172eeca42d908",
+    "./update.js": "83ab8bb9d5ac478311802cbb0f62642870f569adf683dc17dbf165eef761d2fc",
     "./connect.html": "cb10f2e0ef843ae37d31e0a4165fde653f606e75f986d621c23b126217e3d6ef",
     "./versus.html": "fbe45d2cc16b5077e5a3ca304c829905a85a0b357a06a3e76421cf39a65c7e39",
     "./privacy.html": "2bad0ad0c82e558270317bb708616a915461d1234bfaa83430a1520655a9a3ba",
@@ -284,7 +285,7 @@
     "./friend34.js": "e7139654e30214434b388cfaf5bb1191dacd7b0394989c3101c0ac8ab475ecb6",
     "./desk35.css": "4915c0fea2cd262437e5b9f687be2b65f669c4175b74ca001e1a047bdc019bc0",
     "./desk35.js": "f8580cf9364f9bb9a0ca534d82f90366d9cc1a1181b4827fee0a454ee1202822",
-    "./install.html": "4844fe32dbb15755f71151147fd8a564f70d4ca6b1d7cb4bd46511c2d86b45d1",
+    "./install.html": "a1a45fcedd8b0b2226ca23c474fb6c896deed09a31232cc5f802026390960330",
     "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
     "./desk39.css": "fa1b71cebd59d848a74aaee5fc8df9a4bdd4402b49ecf86a70a639b893c01c79",
     "./desk39.js": "5fa8ac5aa1e12ff21fc1a80d5df8b20bfc01cc06d94ee98995745f16b0040b8f",
@@ -421,14 +422,14 @@
     "./menu-theatre421.js": "b0cc822aa377fc07719673cf6d783b74b3de804d294c7fd20ba5dd1217feb375",
     "./living-desk422.js": "77b26cee617773887bc0533bbba6b1ba93c87550f0928c6edc77378f411631c6",
     "./living-desk422.css": "486bdb1bb251ee9ea314606c2b42860cf2de081a9e50a69ff29970730b295f81",
-    "./design50.js": "aca37a727b58f7f20fa043812953338108b4654127075d9251f4fd40c433ec3c",
+    "./design50.js": "8e9c59defc174a8c63697e3dc290cd59e1a018e8c52585a0bb99addda0e29d63",
     "./game-library83.css": "5dfb6cc9071362695ac1807ba9a6c6ebc2bed825bd2664e89a813ce64271824c",
     "./character78.js": "ac2a73e7c277d874ef9e836ff164722b3948adaaed2dc0bbc47ef66c6eaaed16",
     "./desk78.js": "46e6103e7b3f3b196a510a865039500216a08ae657b53fb81e6bfdc07b0d7190",
     "./desk78.css": "b0f08602dc66ddfb89c39148f8df5341a6af98fc5950a3eca959a3dc5878c3ea",
     "./desk-clarity86.css": "1cae2cc6eb84fdd9680043302ed6bfb0e6d258560d50b209fca38b22794e4da7",
     "./home-launcher.css": "9909d5267704ad9a98b4c5b7d501e433c9819852e4a6cc19c0d4f4af985fac1f",
-    "./home-launcher.js": "79a90e8c5789aac9c7c427aad949a4130298aa2b946242e85b8300a1bde874dc",
+    "./home-launcher.js": "26b129e982010135e7af0827d3d7752426c93c41accdbda84f8227ca2401c91d",
     "./atelier422.css": "17f0c6e9ad9951dce8e59a773282f33e10d7120ea210656e87211caf6151637f",
     "./atelier422.js": "6a0233dda9d76a0e7d7529a30f35b249fc5509846647026fb0706e34be57383b",
     "./atelier-pages423.css": "fe623c65ace297f3a31f58de6c24a5ef411e6781ab2f6471970117de6e932de3",
@@ -459,6 +460,7 @@
     "./map-transit-sync435.js": "17300ecf0974b683c2652294cc6a38e249c4b684fc812c3d9057a1e59efea485",
     "./map-transit-fares435.js": "99c4992047e81faac4a5b83b5a65954d07f97e8111a3aa20c7444acbff09cb65",
     "./map-transit-rt435.js": "5ba5dee7d684ce6781f18b768b4387fad54c5d65833a825029b883f42bccf37c",
-    "./map-transit-worker435.js": "2edaf88c8996339b76a67c6fbf725d870857c6dafbd274949ef39fd2e361d566"
+    "./map-transit-worker435.js": "2edaf88c8996339b76a67c6fbf725d870857c6dafbd274949ef39fd2e361d566",
+    "./mini-arcade436.js": "eb72236f97cf027b9419de0b4ae7fdd6db4555f0014ad8662be7fffbc33408b0"
   }
 }

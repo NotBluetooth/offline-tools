@@ -143,3 +143,5 @@ require('./starcore-combat4243.cjs');
 require('./combat-model444.cjs');
 
 require('./starcore-copy-gear445.cjs');
+
+require("./mini-arcade436.cjs");
