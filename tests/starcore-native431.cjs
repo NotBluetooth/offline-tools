@@ -231,3 +231,22 @@ test('actual growth awards always display specific Japanese ability names includ
  f.elapsed+=3;a.levels.flight=0;a.levels.defense=0;f.event=4;f.eventTime=1;t.pickupCommit(a,'flight');f.eventTime=0;assert.match(t.pickup(a,f.elapsed,true)[0].text,/飛行入手 ×2/);t.pickupCommit(a,'defense');assert.deepEqual(Array.from(t.pickup(a,f.elapsed,true),v=>v.text),['防御入手','飛行入手 ×2']);
  a.levels.flight=50;const n=a.pickCombo.count;t.pickupCommit(a,'flight');assert.equal(a.pickCombo.count,n);assert.equal(t.onlineSnapshot(0).actors[0].pickCombo.lines[0].text,'防御入手');t.title();
 });
+
+test('Leo weak combo rolls vertically once and cuts only at landing; no rear or side splash',()=>{
+ t.ftStart({final:true,rule:'death',count:4});const f=t.mode(),[a,b,c,d]=f.actors,p=t.player(),z=f.zones[4];f.intro=null;z.obs=[];z.boxes=[];
+ for(const q of f.actors){q.zone=4;q.protection=0;q.inv=0;at(q,780,420);}
+ at(a,400,330);assert.ok(t.legend(a,'leo'));p.face=a.face=0;
+ for(let i=0;i<3;i++){p.atk=0;p.face=0;t.attack(false);assert.equal(a.clawPose432.step,i);assert.equal(p.jumpZ,0);f.elapsed+=.24;}
+ assert.equal(p.cutStyle.kind,'cross');
+ const locate=(q,x,y)=>{at(q,x,y);const e=t.enemies().find(v=>v.ftActor===q.id);assert.ok(e);Object.assign(e,{x,y,hp:q.hp,born:0});};
+ locate(b,452,330);locate(c,400,410);locate(d,333,330);
+ p.atk=0;p.face=0;const hp=[b.hp,c.hp,d.hp],waves=t.waves().length;
+ t.attack(false);const roll=p.leoFinish438;assert.ok(roll);assert.equal(roll.progress,0);assert.equal(p.jumpV,235);assert.equal(p.jumpGuard444,0);assert.equal(t.air(),false);assert.equal(b.hp,hp[0]);
+ let height=0,last=0,frames=0;
+ while(p.leoFinish438&&frames++<60){t.athletics(1/60);f.elapsed+=1/60;height=Math.max(height,p.jumpZ);assert.ok(roll.progress>=last);last=roll.progress;if(p.leoFinish438){assert.equal(b.hp,hp[0]);if(frames===10)t.draw();}}
+ assert.ok(height>10&&height<35);assert.equal(roll.progress,1);assert.equal(p.jumpZ,0);assert.equal(p.jumpV,0);assert.ok(b.hp<hp[0]);assert.equal(c.hp,hp[1]);assert.equal(d.hp,hp[2]);assert.equal(t.waves().length,waves);
+ const after=b.hp;t.athletics(.05);assert.equal(b.hp,after,'landing cannot hit a second time');
+ // A dodge during the roll cancels the hit and preserves the legend.
+ p.atk=p.dc=p.dash=0;locate(b,452,330);a.clawStep432=3;a.clawUntil432=f.elapsed+1.2;p.face=0;t.attack(false);assert.ok(p.leoFinish438);assert.ok(t.cancel(a));assert.equal(p.leoFinish438,null);
+ for(let i=0;i<40;i++)t.athletics(1/60);assert.equal(b.hp,after);assert.equal(a.sword,'leo');t.title();
+});

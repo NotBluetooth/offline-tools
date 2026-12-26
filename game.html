@@ -847,6 +847,7 @@ function turnToward(a,b,rate,dt){return a+angleDelta(a,b)*(1-Math.exp(-rate*dt))
 function motionPose(){let a=p.anim,q=p.charging?clamp(p.hold/chargeTime(),0,1):0,sw=a.swing>0?clamp(a.swing/a.swingMax,0,1):0,progress=1-sw,hit=clamp(a.hurt/.43,0,1),land=clamp(a.land/.24,0,1),dash=clamp(p.dash/.21,0,1),burstQ=clamp(a.burst/.85,0,1),spin=p.spinTime>0;
  let yaw=spin?p.spinAngle:(a.yaw??p.face);if(sw>0&&!p.charging&&!dash&&!hit&&!spin)yaw=(a.attackYaw??p.face)+angleDelta(a.attackYaw??p.face,yaw)*clamp((progress-.56)/.44,0,1);
  if(sw>0&&p.cutStyle?.kind==='singleSpin'&&!dash&&!hit&&!spin)yaw=(a.attackYaw??p.face)+TAU*progress;
+ if(p.leoFinish438)yaw=p.leoFinish438.angle;else if(leoLandPose438())yaw=p.leoLand438.angle;
   let m=a.move||0,run=clamp(a.speedRatio||0,0,1.65),gait=a.walk||0,fx=Math.cos(yaw),fy=Math.sin(yaw),step=Math.sin(gait),swing=sw?Math.sin(Math.PI*clamp(progress*1.45,0,1)):0,burstLift=Math.sin(Math.PI*burstQ),breathe=Math.sin(t*4)*(1-m)*1.3;
  let sx=1+.19*q+.20*land+.14*swing+.20*hit,sy=1-.20*q-.23*land-.11*swing+.09*hit;
  let z=27+breathe+Math.abs(Math.sin(gait))*m*(3+run*2)-q*7-land*5+hit*7+burstLift*12;
@@ -866,7 +867,7 @@ function drawDirectionalRig(v){
  const pt=(side,fwd,h=0)=>[fy*side+fx*fwd,(-fx*side+fy*fwd)*.57-h];
  const far=(side,fwd)=>-fx*side+fy*fwd;
  g.save();g.translate(p.x,p.y);g.scale(scale,scale);
- ellipse(0,3,Math.max(12,27+q*4+land*3-(p.jumpZ||0)*.08),Math.max(3,9-(z-25)*.13-(p.jumpZ||0)*.04),'#060c1ba0');g.translate(0,-(p.jumpZ||0)/scale);if(p.jumpStrike&&p.jumpZ>0){g.translate(0,-24);g.rotate((p.airFlipDir||1)*TAU*(p.airFlip||0)*(p.airExtra432?.turns||1));g.translate(0,24);}if(p.fallT>0){g.globalAlpha*=clamp(p.fallT/.36,0,1);}
+ ellipse(0,3,Math.max(12,27+q*4+land*3-(p.jumpZ||0)*.08),Math.max(3,9-(z-25)*.13-(p.jumpZ||0)*.04),'#060c1ba0');g.translate(0,-(p.jumpZ||0)/scale);if(p.leoFinish438&&p.jumpZ>0){g.translate(0,-24);g.rotate(p.leoFinish438.dir*TAU*p.leoFinish438.progress);g.translate(0,24);}else if(p.jumpStrike&&p.jumpZ>0){g.translate(0,-24);g.rotate((p.airFlipDir||1)*TAU*(p.airFlip||0)*(p.airExtra432?.turns||1));g.translate(0,24);}if(p.fallT>0){g.globalAlpha*=clamp(p.fallT/.36,0,1);}
  // Running feet are depth-sorted, lift on the swing phase, and extend in the actual movement direction.
  let feet=[-1,1].map(i=>{let ph=gait+(i===1?Math.PI:0),stride=Math.cos(ph)*m*(11+run*4),lift=Math.max(0,Math.sin(ph))*m*(7+run*3),side=i*(11+q*4+land*3),fwd=stride+3;
  if(q){fwd=2;lift=0;}if(p.jumpZ>0){fwd=i*6;lift=6+Math.min(9,p.jumpZ*.08);}if(dash){fwd=-13-i*6;lift=6+(i===1?3:0);}if(spin){fwd=4+Math.cos(ph)*6;lift=3+Math.abs(Math.sin(ph))*5;}if(hit){fwd=-4+i*5;lift=5+i*2;}
@@ -886,7 +887,7 @@ function drawDirectionalRig(v){
  if(dash){armAngle=yaw+Math.PI-.19;handFwd=-16;handSide=13;handH=0;}
  if(spin){armAngle=p.spinAngle;handSide=4;handFwd=26;handH=3;bladeScale=1.26;charged=true;}
  if(hit){armAngle=yaw+.95;handFwd=-2;handSide=22;handH=3;}
- if(p.jumpZ>0){armAngle=p.jumpStrike?Math.PI/2:yaw-.92;handSide=11;handFwd=p.jumpStrike?17:7;handH=p.jumpStrike?0:18;bladeScale=p.jumpStrike?1.18:1;charged=!!p.jumpStrike;}if(burstQ){armAngle=-Math.PI/2+(1-burstQ)*.2;handFwd=5;handSide=11;handH=17+Math.sin(Math.PI*burstQ)*8;charged=true;bladeScale=1.12;}
+ if(p.jumpZ>0){armAngle=p.jumpStrike?Math.PI/2:yaw-.92;handSide=11;handFwd=p.jumpStrike?17:7;handH=p.jumpStrike?0:18;bladeScale=p.jumpStrike?1.18:1;charged=!!p.jumpStrike;}if(p.leoFinish438){armAngle=p.leoFinish438.angle;handSide=9;handFwd=20;handH=3;bladeScale=1.08;charged=false;}else if(leoLandPose438()){const a=p.leoLand438.angle;armAngle=Math.atan2(Math.sin(a)*.6+.75,Math.cos(a));handSide=9;handFwd=24;handH=-5;bladeScale=1.08;charged=false;}if(burstQ){armAngle=-Math.PI/2+(1-burstQ)*.2;handFwd=5;handSide=11;handH=17+Math.sin(Math.PI*burstQ)*8;charged=true;bladeScale=1.12;}
  const art429=sc429Art();if(art429){const ap=sc429PoseAt(art429,p.jumpZ||0);armAngle=ap.angle;handSide=ap.side;handFwd=ap.forward;handH=ap.height;bladeScale=ap.scale;charged=ap.charged;}
  const gearActor483=typeof ft34DrawActor!=='undefined'&&ft?ft34DrawActor:p,gearHeld483=typeof heldPose483==='function'&&typeof sc445Weapon==='function'?heldPose483(gearActor483,sc445Weapon(gearActor483),sc445Now()):null;
  if(gearHeld483){const rel=gearHeld483.angle-yaw;armAngle=gearHeld483.angle;handSide=-Math.sin(rel)*16;handFwd=Math.cos(rel)*16;handH=1;bladeScale=1;}
@@ -912,6 +913,8 @@ function drawPlayer(){if(!p)return;let v=motionPose();
  if(v.spin){let a=p.spinAngle,r=p.reach+18;g.save();g.translate(p.x,p.y-20);g.rotate(a);for(let i=0;i<4;i++){g.globalAlpha=.16-i*.028;arcStroke(0,0,r+i*5,-2.65-i*.43,.16,scSwordTint(prismColors[(i*2+Math.floor(visualTime*12))%7]),7-i*1.2);}g.globalAlpha=.9;g.shadowColor=scSwordTint('#ffe0a0');g.shadowBlur=effectsLevel?7:0;arcStroke(0,0,r-9,-1.95,.23,scSwordTint(rainbowGradient(-r,-r,r,r)),6);arcStroke(0,0,r-8,-1.25,.23,'#fffdf0',3.5);g.restore();}
  if(p.slash>0&&p.cutStyle&&!p.dodgeSlashTime&&!v.spin)drawWeakTrail();
  drawDirectionalRig(v);drawElementAura();
+ if(p.leoFinish438&&p.jumpZ>0){const q=p.leoFinish438,r=58,spin=q.dir*TAU*q.progress;g.save();g.translate(p.x,p.y-p.jumpZ-24);g.rotate(spin+Math.atan2(Math.sin(q.angle)*.57,Math.cos(q.angle)));g.scale(1,q.dir);g.globalAlpha=.64;arcStroke(0,0,r,-1.85,.13,'#ffd276',6);g.globalAlpha=.94;arcStroke(0,0,r,-1.42,.13,'#fff5cf',2);g.restore();}
+ else if(leoLandPose438()){const q=p.leoLand438,a=q.angle,fade=clamp((q.until-ft.elapsed)/.16,0,1),r=Math.min(80,p.reach*.75);g.save();g.translate(p.x,p.y-22);g.scale(Math.cos(a)<-.15?-1:1,1);g.globalAlpha=fade*.9;g.beginPath();g.moveTo(r*.28,-r*.72);g.quadraticCurveTo(r*.9,-r*.22,r*.82,19);g.lineCap='round';g.lineWidth=6;g.strokeStyle='#ffd276';g.stroke();g.lineWidth=2;g.strokeStyle='#fff8df';g.stroke();g.restore();}
  if(p.jumpStrike&&p.jumpZ>0){g.save();g.translate(p.x,p.y-p.jumpZ-25);let a=(p.airFlipDir||1)*TAU*(p.airFlip||0)*(p.airExtra432?.turns||1),r=55;g.rotate(a);g.globalAlpha=.58;arcStroke(0,0,r,-1.95,.15,scSwordTint('#84d9ff'),6);g.globalAlpha=.90;arcStroke(0,0,r,-1.45,.12,'#f1ffff',1.8);g.restore();}
 
  if(p.slash>0&&!p.cutStyle){g.save();g.translate(p.x,p.y-15-(p.jumpZ||0));g.rotate(p.anim.attackYaw??p.face);let q=p.slash/p.slashMax,heavy=p.heavySlash,r=p.reach*(heavy?1.38:.88),f=1-q,start=-1.5+f*.5,end=Math.min(1.5,start+1.35+f*1.8);if((p.anim.swingSign||1)<0)g.scale(1,-1);g.globalAlpha=q*.58;let c=scSwordTint(p.dodgeSlashTime>0?'#65ffdb':heavy?'#ffd778':'#a8ffff');if(p.dodgeSlashTime>0)r=p.reach+27;g.shadowColor=c;g.shadowBlur=effectsLevel?heavy?8:4:0;g.beginPath();g.arc(0,0,r*(.82+.18*f),start,end);g.arc(0,0,r*(.75+.16*f),end,start,true);g.closePath();g.fillStyle=scSwordTint(p.rainbowSlash?rainbowGradient(0,-r,0,r):c);g.fill();arcStroke(0,0,r*(.82+.18*f),start,end,'#fff9e7',heavy?4.5:2.5);if(heavy){g.globalAlpha=q*.55;arcStroke(0,0,r+11,start+.12,end-.05,scSwordTint(p.rainbowSlash?rainbowGradient(0,-r,0,r):'#ffae63'),4);}g.restore();}
@@ -7408,7 +7411,7 @@ function ftCollect(a,z){for(const q of z.items){if(q.dead||dist(a,q)>29)continue
 function ftRivalProxy(a){return enemies.find(e=>e.ftActor===a.id);}
 function ftSpawnMob(zone,boss=false,elite=false){if(ft?.phase==='field'&&ft.zones[zone]?.sea458)return null;let before=enemies.length;spawn(boss?'boss':ftRand(['grunt','guard','charger','hopper','mage']));let e=enemies.at(-1);if(enemies.length===before||!e)return;const pos=ftPoint(zone);Object.assign(e,pos,{born:.25,ftMob:true,ftElite:elite||boss,ftZone:zone});if(boss){e.max=e.hp=ft.rule==='gigan'?80:ft.superBoss?120:46;e.r=Math.max(38,e.r);e.born=.7;}else{e.max=e.hp=elite?14:3.5+Math.random()*3;e.speed=Math.max(85,e.speed||100);}return e;}
 function ftSyncRivals(){if(!ft)return;enemies=enemies.filter(e=>!e.ftActor||ft.actors[e.ftActor].zone===ft.zone&&!ft.actors[e.ftActor].death);for(const a of ft.actors.slice(1)){if(a.zone!==ft.zone||a.death||ftRivalProxy(a))continue;spawn('grunt');const e=enemies.at(-1);Object.assign(e,{ftActor:a.id,ftMob:false,geoAI:null,geoPlan:null,phase:'idle',timer:0,born:0,r:24,color:ftColors[a.id],hp:a.hp,max:a.max,x:a.x,y:a.y,face:a.face,speed:ftStats(a).speed});}}
-function ftEnter(zone,x=480,y=335){const initial=ft.zone===undefined;if(ft.phase==='field'){const q=ft458NearestLand(ft.zones[zone],{x,y});if(q){x=q.x;y=q.y;}}if(ft.zone!==undefined&&ft.zones[ft.zone]){const old=ft.zones[ft.zone];old.mobs=enemies.filter(e=>e.ftMob&&e.hp>0);old.visited=true;}ft.zone=zone;const z=ft.zones[zone];clearBattle();queue=[];shots=[];flying=[];terrain=[];toys=[];roadCrates=[];powerItems=[];frontierObjects=[];expedition=null;ascentEncounter=null;ascentDelay=[];marching=false;round=0;wave=[8,5,3,1,1,2,4,11,3][zone%9];scrollCam=scrollCamY=0;const reg=ftWorld.regionState();reg.covers=z.obs.map((o,i)=>({...o,id:'ft-obs-'+i,shape:'circle',kind:'pillar',height:coverHeight475(o)}));reg.extra=[];reg.controls=[];reg.hazards=[];reg.cfg={...reg.cfg,mode:'none'};reg.mobCount=0;p.x=x;p.y=y;p.vx=p.vy=0;p.dash=0;p.jumpZ=p.jumpV=0;p.dragArt428=null;p.dragDive428=p.dragRise428=false;p.dragCd428=0;p.geoGround=0;p.roof475=0;p.inv=Math.max(p.inv,.5);const a=ft.actors[0];a.roof475=0;Object.assign(a,{zone,x,y,boat458:false});for(const b of ft.actors.slice(1))if(ft.phase==='field'?initial:b.local||b.remote){b.zone=zone;b.x=clamp(x+(b.id*36),90,870);b.y=clamp(y+b.id*20,185,485);if(ft.phase==='field'){Object.assign(b,ft458NearestLand(ft.zones[zone],b)||{x,y});b.boat458=false;}}if(z.visited)enemies=z.mobs.filter(e=>e.hp>0);else if(ft.phase==='field'){for(let i=0;i<3;i++)ftSpawnMob(zone);}z.visited=true;ftSyncRivals();}
+function ftEnter(zone,x=480,y=335){const initial=ft.zone===undefined;if(ft.phase==='field'){const q=ft458NearestLand(ft.zones[zone],{x,y});if(q){x=q.x;y=q.y;}}if(ft.zone!==undefined&&ft.zones[ft.zone]){const old=ft.zones[ft.zone];old.mobs=enemies.filter(e=>e.ftMob&&e.hp>0);old.visited=true;}ft.zone=zone;const z=ft.zones[zone];clearBattle();queue=[];shots=[];flying=[];terrain=[];toys=[];roadCrates=[];powerItems=[];frontierObjects=[];expedition=null;ascentEncounter=null;ascentDelay=[];marching=false;round=0;wave=[8,5,3,1,1,2,4,11,3][zone%9];scrollCam=scrollCamY=0;const reg=ftWorld.regionState();reg.covers=z.obs.map((o,i)=>({...o,id:'ft-obs-'+i,shape:'circle',kind:'pillar',height:coverHeight475(o)}));reg.extra=[];reg.controls=[];reg.hazards=[];reg.cfg={...reg.cfg,mode:'none'};reg.mobCount=0;p.x=x;p.y=y;p.vx=p.vy=0;p.dash=0;p.jumpZ=p.jumpV=0;p.leoFinish438=p.leoLand438=null;p.dragArt428=null;p.dragDive428=p.dragRise428=false;p.dragCd428=0;p.geoGround=0;p.roof475=0;p.inv=Math.max(p.inv,.5);const a=ft.actors[0];a.roof475=0;Object.assign(a,{zone,x,y,boat458:false});for(const b of ft.actors.slice(1))if(ft.phase==='field'?initial:b.local||b.remote){b.zone=zone;b.x=clamp(x+(b.id*36),90,870);b.y=clamp(y+b.id*20,185,485);if(ft.phase==='field'){Object.assign(b,ft458NearestLand(ft.zones[zone],b)||{x,y});b.boat458=false;}}if(z.visited)enemies=z.mobs.filter(e=>e.hp>0);else if(ft.phase==='field'){for(let i=0;i<3;i++)ftSpawnMob(zone);}z.visited=true;ftSyncRivals();}
 function ftStart(opts={}){if(ft)ft=null;practiceStart();clearBattle();p.roadLevels=Object.fromEntries(POWER_KEYS.map(k=>[k,0]));p.element=null;p.elementTime=0;p.energy=0;p.quick=false;p.reach=90;p.bonus=1;applyGrowth(p);activate();ft={serial:0,phase:'field',time:opts.duration||300,elapsed:0,eventClock:22,eventTime:0,event:-1,notice:'',noticeTime:0,zones:Array.from({length:opts.final?9:ft458Count()},(_,i)=>ftZone(i)),actors:Array.from({length:opts.count||4},(_,i)=>ftActor(i,i>0&&i<=(opts.locals||0))),zone:undefined,rule:null,choice:opts.rule||'random',spawnClock:2,legend:[],gigan:null,opts,superBoss:false,finalTime:60};for(const z of ft.zones)ftSeedZone(z);ftApply();ftEnter(opts.final?4:(ft436Active.start458??4),250,335);if(!opts.final)ftLegend(opts.legend||'random');if(opts.final){for(const a of ft.actors){for(const k of POWER_KEYS)a.levels[k]=5;a.hp=ftStats(a).max;a.max=a.hp;}ftApply();ftFinal(opts.rule==='random'?null:opts.rule);}else ftAnnounce('FIELD TRIAL  強化を集めよう！',3);syncTouchUi();}
 function ftFinal(rule=null){const f=ft;if(!f||f.phase==='final')return;f.phase='final';f.zones=f.zones.slice(0,9);for(const a of f.actors)a.boat458=false;const gig=f.actors.find(a=>a.sword==='gigan'&&a.hp>0&&!a.death);f.rule=gig?'gigan':rule||((f.choice!=='random'&&f.choice!=='gigan')?f.choice:ftRand(Object.keys(FT_RULES).filter(k=>k!=='gigan')));f.gigan=gig?.id??null;f.time=f.rule==='race'?80:60;f.superBoss=!['race','gigan','ring','jump'].includes(f.rule)&&(f.opts.superBoss||Math.random()<.13);for(const a of f.actors){a.score=0;a.kills=0;a.mobs=0;a.damage=0;a.coins=0;a.hold=0;a.progress=0;a.high=0;a.rings=0;a.death=0;a.inv=1;a.zone=4;a.max=ftStats(a).max;a.hp=a.max;a.x=145+a.id*50;a.y=230+a.id*65;}const z=f.zones[4]=ftZone(4);z.obs=[];ftEnter(4,145,230);enemies=[];ftApply();ftSyncRivals();if(f.rule==='race'){z.pads=Array.from({length:15},(_,i)=>({x:150+(i%5)*145,y:195+Math.floor(i/5)*145,r:23,cd:0}));for(const a of f.actors){a.x=105;a.y=200+85*a.id;}p.x=105;p.y=200;}if(f.rule==='boss')f.superBoss=false;else if(f.superBoss)ftSpawnMob(4,true,true);if(f.rule==='coin'||f.rule==='ring')for(let i=0;i<18;i++)ftItem(z,f.rule);if(f.rule==='target')for(let i=0;i<15;i++)ftBox(z,'wood',{target:true});if(f.rule==='royale'||f.rule==='survival')for(let i=0;i<8;i++)ftSpawnMob(4);ftAnnounce(FT_RULES[f.rule]+(f.superBoss?' / 超強化ボス乱入！':''),3.5);sfx('start',{x:p.x});}
 function ftMetric(a){switch(ft.rule){case 'death':return a.kills;case 'royale':return a.mobs;case 'boss':return Math.round(a.damage*10);case 'race':return Math.round(a.progress);case 'hill':return Math.round(a.hold*10)/10;case 'jump':return Math.round(a.high);case 'survival':return Math.round((a.alive31||0)*10)/10;case 'gigan':return a.hp;default:return a.score;}}
@@ -13793,17 +13796,43 @@ const think432=ft05Think;ft05Think=function(a,z,st,dt){
 };
 const fall432=fall470;fall470=function(a,z,v){const n=fall432(a,z,v),lv=clamp(Number(a?.levels?.flight??a?.roadLevels?.flight)||0,0,50);return n<0?n*(1-lv*.00012):n;};
 FT06_NAMES.flight='ヒコウ';
-// Keep automatic claw at the first tap; manual taps cycle right, left, revolution, cross.
-const claw432=attack;attack=function(heavy=false){const a=ft?.actors[0];if(a?.sword!=='leo'||heavy||ft34Weapon(a)||f447(a))return claw432(heavy);
+// Leo: right, left, cross, then a single vertical somersault and a grounded finishing cut.
+function leoFinishValid438(q){const a=ft?.actors[0];return !!(q&&ft===q.field&&a===q.actor&&a.zone===q.zone&&a.sword==='leo'&&plainSword432(a)&&sc445Playing(a)&&!p.dash&&!p.fallT&&!p.jumpStrike&&p.atk>0);}
+function leoLandPose438(){const q=p?.leoLand438;return !!(q&&q.field===ft&&ft.elapsed<q.until&&q.actor===ft.actors[0]&&q.actor.sword==='leo'&&q.actor.zone===q.zone&&p.atk>0&&!p.dash);}
+function leoFinishStart438(a){
+ if(p.jumpZ>0||p.jumpV>0||p.spinTime>0||scArt)return false;
+ cancelCharge();scCombo44=null;p.tapChain=6;p.tapWindow=1.1;p.atk=.56;p.heavyLock=0;p.buffer=0;p.slash=0;p.cutStyle=null;p.heavySlash=false;p.anim.swing=0;
+ const angle=sc445Aim(a);p.face=angle;p.anim.attackYaw=p.anim.yaw=angle;p.anim.swingHeavy=false;
+ p.jumpStrike=false;p.airExtra432=null;p.jumpGuard444=0;p.jumpGuardPending444=false;
+ p.leoLand438=null;p.jumpZ=1;p.jumpV=235;p.leoFinish438={field:ft,actor:a,zone:a.zone,angle,dir:Math.cos(angle)<-.15?-1:1,progress:0,peak:1};
+ a.clawPose432={step:3,until:ft.elapsed+.56};sfx('spin',{x:p.x});return true;
+}
+function leoFinishLand438(q){
+ const a=q.actor,angle=q.angle,range=p.reach*.88,width=10,contact=(e,size)=>contact468(e.x-p.x,e.y-p.y,size,angle,range,1,0,width);
+ // Use the actual landing position; the roll itself has no wide circular hitbox.
+ p.face=angle;p.atk=Math.max(p.atk,.16);p.anim.land=.24;p.leoLand438={field:ft,actor:a,zone:q.zone,angle,until:ft.elapsed+.16};
+ let hits=0;
+ for(const e of [...enemies]){
+  if(!sc428Target(e)||!contact(e,e.r||14)||!sc445Clear(p,e,q.zone)||(e.ftActor?ft.actors[e.ftActor]?.air||0:e.air||0)>32)continue;
+  const before=e.hp;hit(e,p.damage+1,28,'finisher',angle);if(e.hp<before)hits++;
+ }
+ boxes464(a,p,contact);
+ const x=p.x+Math.cos(angle)*range*.65,y=p.y+Math.sin(angle)*range*.65;
+ sparks(x,y-12,'#ffe4a2',hits?16:8,135);speedLines(x,y,8,'#fff0c4',angle);
+ sfx('slash',{x:p.x,finisher:true,combo:0,cutIndex:5});if(hits)cameraKick(angle,4,.005,.01);
+}
+const claw432=attack;attack=function(heavy=false){
+ const a=ft?.actors[0];if(a?.sword!=='leo'||heavy||!plainSword432(a)||!sc445Playing(a))return claw432(heavy);
  if(p.atk>0||p.dash>0)return claw432(heavy);
  const auto=!!p.autoClaw432,step=auto?0:((a.clawUntil432||0)>ft.elapsed?(a.clawStep432||0):0)%4;
+ if(step===3){if(leoFinishStart438(a)){a.clawStep432=0;a.clawUntil432=ft.elapsed+1.2;}return;}
  if(!auto){a.clawStep432=(step+1)%4;a.clawUntil432=ft.elapsed+1.2;}
- // Original hit and recovery code, but select its native weak cut sequence.
- p.tapWindow=1;p.tapChain=[0,1,3,5][step];const r=claw432(false);
- a.clawPose432={step,until:ft.elapsed+.30};if(step===2||step===3){ring(a.x,a.y,ftStats(a).reach,'#ffe5a0',.24);sfx('spin',{x:a.x});}return r;
+ p.tapWindow=1;p.tapChain=[0,1,4][step];const r=claw432(false);
+ if(step===2){p.cutStyle=weakCuts[5];p.anim.swingSign=weakCuts[5].sign;}
+ a.clawPose432={step,until:ft.elapsed+.30};return r;
 };
 const blade432=ft29Blade;ft29Blade=function(x,y,ang,scale,k,charged=false){if(k!=='leo'&&k!=='hydra')return blade432(x,y,ang,scale,k,charged);
- if(k==='leo'){const pose=ft34DrawActor?.clawPose432,phase=pose&&ft&&ft.elapsed<pose.until?clamp(1-(pose.until-ft.elapsed)/.30,0,1):1,active=phase<1?Math.sin(phase*Math.PI):0;for(const side of [-1,1]){const step=pose?.step,lead=(step===0&&side===1||step===1&&side===-1)?active*16:0,tilt=step===3?side*active*1.05:step===2?active*TAU:side*lead*.028;g.save();g.translate(x-Math.sin(ang)*side*19*scale+Math.cos(ang)*lead*scale,y+Math.cos(ang)*side*19*scale+Math.sin(ang)*lead*scale);g.rotate(ang+side*.19+tilt);g.scale(scale*.8,scale*.8);poly([[-10,-11],[18,-14],[28,-8],[28,8],[18,14],[-10,11]],'#a36c2a','#ffe4a1',2);for(let i=-1;i<=1;i++)poly([[18,i*8-4],[57,i*13-3],[69,i*13+2],[52,i*13+5],[18,i*8+4]],'#ffd57c','#fff0c2',1.6);g.restore();}return;}
+ if(k==='leo'){const pose=ft34DrawActor?.clawPose432,phase=pose&&ft&&ft.elapsed<pose.until?clamp(1-(pose.until-ft.elapsed)/.30,0,1):1,active=phase<1?Math.sin(phase*Math.PI):0;for(const side of [-1,1]){const step=pose?.step,lead=(step===0&&side===1||step===1&&side===-1)?active*16:0,tilt=step===2?side*active*1.05:side*lead*.028;g.save();g.translate(x-Math.sin(ang)*side*19*scale+Math.cos(ang)*lead*scale,y+Math.cos(ang)*side*19*scale+Math.sin(ang)*lead*scale);g.rotate(ang+side*.19+tilt);g.scale(scale*.8,scale*.8);poly([[-10,-11],[18,-14],[28,-8],[28,8],[18,14],[-10,11]],'#a36c2a','#ffe4a1',2);for(let i=-1;i<=1;i++)poly([[18,i*8-4],[57,i*13-3],[69,i*13+2],[52,i*13+5],[18,i*8+4]],'#ffd57c','#fff0c2',1.6);g.restore();}return;}
  blade432(x,y,ang,scale,k,charged);g.save();g.translate(x,y);g.rotate(ang);g.scale(scale,scale);ellipse(31,0,17,13,'#274b2c','#99e69c',2);poly([[37,-9],[66,-18],[100,-11],[120,0],[100,-4],[67,-5],[50,1]],'#2d763b','#b8ffae',2);poly([[37,9],[66,18],[100,11],[120,0],[100,4],[67,5],[50,-1]],'#2d763b','#b8ffae',2);g.restore();
 };
 // Only ordinary Field Trial notices are shortened; results and tutorials remain unaffected.
@@ -13891,7 +13920,7 @@ function plainSword432(a){return a&&!f447(a)&&!bur447(a)&&!possessed447(a)&&!con
 function cancelSword432(a){if(!plainSword432(a)||state!=='play'||cinematic||marching||p.fallT||p.dc>0||p.dash>0||ft&&(ft04Locked()||ft34Locked(a)||ft.reveal||ft.finishSeq)||arenaOf431()&&a.job431==='sword')return false;
  const active=!!(scArt||p.dragArt428||p.legendCharge432||p.jumpStrike||p.atk>0&&!p.heavyLock&&p.tapWindow>0);if(!active)return false;
  const vec=move(),dir=Math.hypot(...vec)>.12?norm(...vec):[-Math.cos(p.face),-Math.sin(p.face)];
- scArt=scArtPending=scCombo44=scCommand=null;p.dragArt428=null;p.dragDive428=false;p.legendCharge432=null;p.jumpStrike=false;p.airLink=false;p.airExtra432=null;p.atk=p.heavyLock=p.slash=p.spinTime=p.buffer=p.tapWindow=0;p.tapChain=0;cancelCharge();p.needRelease=true;mobilityPress475=null;
+ scArt=scArtPending=scCombo44=scCommand=null;p.dragArt428=null;p.dragDive428=false;p.legendCharge432=null;p.leoFinish438=p.leoLand438=null;p.jumpStrike=false;p.airLink=false;p.airExtra432=null;p.atk=p.heavyLock=p.slash=p.spinTime=p.buffer=p.tapWindow=0;p.tapChain=0;cancelCharge();p.needRelease=true;mobilityPress475=null;
  if(p.jumpZ>0||p.jumpV>0){p.dx=dir[0];p.dy=dir[1];p.dash=.19;p.dc=p.dashRate;p.inv=Math.max(p.inv,.19);p.dodgeWindow=.45;p.dodgeQueued=false;p.anim.swing=0;sfx('dodge',{x:p.x});speedLines(p.x,p.y-p.jumpZ,10,'#a0efff',Math.atan2(...dir.slice().reverse()));}else{mobilityDir475=dir;try{dash();}finally{mobilityDir475=null;}}
  return p.dash>0;
 }
@@ -13908,11 +13937,23 @@ function dismiss432(a){if(ghostMob433(a)){endMob433(a);return true;}if(!a||a.dea
 const pressNew432=press;press=function(k){const a=own447();if(dodgeKey(k)&&a&&p&&state==='play'&&!cinematic&&!keys.has(k)&&!ft?.intro&&!ft?.finishSeq){const now=sc445Now(),q=p.releaseTap432??={count:0,at:-10,last:-10};if(now-q.last>.26||now-q.at>.58){q.count=0;q.at=now;}q.last=now;q.count++;if(q.count>=3){q.count=0;q.at=now;if(dismiss432(a)){keys.add(k);mobilityPress475=null;return;}}if(cancelSword432(a)){keys.add(k);return;}}return pressNew432(k);};
 
 // Air sword: two visible full turns and one forward shockwave per turn, independent of landing damage.
-const airNew432=airSlash;airSlash=function(...args){const a=own447(),r=airNew432(...args);if(r&&plainSword432(a)&&p.jumpStrike)p.airExtra432={turns:2,done:0,zone:ft?.zone};return r;};
+const airNew432=airSlash;airSlash=function(...args){if(p?.leoFinish438)return false;const a=own447(),r=airNew432(...args);if(r&&plainSword432(a)&&p.jumpStrike)p.airExtra432={turns:2,done:0,zone:ft?.zone};return r;};
 function airWave432(q){const before=swordWaves.length;launchSwordWave(p.face);const w=swordWaves.at(-1);if(swordWaves.length>before&&w){w.a=p.face;w.x=p.x+Math.cos(p.face)*6;w.y=p.y+Math.sin(p.face)*6;w.vx=Math.cos(p.face)*630;w.vy=Math.sin(p.face)*630;w.damage=Math.max(.35,p.damage*.52);w.pierce=1;w.life=.43;}}
 function airPulse433(q){if(q.done||p.airWaveUsed433||p.hp+1e-6<p.maxhp)return;q.done=1;p.airWaveUsed433=true;airWave432(q);}
 const impact432=airImpact;airImpact=function(...args){return impact432(...args);};
 const athletics432=updateAthletics;updateAthletics=function(dt,...args){const q=p.airExtra432,active=p.jumpStrike;if(active&&q&&q.zone===ft?.zone&&(p.jumpZ>0||p.jumpV>0)){const next=Math.floor(Math.min(1,(p.airFlip||0)+dt/Math.max(.035,p.airFlipDuration||.4))*q.turns+1e-6);if(next>=1)airPulse433(q);}const r=athletics432(dt,...args);if(!p.jumpStrike)p.airExtra432=null;if(p.jumpZ<=0&&p.jumpV<=0)p.airWaveUsed433=false;return r;};
+const athletics438=updateAthletics;updateAthletics=function(dt,...args){
+ const q=p?.leoFinish438;
+ if(!q)return athletics438(dt,...args);
+ if(!leoFinishValid438(q)){p.leoFinish438=null;return athletics438(dt,...args);}
+ const wasAir=p.jumpZ>0||p.jumpV>0,r=athletics438(dt,...args);
+ if(!leoFinishValid438(q)){p.leoFinish438=null;return r;}
+ q.peak=Math.max(q.peak,p.jumpZ);
+ q.progress=Math.max(q.progress,p.jumpV>0?.5*clamp(1-p.jumpV/235,0,1):.5+.5*clamp(1-p.jumpZ/q.peak,0,1));
+ if(wasAir&&p.jumpZ<=0&&p.jumpV<=0){p.leoFinish438=null;leoFinishLand438(q);}
+ return r;
+};
+
 
 // Possession only grants the short-range slap; neither the possessed weapon nor its elemental effects fire.
 function slap432(owner,body){if(!owner||!body||body.death||!sc445Playing(owner))return false;const now=sc445Now();if(now<(body.slapNext432||0))return false;body.slapNext432=now+.42;const q=sc445Pos(body),angle=q.face||0;for(const t of sc445Targets(owner)){if(t===body||dist(q,t)>38+(t.r||12)||Math.cos(Math.atan2(t.y-q.y,t.x-q.x)-angle)<.15||!sc445Clear(q,t,sc445Zone(body)))continue;if(ft)ft34Damage(owner,t,Math.max(.35,ftStats(owner).atk*.68));else hit(t,p.damage*.65,5,'terrain',angle);}
