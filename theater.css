@@ -110,3 +110,27 @@ button.danger{background:#763e46;border-color:#b46c70;color:#fff}#bulkControls{p
 .library-center #filters{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 2px 6px}
 .library-center #filters>button{flex:none;white-space:nowrap}
 @media(max-width:360px){.download-center main>#quickSavePanel{padding:14px!important;gap:11px}.quick-url-row button{padding:7px 10px}.library-center .library-entry>*{font-size:13px}}
+
+/* 4.3.7 — All video screens, including download/preparation, resize without reloading. */
+html:has(body.video-center){-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.video-center :is(header,main,footer,.video-nav,.download-dock){
+ padding-inline-start:max(12px,env(safe-area-inset-left));
+ padding-inline-end:max(12px,env(safe-area-inset-right));
+}
+.video-center :is(header,main,footer,.video-nav) {min-width:0}
+.video-center :is(input,textarea,select,button){max-width:100%;min-width:0}
+.video-center .player:not(.expanded) .stage{min-height:0}
+.video-center .player:not(.expanded) video{max-height:65dvh;object-fit:contain}
+.video-center .player.expanded .stage{height:100dvh;min-height:0}
+.video-center .player.expanded .hud{padding-inline-start:max(8px,env(safe-area-inset-left));padding-inline-end:max(8px,env(safe-area-inset-right));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+@media(orientation:landscape) and (min-width:560px){
+ .video-center :is(header,main,footer,.video-nav),.download-center :is(header,main,.simple-video-nav){max-width:1080px}
+ .video-center .video-nav a{font-size:14px;min-height:44px}
+ .video-center .player:not(.expanded) .stage{min-height:0}
+ .video-center .player:not(.expanded) video{max-height:calc(100dvh - 70px)}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .download-center .download-dock{position:sticky;inset:auto 0 0;max-height:44dvh;overflow:auto}
+ .video-center .player.expanded #options{max-height:65dvh;overflow:auto;overscroll-behavior:contain}
+ .video-center .player.expanded .hud{max-height:100dvh;overflow:auto}
+}

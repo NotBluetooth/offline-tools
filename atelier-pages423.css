@@ -170,3 +170,74 @@ html[data-at-page=games]:has(#nav37:not([hidden])).ui41 body.arcade37 #nav37:not
 @media(min-width:520px){html[data-at-page=games]:has(#nav37:not([hidden])).ui41 body.arcade37 #nav37:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(min-width:850px){html[data-at-page=games]:has(#nav37:not([hidden])).ui41 body.arcade37 #nav37:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:360px){html[data-at-page=games]:has(#nav37:not([hidden])).ui41 body.arcade37 #nav37:not([hidden])>[data-game50]:not([hidden]){grid-template-columns:40px minmax(0,1fr)!important;gap:4px 9px!important;padding:9px 10px!important}html[data-at-page=games]:has(#nav37:not([hidden])).ui41 body.arcade37 #nav37:not([hidden])>[data-game50]:not([hidden])>.ol-icon,html[data-at-page=games]:has(#nav37:not([hidden])).ui41 body.arcade37 #nav37:not([hidden])>[data-game50]:not([hidden])>.d50-game-art,html[data-at-page=games]:has(#nav37:not([hidden])).ui41 body.arcade37 #nav37:not([hidden])>[data-game50]:not([hidden])>.shelf-symbol38{width:38px!important}html[data-at-page=games]:has(#nav37:not([hidden])) body.arcade37 #collection38:not([hidden]) :is(.rank73-link,.battle-profile-link){font-size:12px!important;padding:6px!important}}
+
+/* 4.3.7 — Rotate in place. Keep text and hit targets at their normal sizes.
+   The full-screen game/map layouts own their own geometry. */
+html[data-at-page]{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-block:12px}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) body{
+ padding-inline-start:max(12px,env(safe-area-inset-left))!important;
+ padding-inline-end:max(12px,env(safe-area-inset-right))!important;
+ min-width:0;overflow-wrap:anywhere;box-sizing:border-box;
+}
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) body>main{box-sizing:border-box;width:100%;min-width:0;max-width:100%}
+html[data-at-page] :is(input,select,textarea){min-width:0;max-width:100%}
+html[data-at-page] .ol-dialog[open]{
+ max-width:calc(100% - max(12px,env(safe-area-inset-left)) - max(12px,env(safe-area-inset-right)))!important;
+ max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)))!important;
+ overflow-y:auto;overscroll-behavior:contain;
+}
+html[data-at-page=home] #detail #content :is(.card,.prefrow,.options19){min-width:0;max-width:100%}
+html[data-at-page=home] #detail #content :is(canvas,video,img){max-width:100%}
+html[data-at-page=map] body:not(.mapFull394){
+ padding-inline-start:max(10px,env(safe-area-inset-left));
+ padding-inline-end:max(10px,env(safe-area-inset-right));
+}
+html[data-at-page=map] body:not(.mapFull394) main>*{min-width:0}
+html[data-at-page=map] #map .map-buttons button{min-height:44px}
+@media (orientation:portrait) and (max-width:359px){
+ html[data-at-page=tools].ol-native-page body>nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+/* The landscape viewport is short on a phone, not a miniature desktop. */
+@media (orientation:landscape) and (min-width:560px) {
+ html[data-at-page] .ol-dialog[open]{width:min(760px,calc(100% - 32px));bottom:max(6px,env(safe-area-inset-bottom))}
+ html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies]) body{max-width:1060px}
+ html[data-at-page=tools].ol-native-page body>nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ html[data-at-page=tools] body>section:not([hidden]):has(:is(#qrCanvas,#imageCanvas,#wheel):not([hidden])){
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,.78fr);gap:8px 18px;align-items:start;
+ }
+ html[data-at-page=tools] body>section:not([hidden]):has(:is(#qrCanvas,#imageCanvas,#wheel):not([hidden]))>*{grid-column:1;min-width:0;margin-block:2px}
+ html[data-at-page=tools] body>section:not([hidden]):has(:is(#qrCanvas,#imageCanvas,#wheel):not([hidden]))>h2{grid-column:1/-1}
+ html[data-at-page=tools] body>section> :is(#qrCanvas,#imageCanvas,#wheel):not([hidden]){
+  grid-column:2!important;grid-row:2/span 7;width:auto;height:auto;max-width:100%;max-height:min(62dvh,420px);object-fit:contain;justify-self:center;align-self:start;margin:6px auto!important;
+ }
+ html[data-at-page=tools] #qr>#qrCanvas:not([hidden]){grid-row:2/span 5}
+ html[data-at-page=tools] #image>#imageCanvas:not([hidden]){grid-row:2/span 8}
+ html[data-at-page=tools] body>section :is(#videoPlayer,#gifPreview):not([hidden]){max-height:65dvh;object-fit:contain}
+ html[data-at-page=games]:not([data-full69]):not([data-arcade420]) #gamehome38:not([hidden]){
+  max-width:960px;margin:6px auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start;
+ }
+ html[data-at-page=games] #gamehome38:not([hidden])>.title-nav38{grid-column:1/-1}
+ html[data-at-page=games] #gamehome38:not([hidden])>.hero38{grid-column:1;grid-row:2/span 4;margin:0;min-width:0;padding-block:12px}
+ html[data-at-page=games] #gamehome38:not([hidden])>:not(.hero38):not(.title-nav38){grid-column:2;min-width:0;margin-block:0}
+ html[data-at-page=map] body:not(.mapFull394) main{
+  display:grid;grid-template-columns:minmax(0,1.55fr) minmax(238px,1fr);column-gap:10px;align-items:start;
+ }
+ html[data-at-page=map] body:not(.mapFull394) main> :not(#map){grid-column:2;max-width:100%}
+ html[data-at-page=map] body:not(.mapFull394) main>#map{
+  grid-column:1;grid-row:1/span 10;position:sticky;top:calc(56px + env(safe-area-inset-top));
+  width:100%;height:clamp(220px,calc(100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),760px);margin-block:6px;
+ }
+ html[data-at-page=map] body:not(.mapFull394) #mapLaunch395 .atlas-heading{flex-wrap:wrap}
+ html[data-at-page=map] body:not(.mapFull394) #mapLaunch395 .atlas-action{flex-wrap:wrap}
+ html[data-at-page=map] body:not(.mapFull394) #results:not(:empty){max-height:45dvh}
+}
+@media (orientation:landscape) and (max-height:550px){
+ html[data-at-page=home] #detail #content .prefrow{flex-wrap:wrap}
+ html[data-at-page=home] #detail #content .prefrow select{max-width:100%}
+ html[data-at-page=map] #map .map-buttons{grid-template-columns:repeat(2,minmax(44px,auto));gap:4px}
+ html[data-at-page=map] #map .map-buttons button{min-height:44px;min-width:44px;padding:4px 6px;font-size:13px}
+ html[data-at-page=map] #map :is(#measurePanel394,#mapInfo394){right:116px;max-height:calc(100% - 55px);overflow-y:auto}
+ html[data-at-page=map] #map #mapOnlineBanner{max-width:calc(100% - 120px)}
+ html[data-at-page=games] #gamehome38 .hero38 :is(.hero-symbol38,.d50-game-art){max-height:90px}
+ html[data-at-page=games]:not([data-full69]):not([data-arcade420]) #play37:not([hidden]) .grid37{max-width:min(100%,calc(100dvh - 80px));margin-inline:auto}
+}
