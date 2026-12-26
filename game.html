@@ -448,6 +448,26 @@ html[data-sc-layout="landscape"] #starGame.touchMode .screen:not(.sc09-desk){pos
 html[data-sc-layout="landscape"] #starGame.touchMode .screen:not(.sc09-desk) .panel{max-height:100%;width:min(100%,850px);overflow:auto;touch-action:pan-y}
 #starGame.sc457-wide .sc456-layer[data-field="0"] .sc456-hud{display:grid;grid-template-columns:1fr 1fr;max-height:70px;overflow:hidden;align-content:center;}
 </style>
+
+<style id="sc480-field-display">
+/* Field Trial only: the HUD and notification band occupy fixed space outside the world. */
+#starGame.sc480-field:not(.touchMode){width:100%;max-width:none;height:calc(100dvh - 24px);min-height:300px}
+#starGame.sc480-field:not(.touchMode) .foot{position:absolute;bottom:0;left:0;right:0}
+#starGame.sc480-field .sc457-field-viewport>canvas{left:var(--sc480-canvas-left)!important;width:var(--sc480-canvas-width)!important}
+#starGame.sc480-field .sc456-layer[data-field="1"] .sc456-hud{overflow:hidden;align-content:center}
+#starGame.sc480-field .sc456-layer[data-field="1"] .sc456-main{grid-template-columns:minmax(0,1fr) auto;gap:3px 5px}
+#starGame.sc480-field .sc456-layer[data-field="1"] :is(.sc456-title,.sc456-hp,.sc456-status){font-size:var(--sc480-hud-font,16px)!important;line-height:1.2}
+#starGame.sc480-field .sc456-layer[data-field="1"] .sc456-clock{font-size:24px!important}
+#starGame.sc480-field .sc456-layer[data-field="1"] .sc456-toggle{font-size:16px!important}
+#starGame.sc480-field .sc456-layer[data-field="1"] .sc456-event{display:grid;align-content:safe center;gap:2px;padding:3px 7px;overflow-y:auto;pointer-events:auto;touch-action:pan-y}
+#starGame.sc480-field .sc456-layer[data-field="1"] .sc456-event :is(.sc456-event-title,.sc456-event-time,.sc456-event-route){font-size:var(--sc480-hud-font,16px)!important;line-height:1.2;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+#starGame.sc480-field .sc456-layer[data-field="1"] .sc456-event-time{white-space:nowrap}
+#starGame .sc480-notification{position:absolute;box-sizing:border-box;display:flex;align-items:safe center;justify-content:center;padding:4px 8px;background:#132637;border:1px solid #435b70;border-radius:6px;color:#ffe4a5;font-weight:850;font-size:var(--sc480-notice-font,18px);line-height:1.2;text-align:center;overflow:auto;overflow-wrap:anywhere;pointer-events:auto;touch-action:pan-y}
+#starGame .sc480-notification>span{max-width:100%;white-space:pre-line}
+#starGame .sc480-display-settings{display:grid;gap:8px;padding:8px 0;border-top:1px solid #526b7d}
+#starGame .sc480-display-settings label{display:grid;grid-template-columns:1fr minmax(110px,1fr);gap:8px;align-items:center;font-size:16px}
+#starGame .sc480-display-settings select{font:inherit;background:#233b4e;color:#f5f8ff;border:1px solid #658095;border-radius:6px;min-height:44px;width:100%}
+</style>
 <script src="sc-audio53-sound-00.js"></script><script src="sc-audio53-sound-01.js"></script><script src="sc-audio53-sound-02.js"></script><script src="sc-audio53-sound-03.js"></script><script src="sc-audio53-harmonic-00.js"></script><script src="sc-audio53-harmonic-01.js"></script><script src="sc-audio53-harmonic-02.js"></script><script src="sc-audio53-harmonic-03.js"></script><script src="map-inflate393.js"></script><script src="starcore-rig.js"></script><script src="starcore-elements428.js"></script><script src="starcore-copy-gear445.js"></script><script src="starcore-rules431.js"></script><script src="starcore-mode-maps431.js"></script><script src="starcore-regions432.js"></script><script src="starcore-modes430.js"></script><script src="starcore-modes430-ui.js"></script><script src="starcore-map-pack.js"></script><script src="starcore-combat-model444.js"></script><script src="field-stage-workshop.js"></script><script src="field-map-builder.js"></script><script src="field-auto-generator.js"></script><script src="field-events439.js"></script><script src="field-gimmicks440.js"></script><script src="story-field442.js"></script><script src="game-bgm52.js"></script><script src="award-effects72.js"></script><script src="trophy-collection.js"></script><script src="offline-trophies.js"></script><script src="match-config.js"></script><script src="lobby.js"></script><script src="friend34.js"></script><script id="sc-orientation-controller">
 (()=>{
  const doc=document.documentElement, root=document.getElementById('starGame');
@@ -7787,7 +7807,7 @@ function ft455Log(f){
   if(!target||!info||a.death||f.intro||f.finishSeq||f.reveal||f.defeat31)return;
   const v=ft433View(me.zone,me),o=ft433Origin(me.zone,v),local={x:me.x+info.dx,y:me.y+info.dy},matrix=worldMatrices451.get(g);
   function project(q){return matrix?{x:matrix.a*q.x+matrix.c*q.y+matrix.e,y:matrix.b*q.x+matrix.d*q.y+matrix.f}:ft457Project(me.zone,q,v);}
-  const from=project(me),to=project(local),rect={l:34,r:926,t:188,b:sc456Native(f)?505:435};
+  const from=project(me),to=project(local),rect=sc480Geo&&sc480Own(f)?{l:sc480Geo.cropX+26,r:960-sc480Geo.cropX-26,t:148+sc480Geo.cropY+36,b:530-sc480Geo.cropY-25}:{l:34,r:926,t:188,b:sc456Native(f)?505:435};
   if(!Number.isFinite(to.x)||!Number.isFinite(to.y))return;
   if(to.x>=rect.l&&to.x<=rect.r&&to.y>=rect.t&&to.y<=rect.b){
    if(target.area&&target.zone===me.zone)return;
@@ -10079,12 +10099,15 @@ function ft433World(zone,p){const n=ft458Grid();return {x:zone%n*FT433_W+p.x-FT4
 const FT457_ZOOM=.86;
 function ft433View(zone,p){const a=ft433World(zone,p),n=ft458Grid(),scale=FT457_ZOOM*ft458Metric(),width=960/scale,height=382/scale;
  const frame=ft?.phase==='field'&&ft436Active.frame472;
+ if(typeof sc480CameraView==='function'&&typeof sc480Geo!=='undefined'&&sc480Geo&&ft?.phase==='field'&&!ft.mode431&&!ft.arena431&&ft.slot==null&&(p.id==null||p.id===0)){
+  return sc480CameraView(a,n,scale,frame,ground474(zone,p)+(p.jumpZ||p.air||0),ground474(zone,p),sc480Geo,sc480Preferences.zoom);
+ }
  const left=frame?Math.min(frame.x,(FT433_W*n-width)/2):0;
  return {x:Math.max(left,Math.min(FT433_W*n-left-width,a.x-width/2)),y:Math.max(-Math.min(250,65+ground474(zone,p)+(p.jumpZ||p.air||0)),Math.min(FT433_H*n-height,a.y-ground474(zone,p)-height/2)),width,height,scale};}
 function ft457Project(zone,q,v){const o=ft433Origin(zone,v),s=v.scale||1;return {x:(q.x+o.x)*s,y:148+(q.y+o.y-148-ground474(zone,q))*s};}
 function ft457Apply(zone,v){const o=ft433Origin(zone,v),s=v.scale||1;g.translate(0,148);g.scale(s,s);g.translate(o.x,o.y-148);return o;}
 function ft433Origin(zone,v){const n=ft458Grid();return {x:zone%n*FT433_W-FT433_L-v.x,y:Math.floor(zone/n)*FT433_H-FT433_T+148-v.y};}
-function ft433Visible(v,margin=72){const a=[],n=ft458Grid();for(let z=0;z<n*n;z++){const x=z%n*FT433_W-v.x,y=Math.floor(z/n)*FT433_H-v.y;if(x<(v.width||960)+margin&&x+FT433_W>-margin&&y<(v.height||382)+margin&&y+FT433_H>-margin)a.push(z);}return a;}
+function ft433Visible(v,margin=72){const a=[],n=ft458Grid(),left=v.visibleX??v.x,top=v.visibleY??v.y,width=v.visibleW??v.width??960,height=v.visibleH??v.height??382;for(let z=0;z<n*n;z++){const x=z%n*FT433_W-left,y=Math.floor(z/n)*FT433_H-top;if(x<width+margin&&x+FT433_W>-margin&&y<height+margin&&y+FT433_H>-margin)a.push(z);}return a;}
 function ft433CrossPoint(a,n){const e=n.dx?(n.dx<0?65:895):(n.dy<0?158:510);return {x:n.dx?e-n.dx*FT433_W:Math.max(65,Math.min(895,a.x)),y:n.dy?e-n.dy*FT433_H:Math.max(158,Math.min(510,a.y))};}
 function ft433Edge(zone,a,dx,dy){return ftNeighbors(zone).find(n=>n.dx<0&&a.x<=65.01&&dx<-.3||n.dx>0&&a.x>=894.99&&dx>.3||n.dy<0&&a.y<=158.01&&dy<-.3||n.dy>0&&a.y>=509.99&&dy>.3);}
 function ft433Seed(z){let boxes=0,items=0;for(const q of ft433SeedPlan(z.id)){if(q.kind==='item'&&items++<3)ftItem(z,ftRand(POWER_KEYS),q.x,q.y,{floating436:q.floating});else if(q.kind==='box'&&boxes<1&&z.id%2===0){boxes++;ft06Push(z,'boxes',{id:ftId(),type:ft42BoxType(Math.random(),true),x:q.x,y:q.y,r:22,floating436:q.floating});}else if(q.kind==='pad')z.pads.push({x:q.x,y:q.y,r:23,cd:0,floating436:q.floating});}}
@@ -12076,6 +12099,62 @@ function sc457Layout(rw,rh,left,right,top,bottom){
  return {x,y,w,h,head,event,hudY:top,eventY:top+head+2,bottom:y+h,scale:w/960,narrow:w<340};
 }
 
+// 4.3.3 Field Trial display: use the entire safe control-free rectangle without distorting sprites.
+function sc480Layout(rw,rh,left,right,top,bottom,hudFont=16,noticeFont=18){
+ const w=Math.floor(rw-left-right),x=left,head=Math.max(66,2*hudFont+30),split=w>=500;
+ const eventH=Math.max(48,Math.ceil(hudFont*2.4)+10),noticeH=Math.max(50,Math.ceil(noticeFont*2.4)+9);
+ const band=split?Math.max(eventH,noticeH):eventH+4+noticeH;
+ const eventY=top+head+4,noticeY=split?eventY:eventY+eventH+4,y=eventY+band+4;
+ const h=Math.floor(rh-bottom-y);
+ if(!Number.isFinite(w+h)||w<180||h<64)return null;
+ const eventW=split?Math.floor(w*.55)-2:w,noticeW=split?w-eventW-4:w;
+ const scale=Math.max(w/960,h/382),canvasW=960*scale,canvasH=560*scale;
+ return {x,y,w,h,head,event:eventH,hudY:top,eventY,eventW,noticeX:split?x+eventW+4:x,noticeY,noticeW,noticeH:split?band:noticeH,bottom:y+h,
+  scale,canvasW,canvasH,canvasLeft:(w-canvasW)/2,canvasTop:(h-382*scale)/2-148*scale,cropX:Math.max(0,(960-w/scale)/2),cropY:Math.max(0,(382-h/scale)/2),narrow:w<390};
+}
+function sc480CameraView(a,n,base,frame,extraHeight,ground,geo,zoom){
+ const vw=960-2*geo.cropX,vh=382-2*geo.cropY;
+ const scale=base*Math.max(.45,Math.min(vw/960,vh/382))*zoom;
+ const visibleW=vw/scale,visibleH=vh/scale,width=960/scale,height=382/scale;
+ const xMin=frame?Math.min(frame.x,(830*n-visibleW)/2):Math.min(0,(830*n-visibleW)/2);
+ const xMax=Math.max(xMin,830*n-xMin-visibleW),yMin=Math.min(-Math.min(250,65+extraHeight),(352*n-visibleH)/2),yMax=Math.max(yMin,352*n-visibleH);
+ const visibleX=Math.max(xMin,Math.min(xMax,a.x-visibleW/2)),visibleY=Math.max(yMin,Math.min(yMax,a.y-ground-visibleH/2));
+ return {x:visibleX-geo.cropX/scale,y:visibleY-geo.cropY/scale,width,height,scale,visibleX,visibleY,visibleW,visibleH};
+}
+const sc480Preferences=(()=>{let v={};try{v=JSON.parse(localStorage.getItem('starcore-field-display-v1')||'{}')||{};}catch{}return {hud:[16,18,20].includes(v.hud)?v.hud:16,notice:[18,20,22].includes(v.notice)?v.notice:18,zoom:[.8,1,1.2].includes(v.zoom)?v.zoom:1};})();
+let sc480Geo=null,sc480Queue=[],sc480Seen=new Set(),sc480History=[],sc480Current=null,sc480Match=null;
+function sc480Own(f){return !!f&&f===ft&&f.phase==='field'&&!f.mode431&&!f.arena431;}
+function sc480ResetNotice(f){sc480Match=f;sc480Queue=[];sc480Seen=new Set();sc480History=[];sc480Current=null;}
+function sc480Enqueue(key,text,color,now){
+ if(!text||sc480Seen.has(key))return;
+ sc480Seen.add(key);sc480Queue.push({text,color});if(sc480Queue.length>16)sc480Queue.shift();sc480History.unshift({text,at:now});sc480History.length=Math.min(50,sc480History.length);
+}
+function sc480Advance(now){
+ if(sc480Current&&now>=sc480Current.until)sc480Current=null;
+ if(!sc480Current&&sc480Queue.length){const q=sc480Queue.shift();sc480Current={...q,until:now+Math.max(2.6,Math.min(6,1.6+q.text.length*.065))};}
+ return sc480Current;
+}
+function sc480Notice(n,f,a,notice,compact,geo,inventory){
+ if(sc480Match!==f)sc480ResetNotice(f);
+ const now=f.elapsed;
+ if(notice?.text)sc480Enqueue('notice:'+notice.until+':'+notice.text,notice.text,'#ffe4a5',now);
+ for(const log of [...(a.log469||[])].reverse())if(now-log.at<4&&now>=log.at)sc480Enqueue('log:'+log.at+':'+log.text,log.text,log.loss?'#ffadad':'#a1ffdd',now);
+ if(compact&&f.eventTime>0)sc480Enqueue('event:'+f.event+':'+f.eventCount,compact.title+' 開催！','#ffe4a5',now);
+ const q=sc480Advance(now);
+ const el=n.fieldNotice;el.hidden=false;
+ sc456Style(el,'left',geo.noticeX+'px');sc456Style(el,'top',geo.noticeY+'px');sc456Style(el,'width',geo.noticeW+'px');sc456Style(el,'height',geo.noticeH+'px');
+ const next=q?.text||inventory?.effects||'通知なし';if(el.firstElementChild.textContent!==next){sc456Set(el.firstElementChild,next);el.scrollTop=0;}el.style.color=q?.color||'#dcebf2';
+}
+function sc480Settings(n){
+ const el=document.createElement('div');el.className='sc480-display-settings';el.hidden=true;
+ for(const [key,label,options] of [['hud','HUD文字',[['16','標準 (16px)'],['18','大 (18px)'],['20','特大 (20px)']]],['notice','通知文字',[['18','標準 (18px)'],['20','大 (20px)'],['22','特大 (22px)']]],['zoom','カメラ倍率',[['0.8','広域'],['1','標準'],['1.2','拡大']]]]){
+  const row=document.createElement('label'),sel=document.createElement('select');row.append(document.createTextNode(label),sel);
+  for(const [value,text] of options){const o=document.createElement('option');o.value=value;o.textContent=text;sel.append(o);}
+  sel.value=String(sc480Preferences[key]);sel.addEventListener('change',()=>{sc480Preferences[key]=Number(sel.value);try{localStorage.setItem('starcore-field-display-v1',JSON.stringify(sc480Preferences));}catch{}sc456Last=0;});
+  el.append(row);
+ }
+ n.detail.querySelector('[data-info-panel="growth"]').append(el);n.fieldSettings=el;
+}
 let sc456Layer=null,sc456Nodes=null,sc456ActiveCanvas=null,sc456Last=0,sc456Open=false,sc456Failed=false;
 function sc456Set(el,value){value=String(value??'');if(el.textContent!==value)el.textContent=value;}
 function sc456Style(el,key,value){if(el.style[key]!==value)el.style[key]=value;}
@@ -12090,7 +12169,9 @@ function sc456Init(){
  nodes.bar=nodes.meter.firstElementChild;nodes.tab='growth';nodes.tabs=[...layer.querySelectorAll('.sc459-tabs [data-info]')];nodes.panels=[...layer.querySelectorAll('[data-info-panel]')];nodes.mapLarge=layer.querySelector('.sc459-map-large');nodes.mapText=layer.querySelector('.sc459-map-text');nodes.matchText=layer.querySelector('.sc459-match-text');for(const b of nodes.tabs)b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(b.dataset.info==='close'){sc456Open=false;nodes.detail.hidden=true;nodes.toggle.setAttribute('aria-expanded','false');}else{nodes.tab=b.dataset.info;sc459SelectTab(nodes);sc456Last=0;}});
  nodes.power=POWER_KEYS.map(k=>{const el=document.createElement('span');nodes['detail-grid'].append(el);return {el,k};});
  nodes.toggle.addEventListener('pointerdown',e=>e.stopPropagation());nodes.toggle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();sc456Open=!sc456Open;nodes.detail.hidden=!sc456Open;nodes.toggle.setAttribute('aria-expanded',String(sc456Open));sc456Last=0;});
- nodes.detail.addEventListener('pointerdown',e=>e.stopPropagation());nodes.detail.addEventListener('click',e=>e.stopPropagation());sc456Nodes=nodes;
+ nodes.detail.addEventListener('pointerdown',e=>e.stopPropagation());nodes.detail.addEventListener('click',e=>e.stopPropagation());
+ nodes.fieldNotice=document.createElement('div');nodes.fieldNotice.className='sc480-notification';nodes.fieldNotice.hidden=true;nodes.fieldNotice.setAttribute('role','status');nodes.fieldNotice.append(document.createElement('span'));
+ layer.insertBefore(nodes.fieldNotice,nodes.detail);sc480Settings(nodes);sc456Nodes=nodes;
 }
 
 function sc459SelectTab(n){for(const b of n.tabs)if(b.dataset.info!=='close')b.setAttribute('aria-selected',String(b.dataset.info===n.tab));for(const p of n.panels)p.hidden=p.dataset.infoPanel!==n.tab;}
@@ -12125,18 +12206,31 @@ function sc456ZoneName(f,id){
  return FT_NAMES[id]||'地区 '+(id+1);
 }
 
-function sc457Clear(){root.classList.remove('sc457-wide');delete root.dataset.sc457Narrow;}
+function sc457Clear(){root.classList.remove('sc457-wide','sc480-field');delete root.dataset.sc457Narrow;sc480Geo=null;}
 function sc457Arrange(f,guest){
  if(guest||!f||!['field','final'].includes(f.phase))return null;
- const rw=root.offsetWidth,rh=root.offsetHeight;if(rw>=1100&&rh>=650)return null;
+ const own=sc480Own(f);root.classList.toggle('sc480-field',own);if(!own)sc480Geo=null;
+ const rw=root.offsetWidth,rh=root.offsetHeight;if(!own&&rw>=1100&&rh>=650)return null;
  const style=getComputedStyle(root),pad=k=>Math.max(0,parseFloat(style[k])||0),land=rw>=rh;
  const stick=root.querySelector('.stickZone'),actions=root.querySelector('.actions'),foot=root.querySelector('.foot');
  const safe=k=>Math.max(0,parseFloat(style.getPropertyValue('--sc-inset-'+k))||0);
  const left=Math.max(pad('paddingLeft'),safe('left'))+(land?(stick?.offsetWidth||90)+12:6),right=Math.max(pad('paddingRight'),safe('right'))+(land?Math.max(actions?.offsetWidth||82,util.offsetWidth||0)+12:6);
  const top=Math.max(pad('paddingTop'),safe('top'))+(land?5:Math.max(36,util.offsetHeight||36)+5),bottom=Math.max(pad('paddingBottom'),safe('bottom'))+(land?5:(foot?.offsetHeight||145)+10);
- const q=sc457Layout(rw,rh,left,right,top,bottom);
+ let q;
+ if(own){
+  const touch=root.classList.contains('touchMode'),desktop=!touch;
+  const rot=root.querySelector('.sc-rotate-controls');
+  const l=desktop?6:land?Math.max(left,(rot?.offsetWidth||0)+safe('left')+10):left;
+  const r=desktop?6:right;
+  const t=desktop?Math.max(36,util.offsetHeight+14):land?top:Math.max(top,safe('top')+Math.max(util.offsetHeight,rot?.offsetHeight||0)+12);
+  const b=desktop?(foot?.offsetHeight||60)+6:bottom;
+  q=sc480Layout(rw,rh,l,r,t,b,sc480Preferences.hud,sc480Preferences.notice);
+ }
+ if(!q){root.classList.remove('sc480-field');q=sc457Layout(rw,rh,left,right,top,bottom);}
+ sc480Geo=own&&q?.canvasW?q:null;
  if(!q)return null;
- const props={'--sc457-x':q.x,'--sc457-y':q.y,'--sc457-w':q.w,'--sc457-h':q.h,'--sc457-full-h':q.w*560/960,'--sc457-canvas-top':-q.w*148/960};
+ const props={'--sc457-x':q.x,'--sc457-y':q.y,'--sc457-w':q.w,'--sc457-h':q.h,'--sc457-full-h':q.canvasH??q.w*560/960,'--sc457-canvas-top':q.canvasTop??-q.w*148/960};
+ if(sc480Geo)Object.assign(props,{'--sc480-canvas-left':q.canvasLeft,'--sc480-canvas-width':q.canvasW,'--sc480-hud-font':sc480Preferences.hud,'--sc480-notice-font':sc480Preferences.notice});
  for(const [k,v] of Object.entries(props)){const value=v.toFixed(2)+'px';if(root.style.getPropertyValue(k)!==value)root.style.setProperty(k,value);}
  root.dataset.sc457Narrow=q.narrow?'1':'0';root.classList.add('sc457-wide');return q;
 }
@@ -12157,7 +12251,7 @@ function sc456Update(){
  const guide=f?.phase==='field'?ft455Target(f,slot):null,info=guide?ft455Direction(me,guide):null;
  const modeInfo=sc433ModeInfo(f,a,slot),title=modeInfo?.title||(f?(f.phase==='field'?sc456ZoneName(f,zone):FT_RULES[f.rule]||'最終決戦'):(chapter()?.short||'ストーリー'));
  const alt=f?.phase==='field'?altitude470(f,me):'';
- sc456Set(n.title,modeInfo?title:alt?(geo.w<475?alt:title+'　'+alt):title);
+ sc456Set(n.title,modeInfo?title:alt?(geo.w<475?(sc480Geo?title:alt):title+'　'+alt):title);
  const hp=Math.max(0,Number(a.hp)||0),max=Math.max(1,Number(f?a.max:a.maxhp)||1),ratio=Math.max(0,Math.min(1,hp/max));
  sc456Set(n.hp,'HP '+Math.ceil(hp*(field?10:1))+' / '+Math.round(max*(field?10:1)));
  n.hp.style.color=ratio<=.25?'#ff9b9d':'#e1fff0';sc456Style(n.bar,'width',(ratio*100).toFixed(1)+'%');n.bar.style.background=ratio<=.25?'#ff637d':ratio<=.5?'#ffbf72':'#7deab1';
@@ -12173,17 +12267,20 @@ function sc456Update(){
  if(f?.phase==='field'&&a.boat458)weapon='乗船中 / '+weapon;const score=sc459Score(f,a);sc456Set(n.status,modeInfo?.description|| (score?score+' / '+weapon:weapon));n.status.title=weapon;
  n.map.hidden=f?.phase!=='field'||geo.w<510;if(!n.map.hidden)sc459DrawMap(n.map,f,me,guide);
  const compact=modeInfo||sc459Event(f,me,guide,info,guide?sc456ZoneName(f,guide.zone):'',FT_EVENTS,slot);let notice=sc459Notice(f,slot,false);const final=f?.phase==='final';
- sc469Hud(n,f,a,geo,wide,inventory);if(wide){if(!notice&&!n.alert.hidden)notice={text:n.alert.textContent,color:n.alert.style.color};if(n.signal)n.signal.hidden=true;n.alert.hidden=true;}else mission472(n,f,compact,geo,wide,guide);
- n.event.hidden=!compact&&!notice&&!final;
+ const field480=!!sc480Geo&&sc480Own(f);
+ n.fieldSettings.hidden=!field480;n.fieldNotice.hidden=!field480;
+ sc469Hud(n,f,a,geo,wide,inventory);if(field480){sc480Notice(n,f,a,notice,compact,geo,inventory);if(n.signal)n.signal.hidden=true;n.alert.hidden=true;}else if(wide){if(!notice&&!n.alert.hidden)notice={text:n.alert.textContent,color:n.alert.style.color};if(n.signal)n.signal.hidden=true;n.alert.hidden=true;}else mission472(n,f,compact,geo,wide,guide);
+ n.event.hidden=!field480&&!compact&&!notice&&!final;
  if(!n.event.hidden){
   n.event.style.setProperty('--event-color',compact?(FT38_COL[f.event]||'#ffe19a'):'#b9e9e7');
-  n['event-title'].parentElement.hidden=!compact&&!final&&!!notice;
+  n['event-title'].parentElement.hidden=!field480&&!compact&&!final&&!!notice;
   sc456Set(n['event-title'],(compact&&geo.w>=365&&!modeInfo?'開催中　'+compact.title:compact?.title)||(final?FT_RULES[f.rule]||'最終決戦':'イベントなし'));
   sc456Set(n['event-time'],compact?.time||'');n['event-time'].hidden=!compact?.time;
-  sc456Set(n['event-route'],(wide&&notice?.text)||compact?.route||(final?FT04_RULE_HINT[f.rule]||'':''));
-  n['event-route'].hidden=!compact&&!final;
-  n['event-desc'].hidden=true;sc456Set(n.notice,notice?.text||'');n.notice.hidden=!notice||!!(wide&&compact);
-  sc456Style(n.event,'minHeight',compact||final?Math.round(geo.event)+'px':'0px');sc456Style(n.event,'maxHeight',wide?wide.event+'px':'');
+  sc456Set(n['event-route'],(!field480&&wide&&notice?.text)||compact?.route||(final?FT04_RULE_HINT[f.rule]||'':field480?'探索・アイテム収集':''));
+  n['event-route'].hidden=!field480&&!compact&&!final;
+  n['event-desc'].hidden=true;sc456Set(n.notice,notice?.text||'');n.notice.hidden=field480||!notice||!!(wide&&compact);
+  sc456Style(n.event,'minHeight',field480||compact||final?Math.round(geo.event)+'px':'0px');sc456Style(n.event,'maxHeight',wide?wide.event+'px':'');
+  if(field480)sc456Style(n.event,'width',geo.eventW+'px');
   const height=n.event.offsetHeight,top=wide?wide.eventY:(f?.phase==='field'?geo.y+geo.head+2:Math.max(geo.y+geo.head,geo.bottom-height));
   sc456Style(n.event,'top',Math.round(top)+'px');
  }
@@ -12205,7 +12302,7 @@ function sc456Update(){
   }else{
    const others=f?f.actors.map(b=>'P'+(b.id+1)+(b.id===slot?' あなた':'')+'　'+(b.death?'K.O.':'HP '+Math.ceil(b.hp*10))+(f.phase==='field'?'　'+sc456ZoneName(f,b.zone):'　'+sc459Score(f,b))).join('\n'):'';
    const desc=compact?(FT430_EVENT[f.event]?.sub||f.mission439?.desc||f.mission36?.desc||compact.description):'';
-   sc456Set(n.matchText,[modeInfo?.detail,others,compact?compact.title+'\n'+compact.route+'\n'+desc:'',notice?.text||''].filter(Boolean).join('\n\n')||'ストーリーモード');
+   sc456Set(n.matchText,[modeInfo?.detail,others,compact?compact.title+'\n'+compact.route+'\n'+desc:'',notice?.text||'',field480&&sc480History.length?'通知履歴\n'+sc480History.map(v=>v.text).join('\n'):''].filter(Boolean).join('\n\n')||'ストーリーモード');
   }
   const detailTop=wide?geo.y:geo.y+n.hud.offsetHeight+4,detailW=Math.min(geo.w,640);
   sc456Style(n.detail,'left',Math.round(geo.x+(geo.w-detailW)/2)+'px');sc456Style(n.detail,'width',Math.round(detailW)+'px');sc456Style(n.detail,'top',Math.round(detailTop)+'px');sc456Style(n.detail,'maxHeight',Math.max(68,Math.round(Math.min(root.offsetHeight-10,geo.bottom)-detailTop))+'px');
