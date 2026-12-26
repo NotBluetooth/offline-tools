@@ -19,6 +19,8 @@ for(const [w,h,l,r,t,b] of cases){
   for(const zoom of [.8,1,1.2]){
    const a={x:2075,y:880},v=C(a,5,.86,null,0,0,q,zoom);
    assert.ok(v.scale>0&&v.visibleW>0&&v.visibleH>0);
+   const old=.86*Math.max(.45,Math.min((960-2*q.cropX)/960,(382-2*q.cropY)/382))*zoom;
+   assert.ok(v.scale>=old*1.34-1e-8,'camera must zoom in at every screen aspect ratio');
    assert.ok(Math.abs(v.visibleX-v.x-q.cropX/v.scale)<1e-8);
    assert.ok(Math.abs(v.visibleY-v.y-q.cropY/v.scale)<1e-8);
    assert.ok(Math.abs((a.x-v.x)*v.scale-480)<1e-8);
@@ -42,3 +44,14 @@ for(let i=0;i<70;i++)queue.add('k'+i,'通知'+i,'#fff',7);assert.equal(queue.que
 queue.reset({});assert.equal(queue.queue().length,0);assert.equal(queue.history().length,0);
 assert.ok(s.includes("n.notice.hidden=field480||"));assert.ok(s.includes("(!field480&&wide&&notice?.text)"));
 console.log('Field Trial responsive viewport, camera scale, readable notification lane and queue: 72 layouts / 216 cameras passed');
+
+const label=new Function(part('function sc484PickupLabelLayout(','function ft06PickDraw(')+';return sc484PickupLabelLayout')();
+for(const [w,h,l,r,t,b] of cases){
+ const q=L(w,h,l,r,t,b);
+ for(const point of [{x:0,labelY:148},{x:480,labelY:339},{x:960,labelY:530}]){
+  const v=label(point,q,2);
+  assert.ok(v.font*q.scale>=16,'pickup text is at least 16 CSS pixels');
+  assert.ok(v.x-v.width/2>=q.cropX-1e-8&&v.x+v.width/2<=960-q.cropX+1e-8);
+  assert.ok(v.y-v.step-v.font>=148+q.cropY-1e-8&&v.y<=530-q.cropY+1e-8);
+ }
+}

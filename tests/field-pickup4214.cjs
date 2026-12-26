@@ -12,6 +12,6 @@ test('pickup stacks stay on screen, do not cover their own adjacent rows',()=>{
 });
 test('8th and later combo restored, special item labels expire, no central sound-linked visuals',()=>{
  const a={pickCombo:{count:7,until:3,lines:[{text:'ATK 7',col:'#fff',until:2}]},pickup39:[]};
- assert.equal(helpers.ft39Lines(a,1)[0].text,'ATK 7');a.pickCombo.count=8;assert.equal(helpers.ft39Lines(a,1)[0].text,'8 COMBO!');a.pickCombo.count=20;assert.equal(helpers.ft39Lines(a,1)[0].text,'20 COMBO!');a.pickup39=[{text:'生命の結晶',until:1.4}];assert.equal(helpers.ft39Lines(a,1).length,2);assert.equal(helpers.ft39Lines(a,3).length,0);
+ assert.equal(helpers.ft39Lines(a,1)[0].text,'ATK 7');a.pickCombo.count=8;assert.deepEqual(helpers.ft39Lines(a,1).map(x=>x.text),['ATK 7','8 COMBO!']);a.pickCombo.count=20;assert.deepEqual(helpers.ft39Lines(a,1).map(x=>x.text),['ATK 7','20 COMBO!']);a.pickup39=[{text:'生命の結晶',until:1.4}];assert.equal(helpers.ft39Lines(a,1).length,3);assert.equal(helpers.ft39Lines(a,3).length,0);
  assert.ok(!s.includes('ft06PickDraw=function(){};'));assert.ok(s.includes('ft39ItemAcquired(a,q);ft07Sound(a,q)'));assert.ok(s.includes('const FT07_SPIN=.48;'));assert.ok(s.includes("'ft07Fx','pickup39','buffs'"));assert.ok(!s.includes("OfflineJuice?.game(cv,name,'star')"));
 });
