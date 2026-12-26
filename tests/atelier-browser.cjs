@@ -9,6 +9,7 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://127
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
  try{
+  await require("./orientation437.cjs")(browser,origin);
   for(const [w,h,mobile,motion='reduce',scheme='light'] of [[320,568,true],[375,667,true,'reduce','dark'],[390,844,true],[430,932,true,'reduce','dark'],[844,390,true,'reduce','dark'],[768,1024,true],[1440,900,false],[390,844,true,'no-preference','dark'],[1440,900,false,'no-preference','dark']]){
    const context=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile,serviceWorkers:'block',reducedMotion:motion,colorScheme:scheme});
    // Test a previously installed user's normal home, without a first-install banner.
