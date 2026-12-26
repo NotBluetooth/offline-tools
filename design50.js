@@ -2,6 +2,10 @@
    No network, new save keys, device fingerprint, or dependencies. */
 (function(root){'use strict';
 const catalog={
+ snake:['action','#245442','#c8f798','M4 17h4v-6h6V5h6 M16 3h4v4 M5 19h.01','スネーク 蛇 ヘビ snake'],
+ glider:['action','#284c65','#d5edff','M3 4l18 7-8 3-3 7-2-10-5-7 M8 11l13 0','スカイグライダー 飛行 フラッピーバード flappy bird'],
+ maze:['action','#343452','#efe5ff','M3 3h18v18H3z M3 8h8v5h7v8 M8 3v5 M16 3v5h5 M6 16h5v5 M14 13l2-2 2 2-2 2z','クリスタル迷路 迷路 チェイス パックマン pacman'],
+ mole:['action','#5c4434','#f4daac','M3 19h18 M5 19v-5a7 7 0 0 1 14 0v5 M9 14h.01 M15 14h.01 M10 17h4 M5 9l-2-3 M19 9l2-3','モグラ叩き もぐら whack a mole'],
  mine:['puzzle','#244761','#caeaff','M3 3h18v18H3z M3 9h18 M3 15h18 M9 3v18 M15 3v18 M11 11l2 2 M13 11l-2 2','マインスイーパー 地雷 minesweeper'],
  hoshiken:['action','#452f48','#ffd6a4','M4 12l5-5 4 4 4-4 3 3-5 7-5 3-6-8 M12 4v3 M4 6l2 2 M20 4l-2 2','星拳 格闘 アクション リオ'],
  pinball:['action','#37284c','#ffe1a0','M5 3h14v18H5z M8 7h.01 M16 7h.01 M12 12h.01 M8 18l4-3 4 3 M18 16v3','ピンボール pinball'],
