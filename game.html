@@ -7764,7 +7764,17 @@ function ft06Feed(s,seconds=5,color='#f0f5ff',kind='info'){
  f.feed.unshift({text:s,at:f.elapsed,until:f.elapsed+Math.max(3,seconds),color,kind});if(f.feed.length>9)f.feed.length=9;
 }
 ftAnnounce=function(s,seconds=3){if(!ft)return;ft06Feed(s,Math.max(3.5,seconds),'#f4e8c9','announce');ft.notice='';ft.noticeTime=0;};
-function ft06Pickup(a,k,before){if(!ft||a.levels[k]<=before)return;const f=ft;const combo=a.pickCombo??={count:0,until:0,lines:[]};if(combo.until<=f.elapsed){combo.count=0;combo.lines=[];}for(let n=before+1;n<=a.levels[k];n++){combo.count++;if(combo.count<8){combo.lines.unshift({text:FT06_NAMES[k]+' '+n,col:powerKinds[k].color,until:f.elapsed+1.1});combo.lines.length=Math.min(combo.lines.length,3);}else combo.lines=[];}combo.until=f.elapsed+2.2;if(a.zone===f.zone){ring(a.x,a.y,28,powerKinds[k].color,.24);sparks(a.x,a.y-22,powerKinds[k].color,4,70);}}
+// Keep the actual granted ability name even during fast mixed pickups or double-growth events.
+function ft06Pickup(a,k,before){
+ if(!ft||!powerKinds[k]||a.levels[k]<=before)return;
+ const f=ft,combo=a.pickCombo??={count:0,until:0,lines:[]},gain=a.levels[k]-before;
+ if(combo.until<=f.elapsed){combo.count=0;combo.lines=[];}
+ combo.count+=gain;
+ const previous=(combo.lines||[]).find(v=>v.kind===k&&v.until>f.elapsed),amount=gain+(previous?.gain||0);
+ combo.lines=[{kind:k,gain:amount,text:powerKinds[k].label+'入手'+(amount>1?' ×'+amount:''),col:powerKinds[k].color,until:f.elapsed+2.2},...(combo.lines||[]).filter(v=>v.kind!==k&&v.until>f.elapsed)].slice(0,3);
+ combo.until=f.elapsed+2.2;
+ if(a.zone===f.zone){ring(a.x,a.y,28,powerKinds[k].color,.24);sparks(a.x,a.y-22,powerKinds[k].color,4,70);}
+}
 function ft06Scream(a){try{if(!sound||!sfxVolume||!audioReady())return;const t=audio.currentTime;if(ft&&t-(ft.lastScreamAt??-10)<.28)return;if(ft)ft.lastScreamAt=t;const dur=.70,osc=audio.createOscillator(),gain=audio.createGain(),f1=audio.createBiquadFilter(),f2=audio.createBiquadFilter(),vib=audio.createOscillator(),vg=audio.createGain();osc.type='sawtooth';osc.frequency.setValueAtTime(450-a.id*25,t);osc.frequency.exponentialRampToValueAtTime(680-a.id*25,t+.08);osc.frequency.exponentialRampToValueAtTime(165,t+dur);vib.frequency.value=25;vg.gain.value=28;vib.connect(vg);vg.connect(osc.frequency);f1.type='bandpass';f1.frequency.value=870;f1.Q.value=2.0;f2.type='peaking';f2.frequency.value=1430;f2.Q.value=1.4;f2.gain.value=9;gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(.22,t+.035);gain.gain.exponentialRampToValueAtTime(.10,t+.23);gain.gain.exponentialRampToValueAtTime(.001,t+dur);osc.connect(f1);f1.connect(f2);f2.connect(gain);gain.connect(sfxMix);osc.start(t);vib.start(t);osc.stop(t+dur+.02);vib.stop(t+dur+.02);}catch(_){} }
 const ft06Death=ftDeath;ftDeath=function(a,by){if(a.death)return;const f=ft,r=ft06Death(a,by);if(!f||ft!==f)return r;const killer=by!=null&&by!==a.id?f.actors[by]:null;const victim=a.id===0?'あなた':'P'+(a.id+1);if(killer?.id===0)ft06Feed(victim+' をやっつけた！',6,'#a8ffce','kill');else if(a.id===0)ft06Feed((killer?'P'+(killer.id+1):'敵・地形')+' にやられた！',6,'#ff8e9b','kill');else ft06Feed((killer?'P'+(killer.id+1):'敵・地形')+' が '+victim+' をやっつけた！',5,killer?ftColors[killer.id]:'#ffb2a8','kill');if(a.zone===f.zone||a.id===0||killer?.id===0)ft07PlayerScream(a);if(a.zone===f.zone){ring(a.x,a.y,100,'#ffb8a2',.55);sparks(a.x,a.y-20,'#ffddbd',14,150);}return r;};
 function ft06MobKill(a,e){if(!ft||e.ft06Killed)return;e.ft06Killed=true;const name=e.ftWild?'野生の伝説':e.ftGold?'金色の敵':e.type==='boss'?'ボス':({'grunt':'敵兵','guard':'盾兵','charger':'突進兵','hopper':'跳躍兵','mage':'魔法兵'})[e.type]||'敵';if(a.id===0)ft06Feed(name+' をやっつけた！',5,'#a8ffce','kill');if(a.zone===ft.zone)ft06Scream(a);}
@@ -7781,17 +7791,29 @@ const ft06Music=musicDesired;musicDesired=function(){const v=ft06Music();if(!v||
 const ft06Event=ftEvent;ftEvent=function(i){const r=ft06Event(i);if(ft?.phase==='field'){const f=ft;if(f.eventCue==='1:field')f.eventCue='2:boss';if(f.eventZone!=null)ft06Feed('イベント地点：'+FT_NAMES[f.eventZone]+'　マップの黄色印へ',6,'#ffe19a','event');else ft06Feed('全エリアでイベント開催！',6,'#ffe19a','event');ft06Fill();}return r;};
 const ft06Update=update;update=function(dt){const f=ft,prevEvent=f?.eventTime,prevZone=f?.zone,oldIntro=f?.intro,prevPhase=f?.phase;const r=ft06Update(dt);if(!f||ft!==f||state!=='play')return r;if(f.phase==='field'){ft06Fill();if(prevEvent>0&&f.eventTime<=0){ft06Feed(f.giganAnthem?'イベント終了！ ギガンソードテスの進軍は続く':'イベント終了！',5,'#b9e8d5','event');f.eventZone=null;}if(prevZone!==f.zone)ft06Feed(FT_NAMES[f.zone]+' に到着',4,'#c8dfff');}if(f.intro?.title&&f.intro.left<=6&&f.intro.left>3&&!f.intro.stadium){f.intro.stadium=true;ft06Fanfare();ft06Voice(FT04_RULE_HINT[f.rule]);}if(prevPhase==='field'&&f.phase==='final'){f.feed=[];f.announce29=null;f.reveal=null;for(const a of f.actors){a.pickCombo=null;a.pickup39=[];}}return r;};
 function ft06Outlined(text,x,y,color,size){g.save();g.font='900 '+size+'px system-ui,sans-serif';g.textAlign='center';g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#111b2c';g.strokeText(text,x,y);g.fillStyle=color;g.fillText(text,x,y);g.restore();}
+// Draw pickup labels in screen space; the camera crop must not shrink or hide the text.
+function sc484PickupLabelLayout(ui,geo,count){
+ const ratio=geo?.scale>0?geo.scale:1,left=geo?.cropX||0,right=960-left,top=148+(geo?.cropY||0),bottom=530-(geo?.cropY||0);
+ const font=Math.max(18,Math.ceil(16/ratio)),step=font+Math.max(5,Math.ceil(4/ratio)),margin=Math.max(6,Math.ceil(5/ratio));
+ const width=Math.min(right-left-2*margin,Math.max(174,Math.ceil(252/ratio)));
+ const x=Math.max(left+width/2+margin,Math.min(right-width/2-margin,ui.x));
+ const minY=top+font+margin+Math.max(0,count-1)*step,maxY=bottom-margin;
+ const y=Math.max(Math.min(minY,maxY),Math.min(maxY,ui.labelY));
+ return {x,y,font,step,width,left,right,top,bottom};
+}
 function ft06PickDraw(a){
  if(!ft39Visible(a))return;
  const ui=ft39UI(a);if(!ui.lines.length)return;
- g.save();g.beginPath();g.rect(0,148,W,354);g.clip();
+ const geo=ft?.phase==='field'&&(ft.slot!=null?ftGuest?.display481:sc480Own(ft)?sc480Geo:null);
+ const layout=geo?sc484PickupLabelLayout(ui,geo,ui.lines.length):null;
+ g.save();g.beginPath();if(layout)g.rect(layout.left,layout.top,layout.right-layout.left,layout.bottom-layout.top);else g.rect(0,148,W,354);g.clip();
  try{for(let i=0;i<ui.lines.length;i++){
-  const q=ui.lines[i],y=ui.labelY-i*19,fit=ft29Fit(q.text,174,q.combo?22:15,q.combo?16:12);
+  const q=ui.lines[i],y=layout?layout.y-i*layout.step:ui.labelY-i*19;
+  const font=layout?layout.font:q.combo?22:15,fit=ft29Fit(q.text,layout?layout.width:174,font,layout?Math.min(font,Math.max(14,Math.ceil(14/geo.scale))):q.combo?16:12);
   g.globalAlpha=clamp((q.until-ft.elapsed)/.22,0,1);
-  ft06Outlined(fit.text,ui.x,y,q.col,fit.size);
+  ft06Outlined(fit.text,layout?.x??ui.x,y,q.col,fit.size);
  }}finally{g.restore();}
 }
-
 function ft06Directions(f){if(f.phase!=='field'||f.eventTime<=0||f.eventZone==null)return null;const n=ft458Grid(),tx=f.eventZone%n,ty=Math.floor(f.eventZone/n),x=f.zone%n,y=Math.floor(f.zone/n);return tx<x?{text:'左へ ←',x:75,y:330,dx:-1,dy:0}:tx>x?{text:'右へ →',x:885,y:330,dx:1,dy:0}:ty<y?{text:'上へ ↑',x:480,y:179,dx:0,dy:-1}:ty>y?{text:'下へ ↓',x:480,y:505,dx:0,dy:1}:{text:'このエリアで開催中'};}
 function ft29Fit(text,maxWidth,size,min=15){while(size>min){g.font='900 '+size+'px system-ui,sans-serif';if(g.measureText(text).width<=maxWidth)return {text,size};size--;}g.font='900 '+size+'px system-ui,sans-serif';if(g.measureText(text).width>maxWidth){while(text.length>1&&g.measureText(text+'…').width>maxWidth)text=text.slice(0,-1);text+='…';}return {text,size};}
 // 4.2.55: shared event navigation for all twelve missions. Distances are world units, not metres.
@@ -8934,7 +8956,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
  function ft39Visible(a){return !!(ft&&a&&!a.death&&a.zone===ft.zone&&!ft.intro&&!ft.finishSeq&&!ft.reveal&&!ft.defeat31&&ft.phase!=='result'&&!(a.sc09RevealUntil>ft.elapsed));}
  function ft39Lines(a,now){
   const c=a.pickCombo,special=(a.pickup39||[]).filter(v=>v.until>now).slice(-1),out=[];
-  if(c&&c.until>now){if(c.count>=8)out.push({text:c.count+' COMBO!',col:'#fff1a1',until:c.until,combo:true});else out.push(...(c.lines||[]).filter(q=>q.until>now).slice(0,special.length?2:3));}
+  if(c&&c.until>now){const room=special.length?2:3;out.push(...(c.lines||[]).filter(q=>q.until>now).slice(0,room));if(c.count>=8&&out.length<room)out.push({text:c.count+' COMBO!',col:'#fff1a1',until:c.until,combo:true});}
   return out.concat(special).slice(0,3);
  }
  function ft39UI(a){
@@ -12089,9 +12111,9 @@ function sc459Pickup(a,now,own){
  const special=(a.pickup39||[]).filter(v=>v.until>now).at(-1),combo=a.pickCombo;
  if(special&&(own||/パーツ|伝説/.test(special.text)))return [special];
  if(!own||!combo||combo.until<=now)return [];
- if(combo.count>=8)return [{text:combo.count+' COMBO!',col:'#fff1a1',until:combo.until,combo:true}];
- if(combo.count>=2)return [{text:'強化 +'+combo.count,col:'#e3f5d9',until:combo.until,combo:false}];
- return (combo.lines||[]).filter(q=>q.until>now).slice(0,1);
+ const recent=(combo.lines||[]).filter(q=>q.until>now).slice(0,2);
+ if(combo.count>=8&&recent.length===1)recent.push({text:combo.count+' COMBO!',col:'#fff1a1',until:combo.until,combo:true});
+ return recent;
 }
 function sc459Notice(f,slot,event){
  const n=f?.notice33||f?.notices33?.[slot];
@@ -12150,7 +12172,10 @@ function sc480Layout(rw,rh,left,right,top,bottom,hudFont=16,noticeFont=18){
 }
 function sc480CameraView(a,n,base,frame,extraHeight,ground,geo,zoom){
  const vw=960-2*geo.cropX,vh=382-2*geo.cropY;
- const scale=base*Math.max(.45,Math.min(vw/960,vh/382))*zoom;
+ // Standard view is 34% closer than 4.3.4; tall crops get a larger minimum.
+ // The original zoom selector still provides a genuinely wider or closer view.
+ const aspectFit=Math.max(.45,Math.min(vw/960,vh/382));
+ const scale=base*Math.max(.68,aspectFit*1.34)*zoom;
  const visibleW=vw/scale,visibleH=vh/scale,width=960/scale,height=382/scale;
  const xMin=frame?Math.min(frame.x,(830*n-visibleW)/2):Math.min(0,(830*n-visibleW)/2);
  const xMax=Math.max(xMin,830*n-xMin-visibleW),yMin=Math.min(-Math.min(250,65+extraHeight),(352*n-visibleH)/2),yMax=Math.max(yMin,352*n-visibleH);
@@ -12179,11 +12204,13 @@ function sc480Notice(n,f,a,notice,compact,geo,inventory){
  const q=sc480Advance(now);
  const el=n.fieldNotice;el.hidden=false;
  sc456Style(el,'left',geo.noticeX+'px');sc456Style(el,'top',geo.noticeY+'px');sc456Style(el,'width',geo.noticeW+'px');sc456Style(el,'height',geo.noticeH+'px');
- const next=q?.text||inventory?.effects||'通知なし';if(el.firstElementChild.textContent!==next){sc456Set(el.firstElementChild,next);el.scrollTop=0;}el.style.color=q?.color||'#dcebf2';
+ const pickup=(a.pickCombo?.lines||[]).find(v=>v.kind&&v.until>now);
+ const next=pickup?[pickup.text,q?.text].filter(Boolean).join('\n'):q?.text||inventory?.effects||'通知なし';
+ if(el.firstElementChild.textContent!==next){sc456Set(el.firstElementChild,next);el.scrollTop=0;}el.style.color=pickup?.col||q?.color||'#dcebf2';
 }
 function sc480Settings(n){
  const el=document.createElement('div');el.className='sc480-display-settings';el.hidden=true;
- for(const [key,label,options] of [['hud','HUD文字',[['16','標準 (16px)'],['18','大 (18px)'],['20','特大 (20px)']]],['notice','通知文字',[['18','標準 (18px)'],['20','大 (20px)'],['22','特大 (22px)']]],['zoom','カメラ倍率',[['0.8','広域'],['1','標準'],['1.2','拡大']]]]){
+ for(const [key,label,options] of [['hud','HUD文字',[['16','標準 (16px)'],['18','大 (18px)'],['20','特大 (20px)']]],['notice','通知文字',[['18','標準 (18px)'],['20','大 (20px)'],['22','特大 (22px)']]],['zoom','カメラ倍率',[['0.8','広域'],['1','標準（近め）'],['1.2','さらに拡大']]]]){
   const row=document.createElement('label'),sel=document.createElement('select');row.append(document.createTextNode(label),sel);
   for(const [value,text] of options){const o=document.createElement('option');o.value=value;o.textContent=text;sel.append(o);}
   sel.value=String(sc480Preferences[key]);sel.addEventListener('change',()=>{sc480Preferences[key]=Number(sel.value);try{localStorage.setItem('starcore-field-display-v1',JSON.stringify(sc480Preferences));}catch{}sc456Last=0;});
@@ -12324,7 +12351,7 @@ function sc456Update(){
  if(sc456Open){
   sc459SelectTab(n);const levels=f?a.levels:p?.roadLevels;
   if(n.tab==='growth'){
-   for(const {el,k} of n.power)sc456Set(el,(FT06_NAMES[k]||powerKinds[k]?.short||k)+' '+(levels?.[k]??0));
+   for(const {el,k} of n.power)sc456Set(el,(powerKinds[k]?.label||k)+' '+(levels?.[k]??0));
    const parts=f?sc469Parts(a,false):'',history=a.log469?.map(v=>v.clock+'　'+v.text).join('\n');
    const buffs=f?Object.entries(a.buffs||{}).filter(([k,v])=>v>0).map(([k,v])=>(FT04_ITEMS[k]?.name||k)+' '+Math.ceil(v)+'秒').join('\n'):'';
    sc456Set(n['detail-extra'],[inventory?.detail||weapon,f?'伝説パーツ（− は未所持）\n'+parts:'',history?'パーツ履歴（試合残り時間）\n'+history:'',buffs?'発動中\n'+buffs:'',a.protection>0?'無敵 '+Math.ceil(a.protection)+'秒':''].filter(Boolean).join('\n\n'));

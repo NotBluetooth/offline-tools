@@ -9,7 +9,9 @@ const q=E({phase:'field',event:28,eventTime:12.1},a,g,d,'地区',names);assert.e
 assert.equal(E({phase:'field',event:28,eventTime:12},a,{zone:12,area:true},{here:true},'地区',names).route,'開催地区');
 assert.match(E({phase:'field',event:28,eventTime:12},{...a,death:1},g,d,'地区',names).route,/復活/);
 assert.equal(E({phase:'field',event:27,eventTime:9,mission36:{kind:'hold',goal:8,progress:{0:3.8}}},a,g,d,'地区',names).title,'エリア争奪 3/8秒');
-assert.equal(P({pickCombo:{count:5,until:4}},1,true)[0].text,'強化 +5');assert.equal(P({pickCombo:{count:8,until:4}},1,true)[0].text,'8 COMBO!');
+const named=[{kind:'flight',gain:2,text:'飛行入手 ×2',until:4},{kind:'speed',gain:3,text:'最高速入手 ×3',until:4}];
+assert.deepEqual(P({pickCombo:{count:5,until:4,lines:named}},1,true).map(x=>x.text),['飛行入手 ×2','最高速入手 ×3']);
+assert.deepEqual(P({pickCombo:{count:8,until:4,lines:named.slice(0,1)}},1,true).map(x=>x.text),['飛行入手 ×2','8 COMBO!']);
 assert.deepEqual(P({pickCombo:{count:5,until:4}},1,false),[]);assert.deepEqual(P({pickCombo:{count:5,until:0}},1,true),[]);
 assert.equal(P({pickup39:[{text:'伝説パーツ',until:4}]},1,false)[0].text,'伝説パーツ');
 assert.equal(N({elapsed:1,notice33:{until:4,text:'獲得'}},0,true),null);assert.equal(N({elapsed:1,notice33:{until:4,text:'獲得'}},0,false).text,'獲得');
