@@ -120,6 +120,30 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://127
   }
 
 
+  // Production titles, real input controls and responsive game surfaces for every new mini game.
+  for(const [width,height,mobile] of [[390,844,true],[844,390,true],[1280,720,false]]){
+   const mc=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,serviceWorkers:'block',reducedMotion:'reduce'});
+   await mc.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+   const mp=await mc.newPage(),errors=[];mp.on('pageerror',e=>errors.push(e.message));
+   for(const id of ['snake','glider','maze','mole']){
+    await mp.goto(origin+'/games.html?game='+id,{waitUntil:'domcontentloaded'});
+    const consent=mp.locator('#bgmConsent55[open]');if(await consent.count())await consent.getByRole('button',{name:'BGMなしで続ける',exact:true}).click();
+    await mp.locator('#bgmConsent55[open]').waitFor({state:'hidden'});
+    await mp.locator('#start38').click();const wrap=mp.locator('.mini436');await wrap.waitFor({state:'visible'});
+    const surface=mp.locator(id==='mole'?'.mini436-moles':'.mini436-canvas');await surface.waitFor({state:'visible'});
+    const box=await surface.boundingBox();assert.ok(box&&box.width>=100&&box.height>=100&&box.x>=-2&&box.x+box.width<=width+2,JSON.stringify({id,width,height,box}));
+    if(id!=='mole')assert.ok(await surface.evaluate(c=>{const r=c.getBoundingClientRect();return c.getContext('2d').getImageData(8,8,1,1).data[3]===255&&Math.abs(r.width/r.height-c.width/c.height)<.08;}));
+    const start=mp.getByRole('button',{name:'スタート',exact:true});await start.click();await start.waitFor({state:'hidden'});
+    if(id==='snake'||id==='maze'){await mp.locator('.mini436-pad [data-dir="down"]').click();}
+    else if(id==='glider'){if(mobile)await surface.tap();else await mp.keyboard.press('Space');}
+    else {const active=mp.locator('.mini436-hole:not([data-target="empty"])').first();await active.waitFor({state:'visible'});await active.click();}
+    await mp.locator('#gameMenu76 summary').click();await mp.locator('#gameMenuActions76 button[data-menu-pause76]').filter({hasText:'再開'}).waitFor({state:'visible'});await mp.locator('#gameMenu76 summary').click();
+    if(id==='snake'&&width===1280){await mp.waitForFunction(()=>!document.querySelector('#scorebookResult').hidden,{timeout:8000});assert.match(await mp.locator('#scorebookResult').textContent(),/新記録|端末内ランキング|記録完了/);}
+    await mp.screenshot({path:'atelier-mini-'+id+'-'+width+'.png'});assert.equal(errors.length,0,errors.join('\n'));console.log('Mini arcade '+id+' '+width+'x'+height+': pass');
+   }
+   await mc.close();
+  }
+
   // STAR CORE production FIELD TRIAL and final match, both through the actual host loop.
   const sc=await browser.newContext({viewport:{width:1280,height:800},serviceWorkers:'block',reducedMotion:'no-preference'});
   await sc.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
@@ -128,7 +152,7 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://127
   await sp.evaluate(()=>window.__fieldTrial.start({duration:60,count:4,cpuDifficulty:'normal',rule:'death'}));
   await sp.waitForFunction(()=>{const s=window.__fieldTrial.inspect();return s?.phase==='field'&&!s.intro&&s.time<59.8},{timeout:20000});
   const start=await sp.evaluate(()=>window.__fieldTrial.inspect());assert.equal(start.players.length,4);
-  assert.equal(Object.keys(await sp.evaluate(()=>window.__starCoreNeutralZ.commands())).length,24);assert.equal((await sp.evaluate(()=>window.__fieldTrial.copyGear())).length,10);
+  assert.equal(Object.keys(await sp.evaluate(()=>window.__starCoreNeutralZ.commands())).length,24);assert.deepEqual((await sp.evaluate(()=>window.__fieldTrial.copyGear().map(v=>v.id))).sort(),['gearHammer','gearCutter','gearNinja','gearBeam','gearParasol','gearHand','gearSpear','gearWhip','gearYoyo','gearArtist','gearDrill'].sort());
   // Real key events, not direct invocation of the art engine.
   await sp.keyboard.down('z');await sp.waitForTimeout(145);await sp.keyboard.down('s');await sp.waitForTimeout(100);await sp.keyboard.down('d');await sp.waitForTimeout(90);await sp.keyboard.up('z');await sp.keyboard.up('d');await sp.keyboard.up('s');
   await sp.waitForFunction(()=>window.__starCoreNeutralZ.inspect().active==='finalcutter',{timeout:3000});
