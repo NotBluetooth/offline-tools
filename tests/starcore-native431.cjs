@@ -15,7 +15,7 @@ let rng=731;const math=Object.create(Math);math.random=()=>{rng=(Math.imul(rng,1
 const store=new Map();const box={console,document:doc,navigator:{userAgent:'Node test',getGamepads:()=>[],maxTouchPoints:0},localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},sessionStorage:{getItem:()=>null,setItem:noop},location:{search:'',protocol:'http:',href:'http://localhost/game.html',origin:'http://localhost',pathname:'/game.html'},history:proxy(),performance:{now:()=>0},screen:{width:960,height:560,orientation:{type:'landscape-primary',addEventListener:noop}},innerWidth:960,innerHeight:560,devicePixelRatio:1,URL,URLSearchParams,TextDecoder,TextEncoder,Uint8Array,Uint32Array,Uint8ClampedArray,ArrayBuffer,DataView,atob,btoa,Intl,Date,Math:math,Promise,Map,Set,WeakMap,Image:class{constructor(){this.width=0;this.height=0;this.complete=false;}},Option:class extends El{constructor(text,value){super('option');this.textContent=text;this.value=value;}},HTMLElement:El,HTMLCanvasElement:El,Element:El,DOMMatrix:class{},ResizeObserver:class{observe(){} disconnect(){}},MutationObserver:class{observe(){}disconnect(){}},requestAnimationFrame:()=>1,cancelAnimationFrame:noop,setTimeout:()=>1,clearTimeout:noop,setInterval:()=>1,clearInterval:noop,addEventListener:noop,removeEventListener:noop,matchMedia:()=>({matches:false,addListener:noop,addEventListener:noop,removeEventListener:noop}),getComputedStyle:()=>proxy({getPropertyValue:()=>'',fontSize:'16px'}),fetch:()=>Promise.reject(new Error('offline')),alert:noop,confirm:()=>false,crypto:require('crypto').webcrypto};
 box.window=box;box.self=box;box.globalThis=box;const c=vm.createContext(box);
 const html=fs.readFileSync('game.html','utf8'), scripts=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
-for(const [_,attrs,code] of scripts){const src=attrs.match(/src="([^"]+)"/);if(src){if(src[1].startsWith('motion-')||['game-bgm52.js','lobby.js','friend34.js','award-effects72.js','offline-trophies.js','trophy-collection.js','match-config.js'].includes(src[1]))continue;try{vm.runInContext(fs.readFileSync(src[1],'utf8'),c,{filename:src[1]});}catch(e){console.error(src[1],e.message);throw e;}}else if(code.length>100000){const inject=`window.__native431Test={region:()=>ft436Active,air:()=>airSlash(),jump:()=>jump(false,true),athletics:dt=>updateAthletics(dt),waves:()=>swordWaves,attack:(h)=>attack(h),dismiss:dismiss432,form:equip447,element:ft34EquipElement,elementHit:ft34ElementHit,gearEquip:(a,k)=>sc445Equip(a,k,ft.elapsed),resolve:(a)=>resolveTerrain(a,17),move:(a,dx,dy)=>playerCombatMove(a,dx,dy,17),trail:trailForm432,hazards:()=>ft.hazards432,hazardTick:tickHazards432,slap:slap432,possess:possess447,possessMob:possessMob433,ghostMob:ghostMob433,contact:contact447,ghostTick:ghostTick433,event:i=>ftEvent(i),spawnAt:(z,boss)=>ft31SpawnAt(z,boss),formAction:(a)=>action462(a,a.form447,sc445Pos(a),sc445Now()),charge:()=>chargeTime(),stats:ftStats,flightVel:scFlightVelocity,cancel:cancelSword432,startArena431,startMode431,mode:()=>ft,player:()=>p,actors:()=>ft.actors,enemies:()=>enemies,setState:s=>state=s,getState:()=>state,tick:dt=>ftTick(dt),update:dt=>update(dt),draw:()=>draw(),support:a=>arenaSupport431(a),ability:a=>modeAbility431(a),tunnel:a=>modeTunnel431(a),think:(a,z,dt)=>ft05Think(a,z,ftStats(a),dt),supply:()=>supply432(ft),legend:(a,k)=>ft29Equip(a,k,false),shatter:(a,z,angle,reach,all)=>ft29Shatter(a,z,angle,reach,all),gearEvent:(a,w,e)=>sc445Event(a,w,e),projectile:dt=>sc445ProjectileStep(dt),cueTest:()=>{const saved=[osc,noise,audioReady,allowSfx,sound,sfxVolume],out=[];try{osc=(...args)=>out.push(args);noise=(...args)=>out.push(args);audioReady=()=>true;allowSfx=()=>true;sound=true;sfxVolume=1;const results={};for(const name of Object.keys(cues433)){out.length=0;sfx(name,{x:480});results[name]=JSON.stringify(out);}sound=false;out.length=0;sfx("legendBreak433");return {results,muted:out.length};}finally{[osc,noise,audioReady,allowSfx,sound,sfxVolume]=saved;}},status:k=>ft29Status(k),scrolls:()=>scrolls432(),unlock:id=>unlockScroll432(id),fall:(a,v)=>fall470(a,10,v),mobReward:(a,e)=>ftMobReward(a,e),final:rule=>ftFinal(rule),gear:(a,mode,angle)=>sc445Attack(a,mode,angle),gearTick:a=>sc445Tick(a),netTick:dt=>ft34ProjectileTick(dt),break:(a,ev,angle)=>sc445Break(a,ev,angle),press:k=>press(k),release:k=>release(k),enter:(...args)=>ftEnter(...args),damage:(a,n,by)=>ftDamage(a,n,by),hit:(e,n)=>hit(e,n),mob:(a,e,n)=>ft08DamageMob(a,e,n),kill:(a,by)=>ftDeath(a,by),finish:()=>arenaFinish431(ft.arena431),sync:dt=>arenaSync431(ft.arena431,dt),title:()=>title(),pause:()=>pause(),ftStart,ftFinal,spawn:()=>ftSpawnMob(4,true,true)};`;let pos=code.lastIndexOf('})();');const patched=code.slice(0,pos)+inject+code.slice(pos);vm.runInContext(patched,c,{filename:'game.html'});}else if(!attrs.includes('sc-orientation')&&!attrs.includes('sc-boot'))vm.runInContext(code,c,{filename:'inline'});}
+for(const [_,attrs,code] of scripts){const src=attrs.match(/src="([^"]+)"/);if(src){if(src[1].startsWith('motion-')||['game-bgm52.js','lobby.js','friend34.js','award-effects72.js','offline-trophies.js','trophy-collection.js','match-config.js'].includes(src[1]))continue;try{vm.runInContext(fs.readFileSync(src[1],'utf8'),c,{filename:src[1]});}catch(e){console.error(src[1],e.message);throw e;}}else if(code.length>100000){const inject=`window.__native431Test={rivalArt:startRivalArt483,rivalArtTick:tickRivalArt483,geometry:gearGeometry483,weaponContact:weaponContact483,weaponPose:weaponPose483,gearHeld:(a)=>heldPose483(a,sc445Weapon(a),sc445Now()),formVec:vec447,wheelSpeed:wheelSpeed483,formSpecial:(a)=>special465(a,a.form447,sc445Pos(a),sc445Now()),formJump:wheelJump483,allowed:ft05ItemAllowed,use:ft04Use,onlineStart:startOnline481,onlineSnapshot:sc09Snapshot,onlineAccept:acceptOnline481,onlineEncode:onlineEncode481,onlinePeers:()=>ftPeers,onlineActions:()=>remoteActions481(ft),onlineGuest:(q,s)=>{const old=ftGuest,host=ft;try{ft=null;q.ctx=g;q.snap=s;q.received=performance.now();ftGuest=q;return sc09GuestRender(q);}finally{ftGuest=old;ft=host;}},onlineSend:sc09Send,region:()=>ft436Active,air:()=>airSlash(),jump:()=>jump(false,true),athletics:dt=>updateAthletics(dt),waves:()=>swordWaves,attack:(h)=>attack(h),dismiss:dismiss432,form:equip447,element:ft34EquipElement,elementHit:ft34ElementHit,gearEquip:(a,k)=>sc445Equip(a,k,ft.elapsed),resolve:(a)=>resolveTerrain(a,17),move:(a,dx,dy)=>playerCombatMove(a,dx,dy,17),trail:trailForm432,hazards:()=>ft.hazards432,hazardTick:tickHazards432,slap:slap432,possess:possess447,possessMob:possessMob433,ghostMob:ghostMob433,contact:contact447,ghostTick:ghostTick433,event:i=>ftEvent(i),spawnAt:(z,boss)=>ft31SpawnAt(z,boss),formAction:(a)=>action462(a,a.form447,sc445Pos(a),sc445Now()),charge:()=>chargeTime(),stats:ftStats,flightVel:scFlightVelocity,cancel:cancelSword432,startArena431,startMode431,mode:()=>ft,player:()=>p,actors:()=>ft.actors,enemies:()=>enemies,setState:s=>state=s,getState:()=>state,tick:dt=>ftTick(dt),update:dt=>update(dt),draw:()=>draw(),support:a=>arenaSupport431(a),ability:a=>modeAbility431(a),tunnel:a=>modeTunnel431(a),think:(a,z,dt)=>ft05Think(a,z,ftStats(a),dt),supply:()=>supply432(ft),legend:(a,k)=>ft29Equip(a,k,false),shatter:(a,z,angle,reach,all)=>ft29Shatter(a,z,angle,reach,all),gearEvent:(a,w,e)=>sc445Event(a,w,e),projectile:dt=>sc445ProjectileStep(dt),cueTest:()=>{const saved=[osc,noise,audioReady,allowSfx,sound,sfxVolume],out=[];try{osc=(...args)=>out.push(args);noise=(...args)=>out.push(args);audioReady=()=>true;allowSfx=()=>true;sound=true;sfxVolume=1;const results={};for(const name of Object.keys(cues433)){out.length=0;sfx(name,{x:480});results[name]=JSON.stringify(out);}sound=false;out.length=0;sfx("legendBreak433");return {results,muted:out.length};}finally{[osc,noise,audioReady,allowSfx,sound,sfxVolume]=saved;}},status:k=>ft29Status(k),scrolls:()=>scrolls432(),unlock:id=>unlockScroll432(id),fall:(a,v)=>fall470(a,10,v),mobReward:(a,e)=>ftMobReward(a,e),final:rule=>ftFinal(rule),gear:(a,mode,angle)=>sc445Attack(a,mode,angle),gearTick:a=>sc445Tick(a),netTick:dt=>ft34ProjectileTick(dt),break:(a,ev,angle)=>sc445Break(a,ev,angle),press:k=>press(k),release:k=>release(k),enter:(...args)=>ftEnter(...args),damage:(a,n,by)=>ftDamage(a,n,by),hit:(e,n)=>hit(e,n),mob:(a,e,n)=>ft08DamageMob(a,e,n),kill:(a,by)=>ftDeath(a,by),finish:()=>arenaFinish431(ft.arena431),sync:dt=>arenaSync431(ft.arena431,dt),title:()=>title(),pause:()=>pause(),ftStart,ftFinal,spawn:()=>ftSpawnMob(4,true,true)};`;let pos=code.lastIndexOf('})();');const patched=code.slice(0,pos)+inject+code.slice(pos);vm.runInContext(patched,c,{filename:'game.html'});}else if(!attrs.includes('sc-orientation')&&!attrs.includes('sc-boot'))vm.runInContext(code,c,{filename:'inline'});}
 const t=box.__native431Test;
 const {test}=require('node:test'),assert=require('node:assert/strict'),M=box.StarCoreModes430;
 const base={mode:'deluxe',event:'basket',jobs:['sword','hammer','wing','healer'],humans:1,difficulty:2};
@@ -149,4 +149,77 @@ test('aerial sword emits at most one projectile per jump and only at full HP',()
  p.jumpZ=p.jumpV=0;p.jumpStrike=false;t.athletics(.01);p.hp=p.maxhp;p.jumpZ=100;p.jumpV=120;assert.ok(t.air());for(let i=0;i<16;i++)t.athletics(.02);assert.equal(t.waves().length,n+1);
  p.jumpStrike=false;p.jumpZ=100;p.jumpV=80;assert.ok(t.air());for(let i=0;i<16;i++)t.athletics(.02);assert.equal(t.waves().length,n+1);
  p.jumpStrike=false;p.jumpZ=p.jumpV=0;t.athletics(.02);p.jumpZ=100;p.jumpV=120;assert.ok(t.air());for(let i=0;i<20;i++)t.athletics(.02);assert.equal(t.waves().length,n+2);t.title();
+});
+
+test('all six native online modes start with a remote actor, exchange encoded state and render guest scenes',()=>{
+ const configs=[{mode:'field'},{mode:'police',count:16,mapId:'factory431'},{mode:'tag',count:8,mapId:'forest431'},{mode:'war',count:8},...M.EVENTS.map(e=>({mode:'deluxe',event:e.id,team:true})),{mode:'hunters',boss:'sentinel'}];
+ for(const conf of configs){
+  const payloads=[],peer={slot:1,pc:{close(){}},dc:{readyState:'open',bufferedAmount:0,send:s=>payloads.push(s)},input:{x:0,y:0,attack:false,dash:false}};
+  t.onlinePeers().set(1,peer);t.onlineStart({...conf,job:'sword'});const f=t.mode();
+  assert.equal(f.opts.network,true,conf.mode);assert.ok(f.actors[1].remote,conf.mode);
+  assert.ok(t.onlineAccept(peer,{type:'input',seq:1,x:5,y:-4,job:'healer',jump:1,support:1,view:{x:160,y:10,zoom:1.2}}));
+  assert.equal(peer.input.x,1);assert.equal(peer.input.y,-1);assert.equal(t.onlineAccept(peer,{type:'input',seq:1,x:0,y:0}),false);t.onlineActions();
+  if(f.arena431){assert.equal(f.actors[1].job431,'healer',conf.event||conf.mode);assert.equal(f.opts.cpuDifficulty,5);}
+  f.intro=null;f.actors[1].inv=0;
+  assert.ok(t.onlineAccept(peer,{type:'input',x:0,y:0,job:'healer',jump:2,support:2}));t.onlineActions();
+  assert.equal(peer.pending481.jump,false);assert.equal(peer.pending481.support,false);
+  t.onlineAccept(peer,{type:'input',x:0,y:0,jump:1,support:1});assert.equal(peer.pending481.jump,false);
+  updates(2);const snap=t.onlineSnapshot(1);assert.equal(snap.slot,1);assert.ok(snap.onlineId481);
+  if(f.arena431)assert.equal(snap.arena431.m.actors[1].job,'healer');if(f.mode431)assert.equal(snap.mode431.mode,conf.mode);
+  if(conf.mode==='police'){const me=f.actors[1],enemy=f.actors.find(a=>a.team431!==me.team431);enemy.caps431.stealth=f.mode431.elapsed+10;enemy.zone=(me.zone+1)%f.zones.length;const concealed=t.onlineSnapshot(1).actors[enemy.id];assert.equal(concealed.hidden481,true);assert.equal(concealed.zone,-1);assert.equal(concealed.x,0);}
+  t.onlineSend(peer);assert.ok(payloads.length,conf.event||conf.mode);const packet=JSON.parse(payloads.at(-1));assert.ok(packet.room);assert.equal(packet.slot,1);
+  const q={};t.onlineGuest(q,packet);
+  if(f.mode431||f.arena431){const result={...packet,phase:'result',winners:[1]};t.onlineGuest(q,result);}
+  t.title();t.onlinePeers().clear();
+ }
+});
+
+test('world CPU prioritizes available healing while ordinary CPU settings remain distinct',()=>{
+ t.ftStart({count:4,duration:300,cpuDifficulty:'world'});const f=t.mode(),a=f.actors[1],z=f.zones[a.zone];f.intro=null;
+ for(const b of f.actors)if(b!==a)b.zone=(a.zone+1)%f.zones.length;
+ Object.assign(a,{hp:a.max*.25,inv:0,protection:0,x:400,y:335});z.obs=[];z.items=[{kind:'heal',x:460,y:335}];const v=t.think(a,z,1/30);
+ assert.equal(a.aiMode,'recover');assert.ok(v.dx>0);assert.equal(v.attackNow,false);t.title();
+});
+
+test('physical weapon sweep hits only its travelled path, paints enemies and leaves readable confirmed reactions',()=>{
+ t.ftStart({final:true,rule:'death',count:4});const f=t.mode(),[a,b,c,d]=f.actors;f.intro=null;f.zones[4].obs=[];
+ at(a,400,330);at(b,466,330);at(c,400,245);at(d,320,330);for(const v of [a,b,c,d])v.protection=0;
+ assert.ok(t.gearEquip(a,'gearSpear'));const hp=b.hp,side=c.hp,back=d.hp;assert.ok(t.gear(a,'normal',0));
+ for(let i=0;i<24;i++){f.elapsed+=1/60;t.gearTick(a);t.draw();}
+ assert.ok(b.hp<hp,'spear tip hit');assert.equal(c.hp,side,'side did not intersect');assert.equal(d.hp,back,'behind did not intersect');assert.ok(b.impact483?.damage>0);
+ assert.ok(t.gearEquip(a,'gearArtist'));at(a,400,330);at(b,462,330);b.protection=0;const before=b.hp;assert.ok(t.gear(a,'normal',0));for(let i=0;i<30;i++){f.elapsed+=1/60;t.gearTick(a);}
+ assert.ok(b.hp<before);assert.equal(b.paint483.colors.length,3);assert.ok(b.paint483.until>f.elapsed);const snap=t.onlineSnapshot(1);assert.deepEqual(snap.actors[1].paint483.colors,b.paint483.colors);t.draw();t.title();
+});
+test('all eleven elemental weapon combinations alter actual timing, events and finisher behaviour',()=>{
+ t.ftStart({final:true,rule:'death',count:4});const f=t.mode(),[a,b]=f.actors;f.intro=null;f.zones[4].obs=[];const names=new Set();
+ for(const key of ['fire','ice','thunder','wind','water','stone','blast','blade','leaf','light','shadow']){
+   at(a,400,330);at(b,465,330);b.hp=b.max;b.death=0;b.protection=0;t.element(a,key);assert.equal(a.element34,key);assert.ok(t.gearEquip(a,'gearHammer'));assert.ok(t.gear(a,'heavy',0));
+   const w=a.weapon34;assert.equal(w.action.element483,key);assert.ok(w.action.events.some(e=>e.kind==='elementFinish483'&&e.element483===key));names.add(w.action.name);
+   for(let i=0;i<90;i++){f.elapsed+=1/60;t.gearTick(a);t.projectile(1/60);}
+   assert.ok(Number.isFinite(b.hp));t.draw();
+ }
+ assert.equal(names.size,11);t.title();
+});
+test('rolling forms have no attack abilities, wheel stops and boosts then slows, and legend dismissal is blocked',()=>{
+ t.ftStart({final:true,rule:'death',count:4});const f=t.mode(),[a,b]=f.actors,p=t.player();f.intro=null;at(a,400,330);at(b,470,330);
+ for(const k of ['steelBall','wheel','ball']){assert.ok(t.form(a,k));a.form447.tap=true;a.form447.intent465=f.elapsed+1;t.formAction(a);assert.equal(a.form447.cast,undefined);assert.equal(t.formSpecial(a),false);assert.equal(a.form447.special,null);}
+ assert.ok(t.form(a,'wheel'));const w=a.form447;w.heading=0;const stop=t.formVec(a,0,0,true);assert.equal(Math.hypot(...stop),0);f.elapsed+=.1;const fast=Math.hypot(...t.formVec(a,1,0,true));f.elapsed+=2;const normal=Math.hypot(...t.formVec(a,1,0,true));assert.ok(fast>normal*1.8);assert.ok(t.formJump(a));assert.ok(p.jumpV>0);
+ t.dismiss(a);p.jumpZ=p.jumpV=0;t.legend(a,'leo');assert.equal(t.dismiss(a),false);for(let i=0;i<3;i++){t.press('KeyX');t.release('KeyX');f.elapsed+=.08;}assert.equal(a.sword,'leo');t.title();
+});
+test('ghost rejects accidental replacement, retains its own form after a possession lease, and attacks while transformed',()=>{
+ t.ftStart({mapId:'region-kanto432',duration:300,legend:'none'});const f=t.mode(),a=f.actors[0],b=f.actors[1],p=t.player();f.intro=null;b.zone=a.zone;const z=f.zones[a.zone];z.obs=[];at(a,400,330);at(b,427,330);p.face=a.face=0;
+ assert.ok(t.form(a,'ghost'));const end=a.form447.until;assert.equal(t.allowed(a,{kind:'gearHammer'}),false);assert.equal(t.use(a,{kind:'gearHammer'}),false);assert.equal(a.form447.kind,'ghost');
+ assert.ok(t.possess(a,b));const pair=f.ghost447[0];assert.equal(a.form447.until,end);pair.until=f.elapsed+.05;f.elapsed+=.1;updates(1);assert.equal(a.form447.kind,'ghost');assert.equal(a.form447.until,end);
+ a.form447.repossess483=f.elapsed+10;b.inv=0;b.protection=0;at(b,430,330);a.form447.next=0;a.form447.tap=true;const hp=b.hp;t.formAction(a);assert.ok(b.hp<hp);t.title();
+});
+
+test('rival and remote elemental swords run unique native art plans, not a shared generic hit cone',()=>{
+ t.ftStart({final:true,rule:'death',count:4});const f=t.mode(),[a,b]=f.actors;f.intro=null;f.zones[4].obs=[];const names=new Set(),patterns=new Set();
+ for(const key of ['fire','ice','thunder','wind','water','stone','blast','blade','leaf','light','shadow']){
+  at(b,400,330);at(a,457,330);b.face=0;b.cd=0;b.art483=null;a.hp=a.max;a.death=0;a.inv=0;a.protection=0;t.element(b,key);
+  assert.ok(t.rivalArt(b,f.zones[4],key));names.add(b.art483.name);patterns.add(JSON.stringify(b.art483.events.map(e=>e.type)));
+  for(let i=0;i<90;i++){f.elapsed+=1/60;t.rivalArtTick(b,1/60);}
+  assert.ok(Number.isFinite(a.hp));t.draw();
+ }
+ assert.equal(names.size,11);assert.ok(patterns.size>=5);t.title();
 });

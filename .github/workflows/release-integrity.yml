@@ -22,7 +22,7 @@ jobs:
       - run: node --test tests/starcore-native431.cjs
       - run: node --test tests/game-menu433.cjs tests/map-transit433.cjs tests/map-gtfs434.cjs tests/map-transit435.cjs
       - run: node --test tests/starcore-elements4228.cjs
-      - run: node --test tests/starcore-focus-hud459.cjs tests/starcore-wide-field457.cjs
+      - run: node --test tests/starcore-focus-hud459.cjs tests/starcore-wide-field457.cjs tests/starcore-field-display480.cjs
       - run: node tests/arcade-fx413.cjs
       - run: node --test tests/arcade418-model.test.cjs
       - run: node tests/online412.cjs
