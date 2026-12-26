@@ -177,8 +177,9 @@ html[data-at-page]{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-pa
 html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) body{
  padding-inline-start:max(12px,env(safe-area-inset-left))!important;
  padding-inline-end:max(12px,env(safe-area-inset-right))!important;
- min-width:0;overflow-wrap:anywhere;
+ min-width:0;overflow-wrap:anywhere;box-sizing:border-box;
 }
+html[data-at-page]:is([data-at-page=tools],[data-at-page=vault],[data-at-page=connect],[data-at-page=privacy],[data-at-page=profile],[data-at-page=ranking],[data-at-page=trophies],[data-at-page=update],[data-at-page=install]) body>main{box-sizing:border-box;width:100%;min-width:0;max-width:100%}
 html[data-at-page] :is(input,select,textarea){min-width:0;max-width:100%}
 html[data-at-page] .ol-dialog[open]{
  max-width:calc(100% - max(12px,env(safe-area-inset-left)) - max(12px,env(safe-area-inset-right)))!important;
@@ -224,7 +225,7 @@ html[data-at-page=map] #map .map-buttons button{min-height:44px}
  html[data-at-page=map] body:not(.mapFull394) main> :not(#map){grid-column:2;max-width:100%}
  html[data-at-page=map] body:not(.mapFull394) main>#map{
   grid-column:1;grid-row:1/span 10;position:sticky;top:calc(56px + env(safe-area-inset-top));
-  width:100%;height:clamp(220px,calc(100dvh - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),760px);margin-block:6px;
+  width:100%;height:clamp(220px,calc(100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),760px);margin-block:6px;
  }
  html[data-at-page=map] body:not(.mapFull394) #mapLaunch395 .atlas-heading{flex-wrap:wrap}
  html[data-at-page=map] body:not(.mapFull394) #mapLaunch395 .atlas-action{flex-wrap:wrap}

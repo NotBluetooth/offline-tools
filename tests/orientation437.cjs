@@ -36,16 +36,18 @@ module.exports=async function orientation437(browser,origin){
   const marker=await p.locator('.mini436-canvas').evaluate(c=>{c.dataset.rotationTest='same';return [c.width,c.height]});
   await rotate(PORTRAIT);await inspect('.mini436-canvas');assert.deepEqual(await p.locator('.mini436-canvas').evaluate(c=>[c.width,c.height]),marker);assert.equal(await p.locator('.mini436-canvas').getAttribute('data-rotation-test'),'same');console.log('Rotate game title and live surface: pass');
   // Non-game pages and less frequently used standalone pages.
+  const failures=[];
   for(const [url,sel] of [
    ['games.html','#nav37'],['connect.html','body>section'],['vault40.html','main'],['profile.html','main'],['ranking.html','main'],
    ['trophies.html','main'],['privacy.html','h1'],['versus.html','body'],['theater.html','main'],['theater-download.html','main'],
    ['theater-online.html','main'],['theater-yt-prep.html','main'],['install.html','main'],['update.html','body'],['field-map-preview.html','.workspace']
-  ])await cycle(url,sel);
-  await go('map39.html');await inspect('#map');await rotate(LANDSCAPE);await inspect('#map');
+  ]){try{await cycle(url,sel)}catch(e){failures.push(url+': '+e.message);console.error('Rotation failure '+url+': '+e.message)}}
+  try {await go('map39.html');await inspect('#map');await rotate(LANDSCAPE);await inspect('#map');
   const layout=await p.evaluate(()=>{const m=document.querySelector('#map').getBoundingClientRect(),s=document.querySelector('#searchbox').getBoundingClientRect();return {m:m.right,s:s.left,cols:getComputedStyle(document.querySelector('main')).gridTemplateColumns}});
-  assert.ok(layout.m<=layout.s+2,JSON.stringify(layout));await p.locator('#full394').click();await p.locator('body.mapFull394').waitFor();await inspect('#map');await rotate(PORTRAIT);await inspect('#map');await p.locator('#full394').click();await p.locator('body:not(.mapFull394)').waitFor();await inspect('#map');console.log('Rotate map and fullscreen: pass');
-  await go('game.html');await p.waitForFunction(()=>window.__starCoreBooted===true,{timeout:20000});await inspect('#starGame');
+  assert.ok(layout.m<=layout.s+2,JSON.stringify(layout));await p.locator('#full394').click();await p.locator('body.mapFull394').waitFor();await inspect('#map');await rotate(PORTRAIT);await inspect('#map');await p.locator('#full394').click();await p.locator('body:not(.mapFull394)').waitFor();await inspect('#map');console.log('Rotate map and fullscreen: pass');}catch(e){failures.push('map39.html: '+e.message);console.error('Rotation failure map39.html: '+e.message)}
+  try {await go('game.html');await p.waitForFunction(()=>window.__starCoreBooted===true,{timeout:20000});await inspect('#starGame');
   await rotate(LANDSCAPE);await p.waitForFunction(()=>document.documentElement.dataset.scLayout==='landscape');await inspect('#starGame');
-  await rotate(PORTRAIT);await p.waitForFunction(()=>document.documentElement.dataset.scLayout==='portrait');await inspect('#starGame');assert.equal(await p.evaluate(()=>window.__rotation437),'retained');console.log('Rotate STAR CORE: pass');
+  await rotate(PORTRAIT);await p.waitForFunction(()=>document.documentElement.dataset.scLayout==='portrait');await inspect('#starGame');assert.equal(await p.evaluate(()=>window.__rotation437),'retained');console.log('Rotate STAR CORE: pass');}catch(e){failures.push('game.html: '+e.message);console.error('Rotation failure game.html: '+e.message)}
+  assert.equal(failures.length,0,failures.join('\n'));
  } finally{await ctx.close()}
 };
