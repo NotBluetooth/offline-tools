@@ -118,8 +118,8 @@ const scalePoly458=(list,scale)=>list.map(p=>p.map(([x,y])=>[x*scale,y*scale]));
 function dry458(m,id,x,y,pad=0){return [[0,0],[pad,0],[-pad,0],[0,pad],[0,-pad]].every(([dx,dy])=>!water(m,...world458(id,x+dx,y+dy,m.grid)));}
 function zone458(m,base,id){
  const ox=id%m.grid*CW,oy=Math.floor(id/m.grid)*CH,scale=m.expanded458.scale,source=sector((ox+CW/2)/scale,(oy+CH/2)/scale),old=base.zones[source],random=rnd(hash(base.id+':wide:'+id)),obs=[],supply=[],grid=[];
- for(let y=178;y<=494;y+=16)for(let x=81;x<=879;x+=16)if(dry458(m,id,x,y,14))grid.push([x,y]);
- const ratio=Math.min(100,Math.round(grid.length/10)),theme=ratio<6?'sea':ratio<70?'harbor':old.theme==='sea'?'plain':old.theme,k=themes[theme]||themes.plain;
+ const sample=m.grid439===16?24:16;for(let y=178;y<=494;y+=sample)for(let x=81;x<=879;x+=sample)if(dry458(m,id,x,y,14))grid.push([x,y]);
+ const ratio=Math.min(100,Math.round(grid.length/(m.grid439===16?4.6:10))),theme=ratio<6?'sea':ratio<70?'harbor':old.theme==='sea'?'plain':old.theme,k=themes[theme]||themes.plain;
  for(const kind of k[3].slice(0,theme==='capital'?5:4)){
   const r=kind==='office'?29:kind==='tree'?22:24,points=grid.filter(p=>p[0]>125&&p[0]<835&&p[1]>205&&p[1]<465&&Math.abs(p[0]-480)>90&&Math.abs(p[1]-334)>65&&dry458(m,id,...p,r+16)&&obs.every(o=>dist(o,p)>o[2]+r+45)&&m.docks.every(d=>dist([d.x,d.y],world458(id,...p,m.grid))>100));
   if(points.length)obs.push([...points[Math.floor(random()*points.length)],r,kind]);
@@ -132,7 +132,7 @@ function zone458(m,base,id){
 function compileExpanded(src){
  if(src?.expanded458)return src;if(expandedCache458.has(src))return expandedCache458.get(src);
  if(!src||typeof src.mask!=='string'||src.mask.length!==10296||src.zones?.length!==9||!Array.isArray(src.land)||!Array.isArray(src.water))throw Error('Invalid stage atlas');
- const base=src,n=src.areaScale433===3?9:5,scale=n/3,scalePoint=p=>p.map(v=>v*scale),m={...base,grid:n,world:[CW*n,CH*n],physicalWorld:[CW*n*METRIC458,CH*n*METRIC458],unit458:METRIC458,expanded458:{base,scale},atlasDirect460:true,combatModel444:{schema:1,source:src.id,atlasDirect460:true},land:scalePoly458(base.land,scale),water:scalePoly458(base.water,scale),roads:scalePoly458(base.roads||[],scale),rail:scalePoly458(base.rail||[],scale),cities:(base.cities||[]).map(c=>({...c,p:scalePoint(c.p)})),stations:(base.stations||[]).map(c=>({...c,p:scalePoint(c.p)})),bridges:(base.bridges||[]).map(b=>({...b,x:b.x*scale,y:b.y*scale,half:b.half*scale,width:10*scale})),docks:(base.docks||[]).map(d=>({...d,x:d.x*scale,y:d.y*scale,land:d.land.map(v=>v*scale)})),zones:[]};
+ const base=src,n=src.grid439===16?16:src.areaScale433===3?9:5,scale=n/3,scalePoint=p=>p.map(v=>v*scale),m={...base,grid:n,world:[CW*n,CH*n],physicalWorld:[CW*n*METRIC458,CH*n*METRIC458],unit458:METRIC458,expanded458:{base,scale},atlasDirect460:true,combatModel444:{schema:1,source:src.id,atlasDirect460:true},land:scalePoly458(base.land,scale),water:scalePoly458(base.water,scale),roads:scalePoly458(base.roads||[],scale),rail:scalePoly458(base.rail||[],scale),cities:(base.cities||[]).map(c=>({...c,p:scalePoint(c.p)})),stations:(base.stations||[]).map(c=>({...c,p:scalePoint(c.p)})),bridges:(base.bridges||[]).map(b=>({...b,x:b.x*scale,y:b.y*scale,half:b.half*scale,width:10*scale})),docks:(base.docks||[]).map(d=>({...d,x:d.x*scale,y:d.y*scale,land:d.land.map(v=>v*scale)})),zones:[]};
  for(let i=0;i<n*n;i++)m.zones.push(zone458(m,base,i));
  m.start458=m.zones.map((z,id)=>({id,z,score:Math.abs(id%n-(n-1)/2)+Math.abs(Math.floor(id/n)-(n-1)/2)+(100-z.landRatio)/40})).filter(q=>q.z.spawnPoints458.length>=20).sort((a,b)=>a.score-b.score)[0]?.id??Math.floor(n*n/2);
  expandedCache458.set(src,m);return m;
