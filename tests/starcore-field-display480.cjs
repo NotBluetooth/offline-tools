@@ -55,3 +55,11 @@ for(const [w,h,l,r,t,b] of cases){
   assert.ok(v.y-v.step-v.font>=148+q.cropY-1e-8&&v.y<=530-q.cropY+1e-8);
  }
 }
+
+
+// A very high jump follows the player without zooming out or reducing the HUD font.
+for(const geo of cases.map(args=>L(...args))){
+ const a={x:2075,y:880},ground=20,air=450,q=C(a,5,.86,null,ground+air,ground,geo,1),low=C(a,5,.86,null,ground,ground,geo,1);
+ assert.equal(q.scale,low.scale);
+ const y=(a.y-ground-air-q.y)*q.scale;assert.ok(y>=geo.cropY-1e-7&&y<=382-geo.cropY+1e-7,'high airborne character remains inside viewport');
+}
