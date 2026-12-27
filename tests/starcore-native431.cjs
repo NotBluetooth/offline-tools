@@ -208,7 +208,7 @@ test('rolling forms have no attack abilities, wheel stops and boosts then slows,
  t.dismiss(a);p.jumpZ=p.jumpV=0;t.legend(a,'leo');assert.equal(t.dismiss(a),false);for(let i=0;i<3;i++){t.press('KeyX');t.release('KeyX');f.elapsed+=.08;}assert.equal(a.sword,'leo');t.title();
 });
 test('ghost rejects accidental replacement, retains its own form after a possession lease, and attacks while transformed',()=>{
- t.ftStart({mapId:'region-kanto432',duration:300,legend:'none'});const f=t.mode(),a=f.actors[0],b=f.actors[1],p=t.player();f.intro=null;b.zone=a.zone;const z=f.zones[a.zone];z.obs=[];const src=t.region().zones[a.zone].spawnPoints458;const q=src.find(q=>src.some(v=>v.y===q.y&&v.x===q.x+24));assert.ok(q);at(a,q.x,q.y);at(b,q.x+24,q.y);p.face=a.face=0;
+ t.ftStart({mapId:'region-kanto432',duration:300,legend:'none'});const f=t.mode(),a=f.actors[0],b=f.actors[1],p=t.player();f.intro=null;b.zone=a.zone;const z=f.zones[a.zone];z.obs=[];const src=t.region().zones[a.zone].spawnPoints458;const q=src.find(q=>q.x<=855&&!t.firstWet(t.world(a.zone,q),t.world(a.zone,{x:q.x+24,y:q.y})));assert.ok(q,'a dry 24-unit possession path');at(a,q.x,q.y);at(b,q.x+24,q.y);p.face=a.face=0;
  assert.ok(t.form(a,'ghost'));const end=a.form447.until;assert.equal(t.allowed(a,{kind:'gearHammer'}),false);assert.equal(t.use(a,{kind:'gearHammer'}),false);assert.equal(a.form447.kind,'ghost');
  assert.ok(t.possess(a,b));const pair=f.ghost447[0];assert.equal(a.form447.until,end);pair.until=f.elapsed+.05;f.elapsed+=.1;updates(1);assert.equal(a.form447.kind,'ghost');assert.equal(a.form447.until,end);
  a.form447.repossess483=f.elapsed+10;b.inv=0;b.protection=0;b.zone=a.zone;at(a,q.x,q.y);at(b,q.x+24,q.y);p.face=a.face=0;a.form447.next=0;a.form447.tap=true;const hp=b.hp;t.formAction(a);assert.ok(b.hp<hp);t.title();
@@ -302,7 +302,7 @@ test('Field Trial 4.3.10: physical size, national island insets, local minimap a
  t.place(a,p,...shore);p.jumpZ=90;p.jumpV=80;assert.ok(t.fleetMove(a,p,shore,water,false));assert.ok(a.seaJump439&&!a.drown440);
  assert.ok(t.fleetMove(a,p,water,opposite,false));assert.ok(!a.drown440&&!a.seaJump439&&!t.wet(...t.world(a.zone,a)));
  t.place(a,p,...shore);p.jumpZ=p.jumpV=0;assert.ok(t.fleetMove(a,p,shore,water,true));assert.ok(a.drown440);assert.ok(t.wet(...t.world(a.zone,a)));
- const before=a.hp;f.elapsed+=.65;t.drownTick(f);assert.ok(a.hp<before&&a.hp>0);t.jump();assert.equal(p.jumpZ,0);f.elapsed+=1;t.drownTick(f);assert.ok(a.death>0);t.respawn(a);assert.ok(!a.drown440&&!a.death&&!t.wet(...t.world(a.zone,a)));
+ const before=a.hp;f.elapsed+=.65;t.drownTick(f);assert.ok(a.hp<before&&a.hp>0);t.jump();assert.equal(p.jumpZ,0);f.elapsed+=1;t.drownTick(f);assert.ok(a.death>0);t.respawn(a);assert.ok(a.arrival473&&a.death>0&&!a.drown440&&!t.wet(...t.world(a.zone,a)),'dry arrival begins');f.elapsed=a.arrival473.due+.01;t.respawn(a);assert.ok(!a.arrival473&&!a.drown440&&!a.death&&!t.wet(...t.world(a.zone,a)),'revival completes on dry land');
  // Too-short jump: fall into the same channel rather than returning to shore.
  t.place(a,p,...shore);p.jumpZ=30;p.jumpV=80;t.fleetMove(a,p,shore,water,false);p.jumpZ=p.jumpV=0;t.fleetMove(a,p,water,water,true);assert.ok(a.drown440);t.title();
 });
@@ -312,5 +312,5 @@ test('live frame land-to-land jump and water KO',()=>{
  let gap=null;for(let y=80;y<m.world[1]-80&&!gap;y+=29)for(let x=80;x<m.world[0]-170&&!gap;x+=29){if(t.wet(x,y)||!t.wet(x+16,y)||t.wet(x-10,y))continue;for(let d=28;d<=84;d+=4)if(!t.wet(x+d,y)&&!t.firstWet([x+d,y],[x+d+80,y])){gap=[[x,y],[x+16,y],[x+d,y]];break;}}assert.ok(gap,'short channel and dry landing runway');
  t.place(a,p,...gap[0]);p.hp=p.maxhp;p.inv=0;
  t.jump();t.press('ArrowRight');let sawWet=false;for(let i=0;i<90;i++){t.update(1/60);sawWet||=t.wet(...t.world(a.zone,a));if(!t.wet(...t.world(a.zone,a))&&t.world(a.zone,a)[0]>=gap[2][0])break;}t.release('ArrowRight');assert.ok(sawWet,'jump crosses water');assert.ok(!a.drown440&&!a.death&&!t.wet(...t.world(a.zone,a)),'lands on opposite shore');
- t.place(a,p,...gap[0]);p.jumpZ=p.jumpV=0;t.press('ArrowRight');for(let i=0;i<30&&!a.drown440;i++)t.update(1/60);t.release('ArrowRight');assert.ok(a.drown440,'walking into sea drowns');for(let i=0;i<110;i++)t.update(1/60);assert.ok(a.death>0);t.title();
+ t.place(a,p,...gap[0]);p.jumpZ=p.jumpV=0;t.press('ArrowRight');for(let i=0;i<30&&!a.drown440;i++)t.update(1/60);t.release('ArrowRight');assert.ok(a.drown440,'walking into sea drowns');for(let i=0;i<110;i++)t.update(1/60);assert.ok(a.death>0);for(let i=0;i<360&&a.death>0;i++)t.update(1/60);assert.ok(!a.death&&!a.drown440&&!a.arrival473&&!t.wet(...t.world(a.zone,a)),'live revival on land');t.title();
 });
