@@ -10205,7 +10205,7 @@ function ft457Apply(zone,v){const o=ft433Origin(zone,v),s=v.scale||1;g.translate
 function ft433Origin(zone,v){const n=ft458Grid();return {x:zone%n*FT433_W-FT433_L-v.x,y:Math.floor(zone/n)*FT433_H-FT433_T+148-v.y};}
 function ft433Visible(v,margin=72){const a=[],n=ft458Grid(),left=v.visibleX??v.x,top=v.visibleY??v.y,width=v.visibleW??v.width??960,height=v.visibleH??v.height??382;for(let z=0;z<n*n;z++){const x=z%n*FT433_W-left,y=Math.floor(z/n)*FT433_H-top;if(x<width+margin&&x+FT433_W>-margin&&y<height+margin&&y+FT433_H>-margin)a.push(z);}return a;}
 function ft433CrossPoint(a,n){
- const e=n.dx?(n.dx<0?65:895):(n.dy<0?158:510),inset=isField439(ft)?.04:0;
+ const e=n.dx?(n.dx<0?65:895):(n.dy<0?158:510),inset=typeof isField439==='function'&&isField439(ft)?.04:0;
  // Exact boundary coordinates belong to the east/south district by floor().
  // Enter a tiny distance into the target so sea/world synchronization cannot
  // immediately put a north/west crossing back in the old district.
