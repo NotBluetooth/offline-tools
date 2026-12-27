@@ -309,12 +309,16 @@ test('Field Trial 4.3.10: physical size, national island insets, local minimap a
 });
 
 test('live frame land-to-land jump and swim recovery',()=>{
- t.ftStart({mapId:'national439',count:1,legend:'none'});const f=t.mode();f.intro=null;let a=f.actors[0],p=t.player(),m=t.region();for(const z of f.zones){z.obs=[];z.items=[];z.boxes=[];z.mobs=[];}t.enemies().splice(0);f.boats439=[];
+ t.ftStart({mapId:'national439',count:1,legend:'none'});const f=t.mode();f.intro=null;let a=f.actors[0],p=t.player(),m=t.region();
+ // Isolate health loss from drowning, not combat: travelling across the
+ // newly fixed district seams otherwise spawns enemies in first-visit zones.
+ f.spawnClock=f.eventClock=1e9;f.eventTime=0;f.gimmicks440=[];f.boats439=[];
+ for(const z of f.zones){z.obs=[];z.items=[];z.boxes=[];z.mobs=[];z.visited=true;}t.enemies().splice(0);
  let gap=null;for(let y=80;y<m.world[1]-80&&!gap;y+=29)for(let x=80;x<m.world[0]-170&&!gap;x+=29){if(t.wet(x,y)||!t.wet(x+16,y)||t.wet(x-10,y))continue;for(let d=28;d<=84;d+=4)if(!t.wet(x+d,y)&&!t.firstWet([x+d,y],[x+d+80,y])){gap=[[x,y],[x+16,y],[x+d,y]];break;}}assert.ok(gap,'short channel and dry landing runway');
  t.place(a,p,...gap[0]);p.hp=p.maxhp;p.inv=0;
  t.jump();t.press('ArrowRight');let sawWet=false;for(let i=0;i<90;i++){t.update(1/60);sawWet||=t.wet(...t.world(a.zone,a));if(!t.wet(...t.world(a.zone,a))&&t.world(a.zone,a)[0]>=gap[2][0])break;}t.release('ArrowRight');assert.ok(sawWet,'jump crosses water');assert.ok(!a.drown440&&!a.death&&!t.wet(...t.world(a.zone,a)),'lands on opposite shore');
  t.place(a,p,...gap[0]);p.jumpZ=p.jumpV=0;t.press('ArrowRight');for(let i=0;i<30;i++)t.update(1/60);t.release('ArrowRight');assert.ok(!a.drown440&&!t.wet(...t.world(a.zone,a)),'walking meets the shoreline wall');
- t.place(a,p,...gap[0]);p.jumpZ=24;p.jumpV=80;t.fleetMove(a,p,gap[0],gap[1],false);let shoreWater=t.world(a.zone,a);p.jumpZ=p.jumpV=0;t.fleetMove(a,p,shoreWater,shoreWater,true);assert.ok(a.swim443,'jump landing in water starts swimming');const health=a.hp;for(let i=0;i<60;i++)t.update(1/60);assert.ok(!a.death);assert.equal(a.hp,health);t.press('ArrowRight');for(let i=0;i<180&&a.swim443;i++)t.update(1/60);t.release('ArrowRight');assert.ok(!a.death&&!a.swim443&&!t.wet(...t.world(a.zone,a)),'live swim recovery on dry land');t.title();
+ t.place(a,p,...gap[0]);p.jumpZ=24;p.jumpV=80;t.fleetMove(a,p,gap[0],gap[1],false);let shoreWater=t.world(a.zone,a);p.jumpZ=p.jumpV=0;t.fleetMove(a,p,shoreWater,shoreWater,true);assert.ok(a.swim443,'jump landing in water starts swimming');const health=a.hp;for(let i=0;i<60;i++)t.update(1/60);assert.ok(!a.death);assert.ok(!t.enemies().some(e=>e.hp>0),'no enemy damage during the swimming-only health check');assert.equal(a.hp,health);t.press('ArrowRight');for(let i=0;i<180&&a.swim443;i++)t.update(1/60);t.release('ArrowRight');assert.ok(!a.death&&!a.swim443&&!t.wet(...t.world(a.zone,a)),'live swim recovery on dry land');t.title();
 });
 
 test('4.3.11 wing feathers and needle extend over time with actual crate collisions and neutral hit reactions',()=>{
