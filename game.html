@@ -7473,7 +7473,7 @@ function ftInput(a){if(a.remote)return a.remoteInput||{x:0,y:0,attack:false,dash
 function ftRivalAttack(a,z){if(a.cd>0)return;a.cd=(a.sword==='drag'||a.sword==='fusion'?.27:.55)*(1-a.levels.charge*.009);const s=ftStats(a);if(a.zone===ft.zone){ring(a.x,a.y,s.reach,ftColors[a.id],.25);sfx('slash',{x:a.x});}for(const b of ((typeof isField439==='function'&&isField439(ft))?fieldNearby484(z.id,a,'boxes',s.reach+80):z.boxes))if(!b.dead&&ft43ArcHit(a,b,s.reach+18,z.obs)&&(!(typeof isField439==='function'&&isField439(ft))||sc445Clear(a,b,z.id))){sc445Box(a,b,z);}if(ft.phase==='field'||ft.phase==='final')for(const b of ft.actors){if(b.id===a.id||b.death||!(typeof isField439==='function'&&isField439(ft))&&b.zone!==a.zone)continue;const view=(typeof isField439==='function'&&isField439(ft))?fieldView484(b,b.zone,a.zone):b;if(!ft43ArcHit(a,view,s.reach+20,z.obs)||(typeof isField439==='function'&&isField439(ft))&&!sc445Clear(a,view,a.zone))continue;if(ft.rule==='gigan'&&a.id!==ft.gigan&&b.id!==ft.gigan)continue;ftDamage(b,s.atk,a.id);}for(const e of ((typeof isField439==='function'&&isField439(ft))?fieldTargets484(a,z.id,a,s.reach+110).filter(e=>e.ftMob&&!e.ftActor):a.zone===ft.zone?enemies:z.mobs)){if(e.ftActor||!e.ftMob||e.hp<=0||!ft43ArcHit(a,e,s.reach+e.r,z.obs)||(typeof isField439==='function'&&isField439(ft))&&!sc445Clear(a,e,z.id))continue;if((typeof isField439==='function'&&isField439(ft))&&fieldIdentity484(e)!==e){if(ft34Damage(a,e,s.atk*sc443Bonus(e,true))&&e.hp>0)ft34ElementHit(a,e);continue;}const n=Math.min(e.hp,s.atk*sc443Bonus(e,true));e.hp-=n;e.hurt=.2;a.damage+=n;if(e.hp>0)ft34ElementHit(a,e);if(e.hp<=0){if(e.type==='boss')sfx('bossfall',{x:e.x});a.mobs++;if(ft.rule==='royale')a.score++;ft06MobKill(a,e);if(ft.phase==='field')ftMobReward(a,e);if(a.zone===ft.zone){sparks(e.x,e.y,e.color,10,100);sfx('kill',{x:e.x});}}}}
 function ftRivalTick(a,dt){if(a.death){if(a.death<900&&(a.death-=dt)<=0)ftRespawn(a);return;}a.inv=Math.max(0,a.inv-dt);a.cd=Math.max(0,a.cd-dt);a.boost=Math.max(0,a.boost-dt);const z=ft.zones[a.zone],s=ftStats(a);let dx=0,dy=0,attackNow=false,dashNow=false;if(a.local||a.remote){const v=ftInput(a);dx=v.x;dy=v.y;attackNow=v.attack;dashNow=v.dash;}else{const thought=ft05Think(a,z,s,dt);if(thought.moved)return;({dx,dy,attackNow,dashNow}=thought);}
 if((typeof isField439==='function'&&isField439(ft)))a.fieldTravel444={x:dx,y:dy,at:ft.elapsed};
-const oldAir475=coverAir475(a);syncRoof475(a,z,'air','jv');a.jumpCD=Math.max(0,a.jumpCD-dt);if(dashNow&&!a.jumpCD&&a.air<=0 ){a.jv=(a.sword==='leo'?560:scFlightSword(a.sword)?430:310)+(a.levels.speed||0)*2;a.jv*=1+clamp(a.levels.flight||0,0,50)*.002;a.jv=launch442(a,a.jv);a.air=1;a.jumpCD=.9;SC444.arm(a,a.jv);}if(a.air>0){SC444.tick(a,dt,a.air,a.jv);a.jv=fall470(a,a.air,scFlightVelocity(a.sword,a.jv,dt));a.air=Math.max(0,a.air+a.jv*dt);if(!a.air)a.jv=0;}landRoof475(a,z,'air','jv',oldAir475);a.high=Math.max(a.high,a.air);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l;}const speed=scFlightSpeed(a.sword,s.speed,s.speed*scFlightFactor(a.sword,a.air,a.jv)*(a.boost>0?1.45:1)*(dashNow?1.18:1)*(ft.phase==='field'&&ft.event===5&&ft.eventTime>0?1.22:1)*(a.local||a.remote||ftLevel69(ft.opts?.cpuDifficulty)>=2?1:.92),a.air,a.jv)*(ft.phase==='field'?ft40TerrainFactor(z,a.x,a.y,a.air||0)*grade470(a,a,dx,dy,a.air):1)*(parasol470(a,a.air)?1.38:1)*(sc454RivalCharge(a,attackNow)?SC428.motion443(true,false,false,false):1);const ox=a.x,oy=a.y;a.x+=dx*speed*dt;a.y+=dy*speed*dt;if((typeof isField439==='function'&&isField439(ft)))fieldResolve485(a,15,z.id,ox,oy,a);else{a.x=clamp(a.x,65,895);a.y=clamp(a.y,158,510);}for(const o of ((typeof isField439==='function'&&isField439(ft))?[]:z.obs)){let d=dist(a,o);if(d<o.r+15&&f447(a)?.kind!=='jelly'&&coverAir475(a)<coverHeight475(o)-.1){const [x,y]=d>.001?norm(a.x-o.x,a.y-o.y):[1,0];a.x=o.x+x*(o.r+16);a.y=o.y+y*(o.r+16);}}ft458Rival(a,ox,oy);syncRoof475(a,z,'air','jv');landRoof475(a,z,'air','jv',oldAir475);if(l>.05)a.face=Math.atan2(dy,dx);if(a.sword==='leo'&&!(a.aiEvade>0)&&(ft.actors.some(b=>ft05Enemy(a,b)&&!ft05Inv(b)&&dist(a,b)<s.reach+20)||a.zone===ft.zone&&enemies.some(e=>e.ftMob&&e.hp>0&&dist(a,e)<s.reach+e.r)))attackNow=true;if(attackNow){if(!a.local&&!a.remote&&Number.isFinite(a.aiAim))a.face=a.aiAim;ftRivalAttack(a,z);}if(ft.rule==='race'&&ft.phase==='final'){a.progress+=Math.max(0,a.x-ox);if(a.x>875)a.x=85;if(a.progress>=11000)ftEnd([a.id]);}ftCollect(a,z);if(ft.rule==='ring'&&a.zone===ft.zone){/* CPU can collect airborne rings through ftCollect. */}const e=ftRivalProxy(a);if(e){Object.assign(e,{x:a.x,y:a.y,hp:a.hp,max:a.max,face:a.face,phase:attackNow?'tell':'idle',timer:attackNow?.2:0,wind:.2});}}
+const oldAir475=coverAir475(a);syncRoof475(a,z,'air','jv');a.jumpCD=Math.max(0,a.jumpCD-dt);if(dashNow&&!a.jumpCD&&a.air<=0 ){a.jv=(a.sword==='leo'?560:scFlightSword(a.sword)?430:310)+(a.levels.speed||0)*2;a.jv*=1+clamp(a.levels.flight||0,0,50)*.002;a.jv=launch442(a,a.jv);a.air=1;a.jumpCD=.9;SC444.arm(a,a.jv);}if(a.air>0){SC444.tick(a,dt,a.air,a.jv);a.jv=fall470(a,a.air,scFlightVelocity(a.sword,a.jv,dt));a.air=Math.max(0,a.air+a.jv*dt);if(!a.air)a.jv=0;}landRoof475(a,z,'air','jv',oldAir475);a.high=Math.max(a.high,a.air);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l;}const speed=scFlightSpeed(a.sword,s.speed,s.speed*scFlightFactor(a.sword,a.air,a.jv)*(a.boost>0?1.45:1)*(dashNow?1.18:1)*(ft.phase==='field'&&ft.event===5&&ft.eventTime>0?1.22:1)*(a.local||a.remote||ftLevel69(ft.opts?.cpuDifficulty)>=2?1:.92),a.air,a.jv)*(ft.phase==='field'?ft40TerrainFactor(z,a.x,a.y,a.air||0)*grade470(a,a,dx,dy,a.air):1)*(parasol470(a,a.air)?1.38:1)*(sc454RivalCharge(a,attackNow)?SC428.motion443(true,false,false,false):1);const ox=a.x,oy=a.y;a.x+=dx*speed*dt;a.y+=dy*speed*dt;if((typeof isField439==='function'&&isField439(ft)))fieldResolve485(a,15,z.id,ox,oy,a);else{a.x=clamp(a.x,65,895);a.y=clamp(a.y,158,510);}for(const o of ((typeof isField439==='function'&&isField439(ft))?[]:z.obs)){let d=dist(a,o);if(d<o.r+15&&f447(a)?.kind!=='jelly'&&coverAir475(a)<coverHeight475(o)-.1){const [x,y]=d>.001?norm(a.x-o.x,a.y-o.y):[1,0];a.x=o.x+x*(o.r+16);a.y=o.y+y*(o.r+16);}}ft458Rival(a,ox,oy);const actualZone=ft.zones[a.zone]||z;syncRoof475(a,actualZone,'air','jv');landRoof475(a,actualZone,'air','jv',oldAir475);if(l>.05)a.face=Math.atan2(dy,dx);if(a.sword==='leo'&&!(a.aiEvade>0)&&(ft.actors.some(b=>ft05Enemy(a,b)&&!ft05Inv(b)&&dist(a,b)<s.reach+20)||a.zone===ft.zone&&enemies.some(e=>e.ftMob&&e.hp>0&&dist(a,e)<s.reach+e.r)))attackNow=true;if(attackNow){if(!a.local&&!a.remote&&Number.isFinite(a.aiAim))a.face=a.aiAim;ftRivalAttack(a,actualZone);}if(ft.rule==='race'&&ft.phase==='final'){a.progress+=Math.max(0,a.x-ox);if(a.x>875)a.x=85;if(a.progress>=11000)ftEnd([a.id]);}ftCollect(a,actualZone);if(ft.rule==='ring'&&a.zone===ft.zone){/* CPU can collect airborne rings through ftCollect. */}const e=ftRivalProxy(a);if(e){Object.assign(e,{x:a.x,y:a.y,hp:a.hp,max:a.max,face:a.face,phase:attackNow?'tell':'idle',timer:attackNow?.2:0,wind:.2});}}
 function ftNeighbors(i){if(ft?.phase==='final'&&ft.rule==='boss')return [];const a=[],n=ft?.phase==='field'?ft458Grid():3;if(i%n>0)a.push({id:i-1,dx:-1,dy:0});if(i%n<n-1)a.push({id:i+1,dx:1,dy:0});if(i>=n)a.push({id:i-n,dx:0,dy:-1});if(i<n*(n-1))a.push({id:i+n,dx:0,dy:1});return a;}
 function ftTick(dt){const f=ft;if(!f||f.phase==='result'||state!=='play')return;f.elapsed+=dt;f.time-=dt;f.eventTime=Math.max(0,f.eventTime-dt);f.noticeTime=Math.max(0,f.noticeTime-dt);const a=f.actors[0];a.inv=Math.max(0,a.inv-dt);a.boost=Math.max(0,a.boost-dt);if(a.death){if(a.death<900&&(a.death-=dt)<=0)ftRespawn(a);else{p.hp=Math.max(.01,p.hp);p.inv=10;}}else{ft458Player();Object.assign(a,{x:p.x,y:p.y,hp:p.hp,face:p.face,air:p.jumpZ||0,jv:p.jumpV||0});a.max=p.maxhp;if(f.rule==='jump')a.high=Math.max(a.high,p.jumpZ||0);ftCollect(a,f.zones[f.zone]);if(a.sword==='leo'&&!(p.atk||p.dash)&&enemies.some(e=>e.hp>0&&e.born<=0&&dist(e,p)<p.reach+22)){const e=enemies.filter(e=>e.hp>0&&e.born<=0&&(!e.ftActor||f.rule!=='gigan'||a.id===f.gigan||e.ftActor===f.gigan)).sort((q,w)=>dist(q,p)-dist(w,p))[0];if(e){p.face=Math.atan2(e.y-p.y,e.x-p.x);p.autoClaw432=true;try{attack(false);}finally{p.autoClaw432=false;}}}if(f.phase==='field'||f.phase==='final'&&f.rule!=='race'){const [dx,dy]=move();const n=f.phase==='field'?ft433Edge(f.zone,p,dx,dy):ftNeighbors(f.zone).find(q=>q.dx<0&&p.x<68&&dx<-.3||q.dx>0&&p.x>892&&dx>.3||q.dy<0&&p.y<161&&dy<-.3||q.dy>0&&p.y>507&&dy>.3);if(n){if(f.phase==='field')ft433Cross(n);else ftEnter(n.id,n.dx<0?865:n.dx>0?95:p.x,n.dy<0?480:n.dy>0?190:p.y);}}}
 for(const z of f.zones)for(const q of z.pads)q.cd=Math.max(0,q.cd-dt);for(const b of f.actors.slice(1)){if(f.finishSeq)break;ftRivalTick(b,dt);}if(f.phase==='result'||f.finishSeq)return;ftSyncRivals();if(f.phase==='final'&&f.rule==='hill')ftHillTick(dt);const z=f.zones[f.zone];if(f.phase==='field'){ftMeteorTick();ft35ReleaseDue(f);if(f.eventTime<=0)f.eventClock-=dt;if(f.eventClock<=0&&f.eventTime<=0&&f.time>=30){const next=ftNextEvent();if(next!=null)ftEvent(next);f.eventClock=rng(8,12);}f.spawnClock-=dt;if(f.spawnClock<=0){f.spawnClock=8;const q=ftRand(ft458LandZones(f));if(f.mode431||f.arena431){/* mode-specific supply is managed by its rules */}if(enemies.filter(e=>e.ftMob&&e.hp>0).length<3)ftSpawnMob(f.zone);}if(f.time<=0)ftFinal();}else{f.spawnClock-=dt;if(f.spawnClock<=0){f.spawnClock=2.8;if(['royale','survival'].includes(f.rule)&&enemies.filter(e=>e.ftMob&&e.hp>0).length<8)ftSpawnMob(f.zone);if(f.rule==='coin'||f.rule==='ring')ftItem(z,f.rule);if(f.rule==='target'&&z.boxes.length<12)ftBox(z,'wood',{target:true});}if(f.rule==='gigan')ftCheckEnd();if(f.time<=0)ftEnd(f.rule==='gigan'?(f.actors[f.gigan]?.death?f.actors.filter(b=>b.id!==f.gigan).map(b=>b.id):[f.gigan]):null);}}
@@ -7722,8 +7722,8 @@ function ft05Think(a,z,s,dt){const f=ft,field=f.phase==='field',combat=field||f.
  else if(combat&&threat&&hp<.27&&!ownInv&&(field||a.cd>.14||power(near)>s.atk*1.25&&near.hp/near.max>.4)){if(heal&&dist(a,heal)<260){target=heal;mode='heal';}else{target=near;avoid=true;mode='retreat';}}
  else if(combat&&rival&&(!field||dist(a,rival)<(armed?255:145))){target=rival;combatTarget=true;mode='hunt';}
  else if(!field){if(f.rule==='hill'||f.rule==='jump')target={x:480,y:335};else if(['coin','ring','target'].includes(f.rule))target=z.items.concat(z.boxes).filter(q=>ft05ItemAllowed(a,q)).sort((q,w)=>dist(a,q)-dist(a,w))[0];else if(f.rule==='boss'||f.rule==='royale')target=enemiesHere.sort((q,w)=>dist(a,q)-dist(a,w))[0];else if(combat&&near){target=near;avoid=true;mode='wait-invincible';}}
- else {if(!a.goal||a.goal.dead||a.goal.hp<=0||a.goal.scatter&&!ft05ItemAllowed(a,a.goal)||(!a.goal.exit&&a.aiT<=0)){a.aiT=rng(1.4,2.2);const candidates=z.items.concat(z.boxes.filter(b=>b.type!=='fake'),enemiesHere.filter(e=>e.ftGold||e.ftWild||e.ftBounty)).filter(q=>ft05ItemAllowed(a,q));const value=q=>{let v=0;if(q.kind==='part'||q.kind==='sword'||q.loot?.sword)v=300;if(q.ftGold||q.ftWild)v=280;if(q.type==='rare')v+=95;if(q.type==='green')v+=hp<.6?100:35;if(q.kind==='heal'||q.kind==='fullheal')v+=hp<.65?240:-30;if(q.kind==='attack'&&a.levels.attack<8)v+=70;if(q.kind==='defense'||q.kind==='turn')v+=35;if(POWER_KEYS.includes(q.kind)&&a.levels[q.kind]>=50)v-=150;return v-dist(a,q);};const best=candidates.sort((q,w)=>value(w)-value(q))[0];const neighbors=ftNeighbors(a.zone);let seekEvent=f.eventTime>5&&f.eventZone!=null&&a.zone!==f.eventZone&&(!best||value(best)<50);if(seekEvent){const d=i=>Math.abs(i%3-f.eventZone%3)+Math.abs(Math.floor(i/3)-Math.floor(f.eventZone/3));const to=neighbors.sort((b,c)=>d(b.id)-d(c.id))[0];a.goal={exit:to,x:a.x,y:a.y};}else if(!best||value(best)<-250){a.goal={exit:ftRand(neighbors),x:a.x,y:a.y};}else if(!a.goal||a.goal.exit||!candidates.includes(a.goal)||value(best)>value(a.goal)+65)a.goal=best;}target=hp<.5&&heal?heal:a.goal;}
- if(target?.exit){const to=target.exit;target={x:to.dx<0?65:to.dx>0?895:480,y:to.dy<0?158:to.dy>0?510:335};if(dist(a,target)<(field?6:34)){const q=field?ft433CrossPoint(a,to):null;a.zone=to.id;Object.assign(a,q||ftPoint(a.zone));a.goal=null;a.aiT=0;return {moved:true};}}
+ else {if(!a.goal||a.goal.dead||a.goal.hp<=0||a.goal.scatter&&!ft05ItemAllowed(a,a.goal)||(!a.goal.exit&&a.aiT<=0)){a.aiT=rng(1.4,2.2);const candidates=z.items.concat(z.boxes.filter(b=>b.type!=='fake'),enemiesHere.filter(e=>e.ftGold||e.ftWild||e.ftBounty)).filter(q=>ft05ItemAllowed(a,q)&&!(typeof badPickup486==='function'&&badPickup486(q)));const value=q=>{let v=0;if(q.kind==='part'||q.kind==='sword'||q.loot?.sword)v=300;if(q.ftGold||q.ftWild)v=280;if(q.type==='rare')v+=95;if(q.type==='green')v+=hp<.6?100:35;if(q.kind==='heal'||q.kind==='fullheal')v+=hp<.65?240:-30;if(q.kind==='attack'&&a.levels.attack<8)v+=70;if(q.kind==='defense'||q.kind==='turn')v+=35;if(POWER_KEYS.includes(q.kind)&&a.levels[q.kind]>=50)v-=150;return v-dist(a,q);};const best=candidates.sort((q,w)=>value(w)-value(q))[0];const neighbors=ftNeighbors(a.zone);let seekEvent=f.eventTime>5&&f.eventZone!=null&&a.zone!==f.eventZone&&(!best||value(best)<50);if(seekEvent){const d=i=>Math.abs(i%3-f.eventZone%3)+Math.abs(Math.floor(i/3)-Math.floor(f.eventZone/3));const to=neighbors.sort((b,c)=>d(b.id)-d(c.id))[0];a.goal={exit:to,x:a.x,y:a.y};}else if(!best||value(best)<-250){a.goal={exit:ftRand(neighbors),x:a.x,y:a.y};}else if(!a.goal||a.goal.exit||!candidates.includes(a.goal)||value(best)>value(a.goal)+65)a.goal=best;}target=hp<.5&&heal?heal:a.goal;}
+ if(target?.exit){const to=target.exit;if(typeof isField439==='function'&&isField439(f))return ft40Exit(a,z,to.id)||{dx:0,dy:0,attackNow:false,dashNow:false};target={x:to.dx<0?65:to.dx>0?895:480,y:to.dy<0?158:to.dy>0?510:335};if(dist(a,target)<(field?6:34)){const q=field?ft433CrossPoint(a,to):null;a.zone=to.id;Object.assign(a,q||ftPoint(a.zone));a.goal=null;a.aiT=0;return {moved:true};}}
  if(target){const d=dist(a,target),v=norm(target.x-a.x,target.y-a.y);[dx,dy]=v;if(avoid){const sign=a.id%2?1:-1;dx=-v[0]*.72-v[1]*sign*.7;dy=-v[1]*.72+v[0]*sign*.7;}else if(combatTarget){const enemySwing=target.id===0?!!(p.atk||p.spinTime||p.charging):!!(target.pose?.swing>.08);if(enemySwing&&!ownInv&&d<s.reach+35&&a.aiDodgeCD<=0){a.aiEvade=.33;a.aiDodgeCD=rng(1.0,1.55);a.inv=Math.max(a.inv,.38);a.aiEvadeSign=Math.random()<.5?-1:1;mode='dodge';}if(a.aiEvade>0){const k=a.aiEvadeSign||1;dx=-v[0]*.4-v[1]*k;dy=-v[1]*.4+v[0]*k;dashNow=true;}else{const range=s.reach*.72,sign=(a.aiOrbit??=(a.id%2?1:-1));if(d<range+15){const r=d<range*.55?-.8:a.cd>.14?-.30:.10;dx=v[0]*r-v[1]*sign*.9;dy=v[1]*r+v[0]*sign*.9;}attackNow=a.cd<=0&&d<s.reach+8&&!ft05Inv(target);}}else{const isMob=!!target.ftMob,isBox=z.boxes.includes(target);if(isMob||isBox){if(d<s.reach*.72){dx*=.14;dy*=.14;}attackNow=a.cd<=0&&d<s.reach+8;}else if(d<15){dx=dy=0;}}}
  if(combat&&near&&avoid&&a.aiDodgeCD<=0&&dist(a,near)<s.reach*.85){a.aiDodgeCD=1.25;a.aiEvade=.3;a.inv=Math.max(a.inv,.35);dashNow=true;}
  if(!field&&['ring','jump'].includes(f.rule)&&a.air<=0)dashNow=true;
@@ -9042,7 +9042,7 @@ const ft33GuestBase=sc09GuestRender;sc09GuestRender=function(q){const r=ft33Gues
   const out=[];for(let i=1;i>0;i=prev[i])out.unshift(points[i]);return out;
  }
  function ft40PickupValue(a,q,field,rule){
-  if(q.dead)return -Infinity;
+  if(q.dead||(typeof badPickup486==='function'&&badPickup486(q)))return -Infinity;
   const hp=a.hp/Math.max(1,a.max),k=q.kind;
   if(!field){if(rule==='coin')return k==='coin'?120:-Infinity;if(rule==='target')return q.loot?.target?120:-Infinity;return -Infinity;}
   if(q.type==='fake')return -Infinity;
@@ -10167,7 +10167,7 @@ function ft458Move(a,body,old,grounded=true,allowBoat=true){
  }
 }
 function ft458Player(){if(ft?.phase!=='field'||!p||ft.actors[0].death)return;const a=ft.actors[0],old={x:a.x,y:a.y,zone:a.zone,boat458:a.boat458};ft458Move(a,p,old,!(p.jumpZ>1||p.jumpV>0));}
-function ft458Rival(a,ox,oy){if(ft?.phase==='field'&&!(ft436Active.grid439>=16))ft458Move(a,a,{x:ox,y:oy,zone:a.zone,boat458:a.boat458},!(a.air>1||a.jv>0));}
+function ft458Rival(a,ox,oy){if(ft?.phase==='field'){ft458Move(a,a,{x:ox,y:oy,zone:a.zone,boat458:a.boat458},!(a.air>1||a.jv>0));if(typeof isField439==='function'&&isField439(ft))a.fieldResolved486=true;}}
 function ft458EnemyDry(e,z,old){if(!e||!z||e.ftActor||e.hp<=0)return;const from=ft458World(z.id,old),to=ft458World(z.id,e);if(SC444.dryLine458(ft436Active,from,to))return;if(ft434Dry(z.id,old)){Object.assign(e,old);return;}const q=ft458NearestLand(z,e);if(q)Object.assign(e,q);}
 
 function ft436BoatAt(zone,x,y,air=0){const q=ft433World(zone,{x,y});return ft434Water(q.x,q.y);}
@@ -11289,7 +11289,7 @@ const hurt447=hurt;hurt=function(x,y,n=1){const a=own447();if(inv447(a))return;c
 const stat447=ftStats;ftStats=function(a){const s=stat447(a),t=f447(a);if(a.id!==0){if(t)s.speed*=FORM447[t.kind].speed;else if(bur447(a))s.speed*=1.3;}return s;};
 const raw447=ftInput,move447=move;
 function local447(){const [x,y]=scMoveBase();return {x,y,attack:[...keys].some(attackKey),dash:[...keys].some(dodgeKey)};}
-function cpu447(a,body){const z=ft.zones[body.zone],form=f447(a),target=form?ft34Targets(body).filter(t=>t!==ghostMob433(a)&&ft34CanHit(t)).sort((b,c)=>dist(body,b)-dist(body,c))[0]:null,q=target||z.items.filter(q=>!q.dead&&allowed447(a,q)).sort((b,c)=>dist(body,b)-dist(body,c))[0]||z.boxes.filter(b=>!b.dead).sort((b,c)=>dist(body,b)-dist(body,c))[0]||ft34Targets(body).sort((b,c)=>dist(body,b)-dist(body,c))[0];if(!q)return {x:0,y:0,attack:false,dash:false};const [x,y]=norm(q.x-body.x,q.y-body.y);return {x,y,attack:dist(q,body)<(possessed447(a)?38:ftStats(body).reach+20),dash:false};}
+function cpu447(a,body){const z=ft.zones[body.zone],form=f447(a),target=form?ft34Targets(body).filter(t=>t!==ghostMob433(a)&&ft34CanHit(t)).sort((b,c)=>dist(body,b)-dist(body,c))[0]:null,q=target||z.items.filter(q=>!q.dead&&allowed447(a,q)&&!(typeof badPickup486==='function'&&badPickup486(q))).sort((b,c)=>dist(body,b)-dist(body,c))[0]||z.boxes.filter(b=>!b.dead).sort((b,c)=>dist(body,b)-dist(body,c))[0]||ft34Targets(body).sort((b,c)=>dist(body,b)-dist(body,c))[0];if(!q)return {x:0,y:0,attack:false,dash:false};const [x,y]=norm(q.x-body.x,q.y-body.y);return {x,y,attack:dist(q,body)<(possessed447(a)?38:ftStats(body).reach+20),dash:false};}
 function source447(a,body){return a.id===0?local447():a.remote||a.local?raw447(a):cpu447(a,body);}
 let cpuInput447=null,routed447=false;
 ftInput=function(a){if(possessed447(a))return {x:0,y:0,attack:false,dash:false};const o=controller447(a),v=o?source447(o,a):cpuInput447?.a===a?cpuInput447.v:raw447(a),xy=vec447(a,v.x||0,v.y||0);return {...v,x:xy[0],y:xy[1],attack:!f447(a)&&v.attack,dash:!gel447(a)&&!f447(a)&&!bur447(a)&&v.dash};};
@@ -12458,11 +12458,11 @@ const enemy458=enemyUpdate;enemyUpdate=function(e,dt){const z=ft?.phase==='field
 
 const rival458=ftRivalTick;ftRivalTick=function(a,dt){
  const f=ft,old=f?.phase==='field'?{x:a.x,y:a.y,zone:a.zone,boat458:a.boat458,death:a.death}:null;
- if((typeof isField439==='function'&&isField439(f)))a.fieldTravel444=null;
+ if((typeof isField439==='function'&&isField439(f))){a.fieldTravel444=null;a.fieldResolved486=false;}
  const out=rival458(a,dt);
  if(a.sky470&&ft&&ft===f)skyTick470(a);
  if(old&&!old.death&&ft===f&&f.phase==='field'&&!a.death){
-  ft458Move(a,a,old,!(a.air>1||a.jv>0));
+  if(!a.fieldResolved486)ft458Move(a,a,old,!(a.air>1||a.jv>0));
   const intent=a.fieldTravel444;
   if((typeof isField439==='function'&&isField439(f))&&a.zone===old.zone&&intent&&!boatOf439(f,a)){
    const edge=ft433Edge(a.zone,a,intent.x,intent.y);
@@ -12943,7 +12943,7 @@ function choose473(a,z,s,tier,brain,random=Math.random){
  const zones=field?f.zones.filter(v=>!v.sea458):[z],nearby=zones.filter(v=>ft40ZoneDist(a.zone,v.id)<=2);
  const average=POWER_KEYS.reduce((v,k)=>v+(levels[k]||0),0)/POWER_KEYS.length;
  const need=k=>Math.max(.7,Math.min(1.65,1+(average-(levels[k]||0))*.07));
- const add=(value,zone,target,kind)=>{if(Number.isFinite(value))items.push({value,zone,target,kind});};
+ const add=(value,zone,target,kind)=>{if(a.skip486?.some(q=>q.until>f.elapsed&&(q.target?fieldIdentity484(target)===q.target:zone===q.zone&&kind==='travel')))return;if(Number.isFinite(value))items.push({value,zone,target,kind});};
  for(const v of zones){
   const steps=ft40ZoneDist(a.zone,v.id),travel=steps*78,crowd=f.actors.filter(b=>b!==a&&!b.death&&b.zone===v.id).length;
   for(const q of v.items.concat(v.boxes)){
@@ -13326,7 +13326,7 @@ const gimmickDraw474=ft440DrawZone;ft440DrawZone=function(f,id){
 };
 const think474=ft05Think;ft05Think=function(a,z,s,dt){
  const r=think474(a,z,s,dt);
- if(ft?.phase!=='field'||r?.moved||!r||a.air>1||Math.hypot(r.dx,r.dy)<.05)return r;
+ if(ft?.phase!=='field'||(typeof isField439==='function'&&isField439(ft)&&ft436Active.atlasDirect460)||r?.moved||!r||a.air>1||Math.hypot(r.dx,r.dy)<.05)return r;
  const rise=(dx,dy)=>ground474(z.id,{x:a.x+dx*14,y:a.y+dy*14})-ground474(z.id,a);
  if(rise(r.dx,r.dy)<13)return r;
  if(a.jumpCD<=0&&a.sword!=='leo'&&!ft34Locked(a))return {...r,dashNow:true,attackNow:false};
@@ -14858,7 +14858,7 @@ function fleet439(f){
   for(let s=0;s<=len;s+=3){const x=d.land[0]+ux*s,y=d.land[1]+uy*s;if(wet439(x,y)){edge=[x,y];break;}}
   if(!edge)continue;const face=Math.atan2(uy,ux),pid=ports.length;let n=0;
   for(const side of [0,1,-1,2,-2]){if(n>=4)break;const shift=side*110,x=edge[0]+ux*41-uy*shift,y=edge[1]+uy*41+ux*shift,lx=x-ux*80,ly=y-uy*80;
-   if(!clearHull439(x,y,face,boats)||lx<0||ly<0||lx>=w||ly>=h||wet439(lx,ly))continue;
+   if(!clearHull439(x,y,face,boats)||lx<0||ly<0||lx>=w||ly>=h||wet439(lx,ly)||berthEscape486(x,y,face,boats)===null||!berthNeighbors486(x,y,face,boats))continue;
    boats.push({id:boats.length,port:pid,x,y,face,seats:[null,null],moored:true,dock:[lx,ly],home:[x,y]});n++;
   }
   if(n)ports.push({id:pid,x:d.x,y:d.y,name:d.name||'海岸港',count:n});
@@ -14884,12 +14884,13 @@ function fleetMove439(a,body,start,end,grounded){
  if(b&&boatSlot439(a,b)<0){releaseBoat439(a,b);b=null;}
  if(b&&!grounded){releaseBoat439(a,b);a.seaJump439={boat:b.id,x:start[0],y:start[1]};body[key]=(body[key]||0)+DECK439;b=null;}
  if(b&&grounded){
-  if(d>1&&!wet439(...end)&&SC444.dryLine458(ft436Active,end,[end[0]+dx*2,end[1]+dy*2])){releaseBoat439(a,b);a.safeLand439=end.slice();placeWorld439(a,body,...end);return true;}
-  const driver=b.seats.find(v=>v!==null)===a.id;
-  if(driver&&d>.1){
-   const face=Math.atan2(dy,dx),step=Math.min(d,48,Math.max(0,boatRange443()-(b.travel443||0))),x=b.x+Math.cos(face)*step,y=b.y+Math.sin(face)*step;
-   if(clearHull439(x,y,face,f.boats439,b)){b.travel443=(b.travel443||0)+Math.hypot(x-b.x,y-b.y);b.x=x;b.y=y;b.face=face;b.moored=false;}
-   else if(d>1){const landEnd=[b.x+Math.cos(face)*62,b.y+Math.sin(face)*62];if(!wet439(...landEnd)&&landEnd[0]>=0&&landEnd[1]>=0&&landEnd[0]<ft436Active.world[0]&&landEnd[1]<ft436Active.world[1]){releaseBoat439(a,b);a.safeLand439=landEnd;placeWorld439(a,body,...landEnd);return true;}}
+  if(d>1&&!wet439(...end)&&!wet439(...start)&&SC444.dryLine458(ft436Active,end,[end[0]+dx*2,end[1]+dy*2])){releaseBoat439(a,b);a.safeLand439=end.slice();placeWorld439(a,body,...end);return true;}
+  if(d>.1&&helm486(a,b)){
+   const face=Math.atan2(dy,dx),step=Math.min(d,48,Math.max(0,boatRange443()-(b.travel443||0)));
+   const straight=boatWater486(b.x+Math.cos(face)*Math.max(9,step),b.y+Math.sin(face)*Math.max(9,step),face);
+   const landEnd=d>1&&!straight?boatLanding486(b,face):null;
+   if(landEnd){releaseBoat439(a,b);a.safeLand439=landEnd;placeWorld439(a,body,...landEnd);return true;}
+   steerBoat486(b,face,step);
   }
   placeSeat439(a,b,body);return true;
  }
@@ -15041,7 +15042,7 @@ const start439=ftStart;ftStart=function(opts={}){
 const tick439=ftTick;ftTick=function(dt){const f=ft,r=tick439(dt);if(f===ft&&isField439(f)&&!f.intro&&!f.finishSeq){syncFleet439(f);drownTick440(f);green439(f);for(const a of f.actors){const z=f.zones[a.zone];if(z&&!z.sea458&&!z.visited){for(let i=0;i<3;i++)ft31SpawnAt(z);z.visited=true;}}}return r;};
 const cross439=ft433Cross;ft433Cross=function(n){const unseen=(typeof isField439==='function'&&isField439(ft))&&!ft.zones[n.id].visited,r=cross439(n);if(unseen&&!ft.zones[n.id].sea458)for(let i=0;i<3;i++)ft31SpawnAt(ft.zones[n.id]);return r;};
 const preload439=ft433Preload;ft433Preload=function(f){if(!(typeof isField439==='function'&&isField439(f)))return preload439(f);for(const z of f.zones){if(z.sea458){z.visited=true;continue;}if(!f.actors.some(a=>a.zone===z.id))continue;const count=(z.id===f.zone?enemies:z.mobs).filter(e=>e.ftMob&&e.hp>0).length;for(let i=count;i<3;i++)ft31SpawnAt(z);z.visited=true;}f.field433=true;};
-const respawn439=ftRespawn;ftRespawn=function(a){if((typeof isField439==='function'&&isField439(ft))){releaseBoat439(a,boatOf439(ft,a));if(a.drown440){safeLand439(a,a.id===0?p:a,[a.drown440.x,a.drown440.y]);a.drown440=null;}a.seaJump439=null;a.seaAssist442=false;a.waterWheel442=null;}return respawn439(a);};
+const respawn439=ftRespawn;ftRespawn=function(a){if((typeof isField439==='function'&&isField439(ft))){releaseBoat439(a,boatOf439(ft,a));if(a.drown440){safeLand439(a,a.id===0?p:a,[a.drown440.x,a.drown440.y]);a.drown440=null;}a.seaJump439=null;a.seaAssist442=false;a.waterWheel442=null;a.sail439=a.route486=a.recovery486=null;a.skip486=[];}return respawn439(a);};
 // Separate clear and assembly cinematics from field renderer and use a stable neutral pose.
 function legendPaint439(a,sword,left){const d=FT_SWORDS[sword];if(!d)return;const age=2.85-left,mix=clamp(age/1.18,0,1);g.save();try{g.setTransform(1,0,0,1,0,0);g.fillStyle='#0a1525';g.fillRect(0,0,W,H);const glow=g.createRadialGradient(480,322,4,480,322,260);glow.addColorStop(0,d.col+'99');glow.addColorStop(1,'#0a152500');g.fillStyle=glow;g.fillRect(170,90,620,440);
  for(let i=0;i<16;i++){const t=i*TAU/16+age*.38;line(480+Math.cos(t)*72,320+Math.sin(t)*55,480+Math.cos(t)*258,320+Math.sin(t)*180,d.col+'66',2);}
@@ -15369,7 +15370,7 @@ function boatSite442(x,y,face,boats){
  if(x<48||x>w-48||y<48||y>h-48||boats.some(b=>(b.x-x)**2+(b.y-y)**2<10000)||!clearHull439(x,y,face,[]))return null;
  for(const d of [64,72,80,88]){
   const land=[x-c*d,y-s*d];if(land[0]<1||land[1]<1||land[0]>=w-1||land[1]>=h-1||wet439(...land))continue;
-  const near=[land[0]+c*17,land[1]+s*17];if(!wet439(...near)&&firstWet440(land,[x,y]))return {x,y,face,dock:land};
+  const near=[land[0]+c*17,land[1]+s*17];if(!wet439(...near)&&firstWet440(land,[x,y]))return berthEscape486(x,y,face,boats)!==null&&berthNeighbors486(x,y,face,boats)?{x,y,face,dock:land}:null;
  }
  return null;
 }
@@ -15398,7 +15399,7 @@ function fillPort442(p,boats,anchor){
  }
 }
 fleet439=function(f){
- const m=ft436Active,cached=fleetCache442.get(m);
+ const m=ft436Active,cached=fleetCache442.get(m);f.berth486=1;
  if(cached){f.ports439=cached.ports.map(p=>({...p}));f.boats439=cached.boats.map(b=>({...b,dock:b.dock.slice(),home:b.home.slice(),seats:[null,null]}));f.baseFleet442=cached.base;return;}
  fleetBase442(f);const ports=f.ports439,boats=f.boats439,base=boats.length;f.baseFleet442=base;
  for(const p of ports){const anchor=boats.find(b=>b.port===p.id);if(anchor&&p.count<4)fillPort442(p,boats,anchor);}
@@ -15444,6 +15445,11 @@ board439=function(a,body,b){
  const from=ft458World(a.zone,body),ok=boardBase443(a,body,b);if(!ok)return false;
  const to=ft458World(a.zone,body);b.launched443??=ft.elapsed;b.travel443??=0;a.swim443=null;a.drown440=null;
  a.board443={at:ft.elapsed,dx:clamp(from[0]-to[0],-100,100),dy:clamp(from[1]-to[1],-100,100)};
+ body.roof475=0;body.groundStep474=null;a.sail439=null;a.route486=null;a.steerX=a.steerY=0;
+ if(a.id===0){p.vx=p.vy=p.dash=0;p.runRamp=0;}
+ const driver=b.seats.find(v=>v!==null),captain=ft.actors[driver];
+ if(human486(a)&&captain!==a&&!human486(captain))swapHelm486(b,a.id);
+ placeSeat439(a,b,body);
  if(a.zone===ft.zone){ring(body.x,body.y,38,'#c5f7ff',.35);sfx('jump',{x:body.x});}return true;
 };
 function beginSwim443(a,body,point){
@@ -15608,7 +15614,7 @@ function saveField443(){
  try{const f=ft,skip=new Set(['zones','actors','gearShots445','gearFx445','elementShots483','eventCue','reveal','intro','finishSeq','opts','zone','mode431','arena431','rank431','network']);
   const fields=Object.fromEntries(Object.entries(f).filter(([k])=>!skip.has(k)));
   const zones=f.zones.map(z=>({id:z.id,visited:z.visited,obs:z.obs,items:z.items.filter(q=>!q.dead),boxes:z.boxes.filter(q=>!q.dead),pads:z.pads,mobs:(z.id===f.zone?enemies.filter(e=>e.ftMob):z.mobs).filter(e=>e.hp>0),itemsPending:z.itemsPending||[],nextBox432:z.nextBox432}));
-  const actors=f.actors.map(a=>({...a,ai473:undefined,geoPlan:undefined,nav40:undefined,art483:null,weapon34:a.weapon34?{...a.weapon34,action:null,pending:null,motion451:null}:null}));
+  const actors=f.actors.map(a=>({...a,ai473:undefined,geoPlan:undefined,nav40:undefined,route486:undefined,skip486:undefined,recovery486:undefined,art483:null,weapon34:a.weapon34?{...a.weapon34,action:null,pending:null,motion451:null}:null}));
   const payload={schema:1,mapId:ft436Active.id,zone:f.zone,f:fields,zones,actors,player:{...p,charging:false,ready:false,atk:0,slash:0,spinTime:0,dash:0,buffer:0,dodgeQueued:false},opts:{...f.opts,mapId:ft436Active.id,network:false},savedAt:Date.now()};
   const clean=saveClean443(payload),raw=JSON.stringify(clean,(_,v)=>v instanceof Set?{__scSet443:[...v]}:v instanceof Map?{__scMap443:[...v]}:v);
   if(raw.length>4500000)return false;localStorage.setItem(FIELD_SAVE443,raw);return true;
@@ -15617,11 +15623,13 @@ function saveField443(){
 function resumeField443(){
  const d=readSave443();if(!d)return false;
  try{ftStart({...d.opts,count:d.actors.length,network:false,final:false,mapId:d.mapId});const f=ft;if(!(typeof isField439==='function'&&isField439(f))||f.zones.length!==d.zones.length)return false;
+  const safeBoats=f.boats439.map(b=>({...b,dock:b.dock.slice(),home:b.home.slice()}));
   ftEnter(d.zone,d.player.x,d.player.y);
   Object.assign(f,d.f,{zone:d.zone,opts:d.opts,intro:null,finishSeq:null,reveal:null,phase:'field'});
   for(const z of f.zones){const q=d.zones[z.id];Object.assign(z,q);}
   f.actors=d.actors;Object.assign(p,d.player);p.charging=p.ready=false;p.atk=p.slash=p.spinTime=p.dash=p.buffer=0;p.needRelease=false;
   ftApply();Object.assign(p,{x:d.player.x,y:d.player.y,hp:d.player.hp,jumpZ:d.player.jumpZ||0,jumpV:d.player.jumpV||0});enemies=f.zones[f.zone].mobs.filter(e=>e.hp>0);
+  if(!d.f.berth486)repairFleet486(f,safeBoats);
   ft08Covers(f.zones[f.zone]);ftSyncRivals();keys.clear();scArt=scArtPending=scCommand=scCombo44=null;f.gearShots445=[];f.gearFx445=[];f.elementShots483=[];state='play';activate();Object.assign(p,{hp:d.player.hp,jumpZ:d.player.jumpZ||0,jumpV:d.player.jumpV||0,inv:d.player.inv||0});syncTouchUi();
   ft33SetNotice(f,0,'中断データを再開しました','#d3f8dc',2);return true;
  }catch(e){console.warn('Field resume failed',e);title();return false;}
@@ -15720,6 +15728,7 @@ function fieldClamp485(body,zone){
 }
 function fieldResolve485(body,r,zone,ox,oy,actor){
  fieldClamp485(body,zone);
+ if(actor&&boatOf439(ft,actor)&&!(actor.id===0?p.jumpZ>1||p.jumpV>0:actor.air>1||actor.jv>0))return;
  if(f447(actor)?.kind==='jelly')return;
  const old={x:Number.isFinite(ox)?ox:body.x,y:Number.isFinite(oy)?oy:body.y};
  const covers=fieldChunks484(zone,old,body,r+110).flatMap(z=>z.obs.map(o=>fieldView484(o,z.id,zone)));
@@ -15811,6 +15820,277 @@ const tankDestroy485=ft08Destroy;ft08Destroy=function(a,z,x,y,r,angle=null,wide=
 window.__fieldTrial.start=ftStart;
 ft436Activate(FT436_MAPS[0].id);
 
+
+// 4.3.16: shared helm, collision-aware coastal navigation and CPU recovery.
+function human486(a){return !!a&&(a.id===0||a.local||a.remote);}
+function swapHelm486(b,id){
+ const i=b.seats.indexOf(id);if(i<0)return false;
+ if(i===1){[b.seats[0],b.seats[1]]=[b.seats[1],b.seats[0]];}
+ b.helm486={id,at:ft.elapsed};return true;
+}
+function helm486(a,b){
+ const id=b.seats.find(x=>x!==null),driver=ft.actors[id];
+ if(id===a.id){b.helm486={id,at:ft.elapsed};return true;}
+ if(!driver||human486(a)&&(!human486(driver)||!b.helm486||ft.elapsed-b.helm486.at>.45))return swapHelm486(b,a.id);
+ return false;
+}
+function boatWater486(x,y,face){
+ const c=Math.cos(face),s=Math.sin(face),frame=ft436Active.frame472;
+ return (!frame||x>=frame.x&&x<=frame.x+frame.w&&y>=frame.y&&y<=frame.y+frame.h)&&[[0,0],[28,0],[-28,0],[0,18],[0,-18]].every(([u,v])=>wet439(x+c*u-s*v,y+s*u+c*v));
+}
+function boatOverlap486(x,y,face,b){
+ const dx=x-b.x,dy=y-b.y;if(dx*dx+dy*dy>104*104)return false;
+ // The visible long, narrow hulls use oriented separating axes, not 100-unit circular walls.
+ const a=[Math.cos(face),Math.sin(face)],c=[Math.cos(b.face),Math.sin(b.face)], axes=[a,[-a[1],a[0]],c,[-c[1],c[0]]];
+ const radius=(v,u)=>45*Math.abs(v[0]*u[0]+v[1]*u[1])+19*Math.abs(-v[0]*u[1]+v[1]*u[0]);
+ return axes.every(v=>Math.abs(dx*v[0]+dy*v[1])<radius(a,v)+radius(c,v)+3);
+}
+const berthWaterCache486=new WeakMap();
+function berthEscape486(x,y,face,boats,self=null){
+ // A valid dock needs a departure corridor, not just five wet pixels under a stationary hull.
+ const near=boats.filter(b=>b!==self&&Math.hypot(x-b.x,y-b.y)<220);
+ let cache=berthWaterCache486.get(ft436Active);if(!cache){cache=new Map();berthWaterCache486.set(ft436Active,cache);}
+ const key=x+':'+y+':'+face;let routes=cache.get(key);
+ if(!routes){if(cache.size>10000)cache.clear();routes=[];cache.set(key,routes);}
+ const offsets=[0,.32,-.32,.65,-.65,1,-1,1.32,-1.32];
+ for(let i=0;i<offsets.length;i++){
+  if(routes[i]===undefined){const an=face+offsets[i],c=Math.cos(an),d=Math.sin(an),points=[8,20,38,60,88].map(r=>[x+c*r,y+d*r]);routes[i]=points.every(([u,v])=>boatWater486(u,v,an))?{an,points}:null;}
+  const route=routes[i];if(route&&route.points.every(([u,v])=>near.every(b=>!boatOverlap486(u,v,route.an,b))))return route.an;
+ }return null;
+}
+function berthNeighbors486(x,y,face,boats){
+ const candidate={x,y,face},all=[...boats,candidate];
+ return boats.every(b=>Math.hypot(x-b.x,y-b.y)>196||berthEscape486(b.x,b.y,b.face,all,b)!==null);
+}
+function boatClear486(x,y,face,self){
+ return boatWater486(x,y,face)&&ft.boats439.every(b=>b===self||!boatOverlap486(x,y,face,b));
+}
+function boatLanding486(b,face){
+ const c=Math.cos(face),s=Math.sin(face);
+ for(const d of [46,56,62,72]){
+  const q=[b.x+c*d,b.y+s*d],after=[q[0]+c*18,q[1]+s*18];
+  if(!fieldBounds484({x:q[0]+65,y:q[1]+158},0)||wet439(...q)||wet439(...after)||!SC444.dryLine458(ft436Active,q,after))continue;
+  const n=ft458Grid(),id=Math.floor(q[0]/830)+n*Math.floor(q[1]/352),local=ft458Local(id,...q);
+  if(ft.zones[id]&&ft433Clear(local,ft.zones[id].obs,16))return q;
+ }return null;
+}
+function steerBoat486(b,desired,step){
+ if(step<=.001||b.sinking443!=null)return false;
+ const departing=b.moored||b.home&&Math.hypot(b.x-b.home[0],b.y-b.home[1])<100;
+ if(b.detour486&&Math.abs(angleDelta(b.detour486.input,desired))>.55)b.detour486=null;
+ if(departing&&!b.detour486&&!boatWater486(b.x+Math.cos(desired)*12,b.y+Math.sin(desired)*12,desired)){
+  const angle=berthEscape486(b.x,b.y,b.face,ft.boats439,b);
+  if(angle!==null&&Math.abs(angleDelta(desired,angle))<1.7)b.detour486={input:desired,angle,left:56};
+ }
+ if(b.detour486&&b.detour486.left>0)desired=b.detour486.angle;
+ let moved=0;
+ for(let i=0,n=Math.max(1,Math.ceil(step/5));i<n;i++){
+  const len=step/n,angles=[0,.26,-.26,.52,-.52,.79,-.79,1.05,-1.05,1.4,-1.4];
+  if(departing)angles.push(1.9,-1.9,2.5,-2.5,Math.PI);
+  let chosen=null,best=-Infinity;
+  for(const off of angles){const angle=desired+off,x=b.x+Math.cos(angle)*len,y=b.y+Math.sin(angle)*len;
+   // If a turn is too tight, slide while retaining the old heading until there is room to turn.
+   for(const face of [angle,b.face]){
+    if(!boatClear486(x,y,face,b))continue;
+    const score=Math.cos(off)*3-Math.abs(angleDelta(face,angle))*.15+(departing&&b.dock?(Math.hypot(x-b.dock[0],y-b.dock[1])-Math.hypot(b.x-b.dock[0],b.y-b.dock[1]))*.035:0);
+    if(score>best){best=score;chosen={x,y,face};}
+   }
+   if(chosen&&Math.abs(off)<.001)break;
+  }
+  if(!chosen)break;
+  Object.assign(b,chosen);moved+=len;b.moored=false;
+ }
+ b.travel443=(b.travel443||0)+moved;
+ if(b.detour486){b.detour486.left-=moved;if(b.detour486.left<=0||moved<.001)b.detour486=null;}
+ return moved>.001;
+}
+function repairFleet486(f,safe){
+ for(const b of f.boats439||[]){
+  if(!b.moored||b.sinking443!=null||berthEscape486(b.x,b.y,b.face,f.boats439,b)!==null)continue;
+  const near=safe.slice().sort((u,v)=>Math.hypot(u.x-b.x,u.y-b.y)-Math.hypot(v.x-b.x,v.y-b.y)).find(q=>Math.hypot(q.x-b.x,q.y-b.y)<1800&&boatClear486(q.x,q.y,q.face,b)&&berthEscape486(q.x,q.y,q.face,f.boats439,b)!==null);
+  if(near){Object.assign(b,{x:near.x,y:near.y,face:near.face,dock:near.dock.slice(),home:near.home.slice(),detour486:null});for(const id of b.seats){const a=f.actors[id];if(a)placeSeat439(a,b,id===0?p:a);}continue;}
+  // An old unusable dock must not strand saved players. Return those seats to its dry gangway.
+  for(const id of b.seats.slice()){const a=f.actors[id];if(a){releaseBoat439(a,b);placeWorld439(a,id===0?p:a,...b.dock);}}
+  b.removed443=true;
+ }
+ f.boats439=f.boats439.filter(b=>!b.removed443);for(const port of f.ports439||[])port.count=f.boats439.filter(b=>b.port===port.id).length;f.ports439=(f.ports439||[]).filter(port=>port.count>0);f.berth486=1;
+}
+function badPickup486(q){
+ const k=q?.kind||'';return q?.type==='fake'||(typeof BUFF439!=='undefined'&&BUFF439[k]?.bad)||q?.bad===true||q?.negative===true||/^(?:down|bad|minus|curse|debuff|speeddown|attackdown|defensedown|slowdown)/i.test(k);
+}
+function cpuStep486(a,z,angle,length=38,air=false){
+ const end={x:a.x+Math.cos(angle)*length,y:a.y+Math.sin(angle)*length};
+ if(!fieldBounds484(end,z.id))return false;
+ const from=ft458World(z.id,a),to=ft458World(z.id,end);
+ if(!air&&!wheelWater442(a)&&firstWet440(from,to)){
+  // Only steer into water on a real available boarding approach.
+  if(!ft.boats439.some(b=>b.sinking443==null&&b.seats.includes(null)&&Math.hypot(b.x-to[0],b.y-to[1])<HULL439+15&&Math.hypot(b.x-from[0],b.y-from[1])<92&&Math.hypot(b.x-to[0],b.y-to[1])<Math.hypot(b.x-from[0],b.y-from[1])))return false;
+ }
+ if(f447(a)?.kind==='jelly')return true;
+ for(const v of fieldChunks484(z.id,a,end,90)){const d=fieldOffset484(v.id,z.id);
+  for(const o of v.obs){
+   if(air&&coverAir475(a)>=coverHeight475(o)-.1)continue;
+   const x=o.x+d.x,y=o.y+d.y,old=Math.hypot(x-a.x,y-a.y),next=Math.hypot(x-end.x,y-end.y);
+   if(segmentDist(x,y,a.x,a.y,end.x,end.y)<o.r+16&&!(old<o.r+17&&next>old+1))return false;
+  }
+ }return true;
+}
+function cpuSteer486(a,z,target,preference=0){
+ const d=dist(a,target);if(d<5)return [0,0];
+ const base=Math.atan2(target.y-a.y,target.x-a.x),len=clamp(d,15,45),air=a.air>1||a.jv>0;
+ if(cpuStep486(a,z,base,len,air))return [Math.cos(base),Math.sin(base)];
+ let best=null;
+ const sign=a.recovery486?.side||1;
+ for(const off of [.32*sign,-.32*sign,.65*sign,-.65*sign,1*sign,-sign,1.45*sign,-1.45*sign,2*sign,-2*sign,Math.PI]){
+  const angle=base+off;if(!cpuStep486(a,z,angle,len,air))continue;
+  const dx=Math.cos(angle),dy=Math.sin(angle),score=dist({x:a.x+dx*len,y:a.y+dy*len},target)+Math.abs(off)*3-(preference&&Math.sign(off)===sign?6:0);
+  if(!best||score<best.score)best={dx,dy,score};
+ }return best?[best.dx,best.dy]:[0,0];
+}
+const direction486=ft40Direction;
+ft40Direction=function(a,target,z){
+ if(!isField439(ft)||!a||!target||!z)return direction486(a,target,z);
+ const angle=Math.atan2(target.y-a.y,target.x-a.x),distance=dist(a,target);
+ if(distance<5)return [0,0];
+ if(cpuStep486(a,z,angle,Math.min(distance,45),a.air>1||a.jv>0)&&sc445Clear(a,target,z.id)){
+  return [Math.cos(angle),Math.sin(angle)];
+ }
+ const old=target.x>=65&&target.x<=895&&target.y>=158&&target.y<=510?direction486(a,target,z):[0,0];
+ if(Math.hypot(...old)>.05&&cpuStep486(a,z,Math.atan2(old[1],old[0]),Math.min(distance,42),a.air>1||a.jv>0))return old;
+ return cpuSteer486(a,z,target,1);
+};
+function exitTarget486(a,z,dest){
+ const now=ft.elapsed,world=ft458World(z.id,a),n=ft458Grid(),goal=ft.zones[dest];
+ if(!goal)return null;
+ const old=a.route486;
+ if(old&&old.zone===z.id&&old.dest===dest&&old.until>now&&dist(a,old.target)>6)return old.target;
+ let best=null;
+ for(const edge of ftNeighbors(z.id)){
+  if(ft.zones[edge.id]?.sea458)continue;
+  const cost=ft40ZoneDist(edge.id,dest);
+  const axis=edge.dx?clamp(a.y,172,496):clamp(a.x,79,881);
+  const values=edge.dx?[axis,182,234,286,338,390,442,488]:[axis,92,180,280,380,480,580,680,780,868];
+  for(const v of values){
+   const q={x:edge.dx<0?51:edge.dx>0?909:v,y:edge.dy<0?144:edge.dy>0?524:v};
+   const far=ft458World(z.id,q),near=[far[0]-edge.dx*39,far[1]-edge.dy*39];
+   if(!fieldBounds484(q,z.id)||firstWet440(near,far)||!sc445Clear({x:q.x-edge.dx*40,y:q.y-edge.dy*40},q,z.id))continue;
+   const local=dist(a,q),direct=!firstWet440(world,far)?0:170;
+   const score=local+cost*260+direct+(a.prevZone40===edge.id?90:0);
+   if(!best||score<best.score)best={score,target:q};
+  }
+ }
+ if(!best||best.score>ft40ZoneDist(z.id,dest)*260+660){
+  // Seek a reachable harbour rather than repeatedly walking into water.
+  const candidates=ft.boats439.filter(b=>b.sinking443==null&&b.seats.includes(null)&&Math.hypot(b.dock[0]-world[0],b.dock[1]-world[1])<650).sort((u,v)=>Math.hypot(u.dock[0]-world[0],u.dock[1]-world[1])-Math.hypot(v.dock[0]-world[0],v.dock[1]-world[1]));
+  for(const b of candidates){if(firstWet440(world,b.dock))continue;
+   const pos=Math.hypot(b.x-world[0],b.y-world[1])<90?[b.x,b.y]:b.dock;
+   const off=fieldOffset484(z.id,0),target={x:pos[0]-off.x+65,y:pos[1]-off.y+158};best={score:0,target};break;
+  }
+ }
+ if(!best){const points=ft433Field(z.id).spawnPoints458||[],q=points.filter(q=>dist(a,q)>48).sort((u,v)=>dist(a,u)-dist(a,v)).find(q=>!firstWet440(world,ft458World(z.id,q)));if(q)best={target:q};}
+ if(!best)return null;
+ a.route486={zone:z.id,dest,target:best.target,until:now+1.8};return best.target;
+}
+const exit486=ft40Exit;
+ft40Exit=function(a,z,dest){
+ if(!isField439(ft))return exit486(a,z,dest);
+ const q=exitTarget486(a,z,dest);if(!q)return {dx:0,dy:0,attackNow:false,dashNow:false};
+ const [dx,dy]=ft40Direction(a,q,z);a.aiMode='strategy-travel';return {dx,dy,attackNow:false,dashNow:false};
+};
+function sailCpu486(a,b){
+ const f=ft,now=f.elapsed,id=b.seats.find(v=>v!==null);
+ if(id!==a.id){
+  // Passengers can leave a stranded vessel toward a reachable shore; never override a human captain.
+  if(shipWear443(b,now)<.22&&a.jumpCD<=0&&a.air<=0){
+   for(let i=0;i<16;i++){const angle=i*TAU/16,q=boatLanding486(b,angle);if(q)return {dx:Math.cos(angle),dy:Math.sin(angle),attackNow:false,dashNow:true};}
+  }return {dx:0,dy:0,attackNow:false,dashNow:false};
+ }
+ const brain=a.sail439;
+ if(!brain||!brain.target||brain.until<now||brain.stall>2){
+  const plan=a.ai473?.plan,zone=plan?.zone??a.plan40?.zone,goal=Number.isInteger(zone)?ft458World(zone,plan?.target||{x:480,y:334}):null;
+  const other=f.boats439.filter(v=>v!==b&&v.dock&&Math.hypot(v.dock[0]-b.x,v.dock[1]-b.y)>240);
+  let target=null,score=Infinity;
+  for(const v of other){const d=Math.hypot(v.dock[0]-b.x,v.dock[1]-b.y);if(d>2500)continue;
+   const val=d+(goal?Math.hypot(v.dock[0]-goal[0],v.dock[1]-goal[1])*.65:0)+(brain?.target&&Math.hypot(v.dock[0]-brain.target[0],v.dock[1]-brain.target[1])<90?350:0);
+   if(val<score){score=val;target=v.dock.slice();}
+  }
+  if(!target){
+   for(let r=260;r<=900&&!target;r+=120)for(let i=0;i<24;i++){const ang=i*TAU/24,q=[b.x+r*Math.cos(ang),b.y+r*Math.sin(ang)];if(q[0]>0&&q[1]>0&&q[0]<ft436Active.world[0]&&q[1]<ft436Active.world[1]&&!wet439(...q)){target=q;break;}}
+  }
+  if(!target)target=b.dock.slice();
+  a.sail439={target,until:now+15,at:now,x:b.x,y:b.y,stall:0,side:Math.random()<.5?-1:1};
+ }
+ const v=a.sail439;
+ if(now-v.at>.65){v.stall=Math.hypot(b.x-v.x,b.y-v.y)<6?v.stall+1:0;v.at=now;v.x=b.x;v.y=b.y;}
+ const angle=Math.atan2(v.target[1]-b.y,v.target[0]-b.x);
+ if(Math.hypot(v.target[0]-b.x,v.target[1]-b.y)<95&&boatLanding486(b,angle)){return {dx:Math.cos(angle),dy:Math.sin(angle),attackNow:false,dashNow:false};}
+ let best=null;
+ for(const off of [0,.33*v.side,-.33*v.side,.66*v.side,-.66*v.side,1.1*v.side,-1.1*v.side,1.55*v.side,-1.55*v.side,2.3*v.side,-2.3*v.side,Math.PI]){
+  const an=angle+off,dx=Math.cos(an),dy=Math.sin(an),x=b.x+dx*9,y=b.y+dy*9;
+  if(!boatClear486(x,y,an,b)&&!boatClear486(x,y,b.face,b))continue;
+  const score=Math.abs(off)+(v.stall>0&&Math.sign(off)===v.side?-.2:0);
+  if(!best||score<best.score)best={dx,dy,score};
+ }
+ if(best){a.aiMode='sail';return {...best,attackNow:false,dashNow:false};}
+ if(a.jumpCD<=0&&!b.moored&&shipWear443(b,now)<.5)return {dx:Math.cos(angle),dy:Math.sin(angle),attackNow:false,dashNow:true};
+ return {dx:Math.cos(angle),dy:Math.sin(angle),attackNow:false,dashNow:false};
+}
+function cpuResetGoal486(a,z){
+ const b=a.ai473,p=b?.plan,q=p?.target||a.plan40?.target||a.goal;
+ a.skip486=(a.skip486||[]).filter(v=>v.until>ft.elapsed).slice(-8);
+ if(q&&!q.exit)a.skip486.push({target:fieldIdentity484(q),zone:p?.zone??z.id,until:ft.elapsed+5});
+ else if(p&&p.zone!==z.id)a.skip486.push({zone:p.zone,until:ft.elapsed+3});
+ if(b){b.plan=null;b.next=0;}a.plan40=a.goal=a.nav40=a.route486=null;a.aiT=0;
+}
+function cpuRecover486(a,z,st,dt,r){
+ const now=ft.elapsed,world=ft458World(z.id,a),v=a.recovery486??={at:now,x:world[0],y:world[1],count:0,side:Math.random()<.5?-1:1,until:0};
+ const active=!!r&&(Math.hypot(r.dx||0,r.dy||0)>.08||(!r.attackNow&&!a.wind43&&a.cd<=0&&a.aiMode!=='hold'&&a.aiMode!=='mission-hold'));
+ if(now-v.at>=.6){
+  const distance=Math.hypot(world[0]-v.x,world[1]-v.y);v.at=now;v.x=world[0];v.y=world[1];v.count=active&&distance<Math.min(11,st.speed*.10)?v.count+1:0;
+  if(v.count>=2){cpuResetGoal486(a,z);v.side*=-1;v.until=now+.85;v.count=0;const an=Math.atan2(r.dy||0,r.dx||0);let best=null;
+   for(let i=0;i<16;i++){const angle=an+(i-8)*TAU/16;if(!cpuStep486(a,z,angle,58,a.air>1))continue;const score=Math.abs(angleDelta(angle,an+v.side*Math.PI*.7));if(!best||score<best.score)best={angle,score};}
+   v.angle=best?.angle??an+v.side*Math.PI*.5;
+  }
+ }
+ if(v.until>now&&!r.attackNow&&!a.wind43&&!a.art483){
+  const angle=v.angle;if(cpuStep486(a,z,angle,35,a.air>1))return {dx:Math.cos(angle),dy:Math.sin(angle),attackNow:false,dashNow:false};
+  if(a.jumpCD<=0&&a.air<=0&&a.sword!=='gigan'&&!wheelWater442(a)){const [x,y]=world,dx=Math.cos(angle),dy=Math.sin(angle),q=[x+dx*100,y+dy*100];if(fieldBounds484({x:a.x+dx*100,y:a.y+dy*100},z.id)&&!wet439(...q))return {dx,dy,attackNow:false,dashNow:true};}
+  v.until=0;
+ }
+ return r;
+}
+const think486=ft05Think;
+ft05Think=function(a,z,st,dt){
+ if(a.local||a.remote||a.death||!ft)return think486(a,z,st,dt);
+ if(!isField439(ft)){
+  const r=think486(a,z,st,dt),tier=ftLevel69(ft.opts?.cpuDifficulty);
+  if(tier<3||ft.phase!=='final'||ft.arena431||ft.mode431||!['death','royale','survival'].includes(ft.rule)||a.wind43||a.art483||ft34Locked(a)||ft08Busy(a)||r?.moved||r?.dashNow||a.aiEvade>0||a.sword==='gigan')return r;
+  const w=sc445Weapon(a),range=w?C445.kits[w.kind].range:st.reach;
+  const foe=ft34Targets(a,z).filter(q=>ft34CanHit(q)&&dist(a,q)<range*.90&&ft40LineClear(a,q,z.obs,2)&&Math.abs((a.air||0)-(q.air||0))<58).sort((u,v)=>dist(a,u)-dist(a,v))[0];
+  if(foe&&a.cd<=0&&a.hp/a.max>.30){a.aiAim=Math.atan2(foe.y-a.y,foe.x-a.x);a.aiMode='opportunity';return {...r,dx:(r?.dx||0)*.45,dy:(r?.dy||0)*.45,attackNow:true,dashNow:false};}return r;
+ }
+ const boat=boatOf439(ft,a);if(boat)return sailCpu486(a,boat);
+ if(a.swim443||a.drown440||ft34Locked(a)||ft08Busy(a)||a.art483||a.wind43||a.sc09RevealUntil>ft.elapsed)return think486(a,z,st,dt);
+ let r=think486(a,z,st,dt);if(r?.moved)return r;
+ const tier=ftLevel69(ft.opts?.cpuDifficulty),hp=a.hp/Math.max(1,a.max),w=sc445Weapon(a),range=w?C445.kits[w.kind].range:st.reach;
+ if(tier>=3&&hp>.35&&a.sword!=='gigan'&&!r.dashNow&&!/evade|dodge|recover|heal|mission/.test(a.aiMode||'')){
+  // Take real opportunities across tile seams, without inflated reach or bonus damage.
+  const foes=fieldTargets484(a,z.id,a,range+65).filter(q=>ft34CanHit(q)&&ft34IsActor(q)&&dist(a,q)<=range*.92&&Math.abs(actorAltitude474(a)-targetAltitude474(q,z.id))<58&&sc445Clear(a,q,z.id));
+  const foe=foes.sort((u,v)=>u.hp/u.max-v.hp/v.max+dist(a,u)*.002-dist(a,v)*.002)[0];
+  if(foe&&a.cd<=0&&(hp>.55||foe.hp/foe.max<.35||ftStats(foe).atk<=st.atk*1.15)){
+   a.aiAim=Math.atan2(foe.y-a.y,foe.x-a.x);a.aiMode='opportunity';r={...r,attackNow:true,dx:r.dx*.35,dy:r.dy*.35,dashNow:false};
+  }
+ }
+ return cpuRecover486(a,z,st,dt,r||{dx:0,dy:0,attackNow:false,dashNow:false});
+};
+// Form-controlled CPUs use the same legal field navigation, including ship steering.
+const formCpu486=cpu447;cpu447=function(a,body){
+ if(!isField439(ft))return formCpu486(a,body);
+ const boat=boatOf439(ft,body);if(boat){const v=sailCpu486(body,boat);return {x:v.dx,y:v.dy,attack:false,dash:v.dashNow};}
+ const q=formCpu486(a,body),z=ft.zones[body.zone];
+ if(Math.hypot(q.x,q.y)<.05)return q;
+ const [x,y]=cpuSteer486(body,z,{x:body.x+q.x*70,y:body.y+q.y*70});return {...q,x,y};
+};
 window.__fieldTrial.start=ftStart;
 
  title();if(new URLSearchParams(location.search).get('practice')==='1')practiceStart();syncTouchUi();window.__starCoreBooted=true;window.__starCoreFrameStatus=()=>({fault:frameFault453,blocked:frameBlocked453,drawFailures:drawFailures453,contextLost:lossAt453!==null});requestAnimationFrame(frame);if(musicEnabled&&window.OfflineGameBgm52?.allowed())audioReady();
