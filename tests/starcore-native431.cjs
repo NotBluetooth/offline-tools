@@ -175,9 +175,12 @@ test('all six native online modes start with a remote actor, exchange encoded st
 });
 
 test('world CPU prioritizes available healing while ordinary CPU settings remain distinct',()=>{
- t.ftStart({count:4,duration:300,cpuDifficulty:'world'});const f=t.mode(),a=f.actors[1],z=f.zones[a.zone];f.intro=null;
+ t.ftStart({count:4,duration:300,cpuDifficulty:'world'});const f=t.mode(),a=f.actors[1];f.intro=null;
+ // Start from an actual dry corridor, independent of prior tests' RNG or a coastal spawn.
+ const region=t.region();let source=null,z=null;
+ for(const candidate of [f.zones[a.zone],...f.zones]){const q=region.zones[candidate.id].spawnPoints458.find(q=>q.x<780&&!t.firstWet(t.world(candidate.id,q),t.world(candidate.id,{x:q.x+60,y:q.y})));if(q){source=q;z=candidate;break;}}
+ assert.ok(source&&z,'dry healing path');t.place(a,a,...t.world(z.id,source));
  for(const b of f.actors)if(b!==a)b.zone=(a.zone+1)%f.zones.length;
- const source=t.region().zones[a.zone].spawnPoints458.find(q=>q.x<780&&!t.firstWet(t.world(a.zone,q),t.world(a.zone,{x:q.x+60,y:q.y})));assert.ok(source,'dry healing path');
  Object.assign(a,{hp:a.max*.25,inv:0,protection:0,x:source.x,y:source.y});z.obs=[];z.items=[{kind:'heal',x:source.x+60,y:source.y}];const v=t.think(a,z,1/30);
  assert.equal(a.aiMode,'recover');assert.ok(v.dx>0);assert.equal(v.attackNow,false);t.title();
 });
