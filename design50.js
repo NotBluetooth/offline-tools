@@ -27,6 +27,10 @@ const catalog={
  star:['action','#243453','#b4d9ff','M12 2l2.8 6.2 6.7.7-5 4.6 1.4 6.5-5.9-3.4-5.9 3.4 1.4-6.5-5-4.6 6.7-.7z M12 10v4','STAR CORE スターコア 星核'],
  online:['online','#315344','#c2f0dd','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c-6 5-6 13 0 18 M12 3c6 5 6 13 0 18','通信対戦 オンライン フレンド']
 };
+// Reuse existing library icon geometry for the new original spin-offs.
+catalog.castlemerge=['puzzle','#56432b','#f5dfb0',catalog.merge[3],'城ゲーム 築城の陣 城 合体 姫路城'];
+catalog.starfrontline=['action','#214c4b','#9de4d8',catalog.hoshiken[3],'スターコア フロントライン 拠点 攻防 ジョブ'];
+catalog.starrally=['action','#274865','#c4e5ff',catalog.star[3],'スターコア ターボラリー カート レース ドリフト'];
 const categories=[['all','すべて'],['action','アクション'],['puzzle','パズル'],['board','ボード・思考'],['chance','抽選'],['online','通信対戦']];
 function normalize(v){return String(v??'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).trim()}
 function matches(id,label,category,query){const entry=catalog[id];if(category!=='all'&&entry?.[0]!==category)return false;const hay=normalize(label+' '+(entry?.[4]||''));return normalize(query).split(/\s+/).filter(Boolean).every(w=>hay.includes(w))}
