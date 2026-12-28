@@ -1,0 +1,12 @@
+/* Responsive, shared spin-off play surfaces; scoped to new games. */
+.scarc-shell{width:min(100%,1020px);margin:auto;background:#15283c;color:#e7f5fa;border:1px solid #46647d;border-radius:17px;overflow:hidden;display:grid;gap:8px;padding:10px}
+.scarc-hud{font:700 clamp(12px,2.9vw,17px) system-ui;letter-spacing:.02em;padding:5px 7px;color:#dcecf1;text-align:center}
+.scarc-canvas{display:block;width:100%;height:auto;aspect-ratio:900/510;max-height:65dvh;object-fit:contain;touch-action:none;border-radius:10px;background:#15283c}
+.scarc-controls{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:stretch;touch-action:none}
+.scarc-button{appearance:none;min-height:46px;min-width:75px;flex:1 1 88px;padding:7px 8px;border-radius:10px;border:1px solid #6a98b0;color:#eafaff;background:linear-gradient(#365b73,#213950);font:700 13px system-ui;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;white-space:nowrap}
+.scarc-button[aria-pressed=true]{background:#246f7c;box-shadow:inset 0 0 0 2px #8fe7e4}.scarc-button:disabled{opacity:.45;cursor:default}.scarc-button:active{filter:brightness(1.3)}
+.scarc-status{margin:0;text-align:center;font:700 13px system-ui;min-height:1.2em;color:#ffedba}
+html[data-full69="starrally"] .scarc-button{flex:1 1 20%;min-width:62px;min-height:58px;font-size:clamp(12px,3.5vw,18px)}
+@media(max-width:520px){.scarc-shell{padding:5px;gap:5px}.scarc-controls{gap:4px}.scarc-button{min-width:65px;flex-basis:67px;font-size:12px}.scarc-canvas{max-height:59dvh}}
+
+#castle-game-open{display:none!important}

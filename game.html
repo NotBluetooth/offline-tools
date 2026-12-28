@@ -15445,7 +15445,7 @@ board439=function(a,body,b){
  const from=ft458World(a.zone,body),ok=boardBase443(a,body,b);if(!ok)return false;
  const to=ft458World(a.zone,body);b.launched443??=ft.elapsed;b.travel443??=0;a.swim443=null;a.drown440=null;
  a.board443={at:ft.elapsed,dx:clamp(from[0]-to[0],-100,100),dy:clamp(from[1]-to[1],-100,100)};
- body.roof475=0;body.groundStep474=null;a.sail439=null;a.route486=null;a.steerX=a.steerY=0;
+ body.roof475=0;body.groundStep474=null;a.sail439=null;a.route486=null;a.nav487=null;a.steerX=a.steerY=0;
  if(a.id===0){p.vx=p.vy=p.dash=0;p.runRamp=0;}
  const driver=b.seats.find(v=>v!==null),captain=ft.actors[driver];
  if(human486(a)&&captain!==a&&!human486(captain))swapHelm486(b,a.id);
@@ -15964,7 +15964,7 @@ function exitTarget486(a,z,dest){
  if(!goal)return null;
  const old=a.route486;
  if(old&&old.zone===z.id&&old.dest===dest&&old.until>now&&dist(a,old.target)>6)return old.target;
- let best=null;
+ const next=zoneNext487(z.id,dest);let best=null;
  for(const edge of ftNeighbors(z.id)){
   if(ft.zones[edge.id]?.sea458)continue;
   const cost=ft40ZoneDist(edge.id,dest);
@@ -15975,11 +15975,11 @@ function exitTarget486(a,z,dest){
    const far=ft458World(z.id,q),near=[far[0]-edge.dx*39,far[1]-edge.dy*39];
    if(!fieldBounds484(q,z.id)||firstWet440(near,far)||!sc445Clear({x:q.x-edge.dx*40,y:q.y-edge.dy*40},q,z.id))continue;
    const local=dist(a,q),direct=!firstWet440(world,far)?0:170;
-   const score=local+cost*260+direct+(a.prevZone40===edge.id?90:0);
-   if(!best||score<best.score)best={score,target:q};
+   const score=local+cost*260+direct+(a.prevZone40===edge.id?90:0)+(next==null?0:next===edge.id?-480:240);
+   if(!best||score<best.score)best={score,target:q,edge:edge.id};
   }
  }
- if(!best||best.score>ft40ZoneDist(z.id,dest)*260+660){
+ if(!best||best.edge!==next&&best.score>ft40ZoneDist(z.id,dest)*260+660){
   // Seek a reachable harbour rather than repeatedly walking into water.
   const candidates=ft.boats439.filter(b=>b.sinking443==null&&b.seats.includes(null)&&Math.hypot(b.dock[0]-world[0],b.dock[1]-world[1])<650).sort((u,v)=>Math.hypot(u.dock[0]-world[0],u.dock[1]-world[1])-Math.hypot(v.dock[0]-world[0],v.dock[1]-world[1]));
   for(const b of candidates){if(firstWet440(world,b.dock))continue;
@@ -16037,7 +16037,7 @@ function sailCpu486(a,b){
 }
 function cpuResetGoal486(a,z){
  const b=a.ai473,p=b?.plan,q=p?.target||a.plan40?.target||a.goal;
- a.skip486=(a.skip486||[]).filter(v=>v.until>ft.elapsed).slice(-8);
+ a.nav487=null;a.skip486=(a.skip486||[]).filter(v=>v.until>ft.elapsed).slice(-8);
  if(q&&!q.exit)a.skip486.push({target:fieldIdentity484(q),zone:p?.zone??z.id,until:ft.elapsed+5});
  else if(p&&p.zone!==z.id)a.skip486.push({zone:p.zone,until:ft.elapsed+3});
  if(b){b.plan=null;b.next=0;}a.plan40=a.goal=a.nav40=a.route486=null;a.aiT=0;
@@ -16091,6 +16091,196 @@ const formCpu486=cpu447;cpu447=function(a,body){
  if(Math.hypot(q.x,q.y)<.05)return q;
  const [x,y]=cpuSteer486(body,z,{x:body.x+q.x*70,y:body.y+q.y*70});return {...q,x,y};
 };
+// 4.3.17: bounded world-space pathfinding, synchronized decks and legal ranged tactics.
+// Route decisions across districts use actual dry connecting portals and physical map dimensions.
+const portals487=new WeakMap();
+function portal487(id,edge){
+ const map=ft436Active;let cache=portals487.get(map);if(!cache){cache=new Map();portals487.set(map,cache);}
+ const key=Math.min(id,edge.id)+':'+Math.max(id,edge.id);if(cache.has(key))return cache.get(key);
+ const values=edge.dx?[174,222,270,318,366,414,462,494]:[83,174,266,358,450,542,634,726,818,877];
+ const pass=values.some(v=>{
+  const q={x:edge.dx<0?65:edge.dx>0?895:v,y:edge.dy<0?158:edge.dy>0?510:v};
+  const [x,y]=ft458World(id,q),dx=edge.dx*23,dy=edge.dy*23;
+  return fieldBounds484(q,id)&&!firstWet440([x-dx,y-dy],[x+dx,y+dy]);
+ });
+ cache.set(key,pass);return pass;
+}
+function zoneNext487(start,goal){
+ if(start===goal)return null;
+ const n=ft458Grid(),h=id=>Math.abs(id%n-goal%n)*830+Math.abs(Math.floor(id/n)-Math.floor(goal/n))*352;
+ if(h(start)>6400)return null; // beyond the immediate strategic horizon, the ordinary planner still works
+ const open=[{id:start,g:0,first:null,f:h(start)}],seen=new Map([[start,0]]);let count=0;
+ while(open.length&&count++<44){
+  open.sort((a,b)=>b.f-a.f);const q=open.pop();
+  if(q.g>seen.get(q.id))continue;if(q.id===goal)return q.first;
+  for(const e of ftNeighbors(q.id)){
+   if(ft.zones[e.id]?.sea458||!portal487(q.id,e))continue;
+   const g=q.g+(e.dx?830:352);if(seen.has(e.id)&&seen.get(e.id)<=g)continue;
+   seen.set(e.id,g);open.push({id:e.id,g,first:q.first??e.id,f:g+h(e.id)});
+  }
+ }return null; // a disconnected island is handled by the port/boat planner
+}
+// Shared search uses actual collision queries, not fictitious terrain or transport.
+function route487(start,goal,step,clear,budget=144,horizon=560){
+ const distance=dist(start,goal);if(distance<3)return [];
+ const scale=Math.min(1,horizon/distance),target={x:start.x+(goal.x-start.x)*scale,y:start.y+(goal.y-start.y)*scale};
+ if(clear(start,target))return [target];
+ const nodes=new Map(),open=[],root={...start,i:0,j:0,g:0,h:dist(start,target),prev:null};root.f=root.h;open.push(root);nodes.set('0:0',root);
+ let best=root,end=null,count=0;
+ while(open.length&&count++<budget){
+  open.sort((a,b)=>b.f-a.f||b.h-a.h);const cur=open.pop();
+  if(cur.closed)continue;cur.closed=true;
+  if(cur.h<best.h)best=cur;
+  if(cur.h<=step*1.65&&clear(cur,target)){end={...target,prev:cur};break;}
+  for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
+   const i=cur.i+di,j=cur.j+dj,key=i+':'+j,x=start.x+i*step,y=start.y+j*step;
+   if(Math.hypot(i,j)*step>horizon+step*2)continue;
+   const g=cur.g+Math.hypot(di,dj)*step,old=nodes.get(key);
+   if(old&&old.g<=g+.01)continue;
+   const next={x,y,i,j,g,h:Math.hypot(x-target.x,y-target.y),prev:cur};
+   if(!clear(cur,next))continue;
+   next.f=g+next.h*1.13;if(old)old.closed=true;nodes.set(key,next);open.push(next);
+  }
+ }
+ let node=end||(best.h<root.h-step*.4?best:null);
+ if(!node)return [];
+ const path=[];while(node.prev){path.unshift({x:node.x,y:node.y});node=node.prev;}return path;
+}
+function routeWaypoint487(path,pos,clear,near){
+ let advanced=false;while(path.length&&dist(pos,path[0])<near){path.shift();advanced=true;}
+ if(advanced)for(let i=Math.min(path.length-1,4);i>0;i--)if(clear(pos,path[i])){path.splice(0,i);break;}
+ return path[0]||null;
+}
+function landClear487(a,zone,start,end){
+ const d=dist(start,end);if(d<.01)return true;
+ const off=fieldOffset484(zone,0),from={x:start.x-off.x+65,y:start.y-off.y+158};
+ // cpuStep486 checks physical objects in all intersected districts, including seam neighbors.
+ return cpuStep486({...from,air:a.air,jv:a.jv,sword:a.sword,form447:a.form447,boat439:a.boat439},ft.zones[zone],Math.atan2(end.y-start.y,end.x-start.x),d,false);
+}
+const direction487=ft40Direction;
+ft40Direction=function(a,target,z){
+ if(!isField439(ft)||!a||!z||!target||a.local||a.remote||a.id===0||a.air>1||a.jv>0||boatOf439(ft,a)||a.swim443||f447(a))return direction487(a,target,z);
+ const [x,y]=ft458World(z.id,a),[gx,gy]=ft458World(z.id,target),pos={x,y},goal={x:gx,y:gy},d=dist(pos,goal);
+ if(d<5)return [0,0];
+ const clear=(u,v)=>landClear487(a,z.id,u,v),now=ft.elapsed;
+ let r=a.nav487;
+ const fresh=!r||r.map!==ft436Active.id||dist(r.goal,goal)>45;
+ if(fresh||r.until<=now){
+  const scale=Math.min(1,240/d),probe={x:x+(gx-x)*scale,y:y+(gy-y)*scale};
+  const path=clear(pos,probe)?[]:route487(pos,goal,38,clear,138,440);
+  r=a.nav487={map:ft436Active.id,goal,path,until:now+(path.length?1.45:.5),direct:!path.length};
+ }
+ if(r.path.length){
+  const q=routeWaypoint487(r.path,pos,clear,13);
+  if(q){const dd=dist(pos,q),step=Math.min(dd,39),next={x:x+(q.x-x)*step/dd,y:y+(q.y-y)*step/dd};if(clear(pos,next))return norm(q.x-x,q.y-y);}
+  r.until=Math.min(r.until,now+.20);r.path=[];
+ }
+ return direction487(a,target,z);
+};
+// Keep the second rider at the moving deck's current world position even within one frame.
+function syncDeck487(b,skip=null){
+ for(const id of b.seats.slice()){
+  if(id===null||id===skip)continue;const a=ft.actors[id];
+  if(!a||a.death||a.boat439!==b.id){const i=b.seats.indexOf(id);if(i>=0)b.seats[i]=null;continue;}
+  const body=id===0?p:a,k=id===0?'jumpZ':'air',v=id===0?'jumpV':'jv';
+  if((body[k]||0)>1||(body[v]||0)>0){releaseBoat439(a,b);a.seaJump439={boat:b.id,x:b.x,y:b.y};continue;}
+  placeSeat439(a,b,body);
+ }
+}
+const fleetMove487=fleetMove439;fleetMove439=function(a,body,start,end,grounded){
+ const old=ft&&boatOf439(ft,a),r=fleetMove487(a,body,start,end,grounded),b=ft&&boatOf439(ft,a);
+ if(old&&old!==b)syncDeck487(old);
+ if(b)syncDeck487(b,a.id);
+ return r;
+};
+const board487=board439;board439=function(a,body,b){const ok=board487(a,body,b);if(ok)syncDeck487(b);return ok;};
+function waterClear487(b,near,u,v){
+ const d=dist(u,v),angle=Math.atan2(v.y-u.y,v.x-u.x),n=Math.max(1,Math.ceil(d/13));
+ for(let i=1;i<=n;i++){const x=u.x+(v.x-u.x)*i/n,y=u.y+(v.y-u.y)*i/n;if(!boatWater486(x,y,angle)||near.some(s=>boatOverlap486(x,y,angle,s)))return false;}
+ return true;
+}
+function coastGoal487(b,target,near,clear){
+ // Dock coordinates are dry; navigate around peninsulas to a wet approach before landing.
+ const [tx,ty]=target,angle=Math.atan2(b.y-ty,b.x-tx);let best=null;
+ for(const d of [48,66,84,110,148])for(const off of [0,.44,-.44,.88,-.88,1.4,-1.4,2.1,-2.1,Math.PI]){
+  const x=tx+Math.cos(angle+off)*d,y=ty+Math.sin(angle+off)*d,face=angle+off+Math.PI;
+  if(!boatWater486(x,y,face)||near.some(s=>boatOverlap486(x,y,face,s)))continue;
+  const length=Math.hypot(x-b.x,y-b.y),score=length+d*.55;
+  if(!best||score<best.score)best={x,y,score};
+ }return best;
+}
+const sail487=sailCpu486;sailCpu486=function(a,b){
+ const fallback=sail487(a,b),v=a.sail439,now=ft.elapsed;
+ if(b.seats.find(id=>id!==null)!==a.id||!v?.target||b.sinking443!=null||fallback.dashNow)return fallback;
+ const pos={x:b.x,y:b.y},wear=shipWear443(b,now);
+ if(wear<.28&&(!v.emergency487||v.emergency487<now)){
+  // Do not send a near-expiry vessel on another long crossing.
+  let goal=null,best=Infinity;
+  for(let r=55;r<=440;r+=55)for(let i=0;i<20;i++){
+   const angle=i*TAU/20,x=b.x+Math.cos(angle)*r,y=b.y+Math.sin(angle)*r;
+   if(wet439(x,y)||!fieldBounds484({x:x+65,y:y+158},0))continue;
+   const score=r+(firstWet440([x,y],[x+Math.cos(angle)*24,y+Math.sin(angle)*24])?140:0);
+   if(score<best){best=score;goal=[x,y];}
+  }
+  if(goal){v.target=goal;v.nav487=null;v.until=now+3;v.emergency487=now+2;}
+ }
+ const an=Math.atan2(v.target[1]-b.y,v.target[0]-b.x);
+ if(Math.hypot(v.target[0]-b.x,v.target[1]-b.y)<95&&boatLanding486(b,an))return {dx:Math.cos(an),dy:Math.sin(an),attackNow:false,dashNow:false};
+ const near=ft.boats439.filter(s=>s!==b&&Math.hypot(s.x-b.x,s.y-b.y)<950),clear=(u,w)=>waterClear487(b,near,u,w);
+ let r=v.nav487;
+ if(!r||r.until<=now||r.target[0]!==v.target[0]||r.target[1]!==v.target[1]){
+  const goal=coastGoal487(b,v.target,near,clear);
+  if(!goal){v.nav487={target:v.target.slice(),path:[],until:now+1};return fallback;}
+  r=v.nav487={target:v.target.slice(),path:route487(pos,goal,54,clear,142,520),until:now+1.7};
+ }
+ const q=routeWaypoint487(r.path,pos,clear,20);
+ if(q){const angle=Math.atan2(q.y-b.y,q.x-b.x),dx=Math.cos(angle),dy=Math.sin(angle);
+  if(boatClear486(b.x+dx*9,b.y+dy*9,angle,b)||boatClear486(b.x+dx*9,b.y+dy*9,b.face,b)){a.aiMode='sail-route';return {dx,dy,attackNow:false,dashNow:false};}
+  r.until=Math.min(r.until,now+.25);r.path=[];
+ }
+ return fallback;
+};
+// Look at the actual released projectile events rather than a nominal melee range.
+function rangedChoice487(a,z,w){
+ const modes=a.air>3?['air','airheavy']:['normal','dash','heavy','dashheavy'],now=ft.elapsed,options=[];
+ let max=0;
+ for(const mode of modes){
+  const move=C445.select(w,now,mode);if(!move)continue;
+  const events=move.events.filter(e=>e.power>0&&['shot','return'].includes(e.kind)).map(e=>sc445Range(a,e));
+  for(const e of events)max=Math.max(max,e.r);
+  if(events.length)options.push({mode,move,events});
+ }
+ if(max<110)return null;
+ let best=null;
+ for(const q of fieldTargets484(a,z.id,a,max+35)){
+  if(!ft34IsActor(q)||!ft34CanHit(q)||q.id===a.id||Math.abs(actorAltitude474(a)-targetAltitude474(q,z.id))>42||!sc445Clear(a,q,z.id))continue;
+  const d=dist(a,q);if(d<80||d>max+18)continue;
+  for(const op of options){
+   let value=0,first=Infinity;
+   for(const e of op.events){
+    if(d>e.r*.96+(e.radius||8)||Math.abs(Math.sin(e.off||0))*d>(e.radius||8)+(q.r||18))continue;
+    value+=e.power;first=Math.min(first,e.t+d/Math.max(120,e.speed||450));
+   }
+   if(!value)continue;
+   const score=value/(.35+op.move.time+first*.45)+(1-q.hp/q.max)*.20-d*.0005;
+   if(!best||score>best.score)best={mode:op.mode,angle:Math.atan2(q.y-a.y,q.x-a.x),score,kind:w.kind,at:now,target:q.id};
+  }
+ }return best;
+}
+const think487=ft05Think;ft05Think=function(a,z,st,dt){
+ const r=think487(a,z,st,dt);delete a.fire487;
+ if(!isField439(ft)||a.id===0||a.local||a.remote||a.death||r?.moved||r?.dashNow||a.cd>0||a.hp/a.max<.42||a.wind43||a.art483||ft34Locked(a)||ft08Busy(a)||a.swim443||a.drown440||boatOf439(ft,a)||f447(a)||possessed447(a)||/evade|dodge|recover|heal|mission/.test(a.aiMode||'')||ftLevel69(ft.opts?.cpuDifficulty)<4)return r;
+ const w=sc445Weapon(a);if(!w||w.action||w.next>ft.elapsed)return r;
+ const choice=rangedChoice487(a,z,w);if(!choice)return r;
+ a.fire487=choice;a.aiAim=choice.angle;a.aiMode='ranged-opportunity';
+ return {...r,dx:(r?.dx||0)*.22,dy:(r?.dy||0)*.22,attackNow:true,dashNow:false};
+};
+const fire487=ft34Fire;ft34Fire=function(a,angle=a.face){
+ const q=a.fire487,w=sc445Weapon(a);delete a.fire487;
+ if(isField439(ft)&&q&&w?.kind===q.kind&&ft.elapsed-q.at<.12&&!w.action&&w.next<=ft.elapsed&&!a.local&&!a.remote&&!ft34Locked(a)&&!f447(a)&&!possessed447(a))return sc445Attack(a,q.mode,q.angle);
+ return fire487(a,angle);
+};
+
 window.__fieldTrial.start=ftStart;
 
  title();if(new URLSearchParams(location.search).get('practice')==='1')practiceStart();syncTouchUi();window.__starCoreBooted=true;window.__starCoreFrameStatus=()=>({fault:frameFault453,blocked:frameBlocked453,drawFailures:drawFailures453,contextLost:lossAt453!==null});requestAnimationFrame(frame);if(musicEnabled&&window.OfflineGameBgm52?.allowed())audioReady();
