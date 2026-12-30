@@ -52,7 +52,7 @@ test('current release includes and automatically displays its startup changelog'
  assert.ok(m.files.includes('./'+name));assert.ok(log.startsWith('OFFLINE '+m.version));
  assert.ok(Array.isArray(latest.releaseNotes)&&latest.releaseNotes.length>0);
  const update=read('update.js').toString('utf8');
- assert.ok(update.includes('function showReleaseLog(release)'));
+ assert.ok(update.includes('function showReleaseLog(release,force=false)'));
  assert.ok(update.includes('if(available)showReleaseLog(available)'));
  assert.ok(css.includes('#releaseLogDialog36'));assert.ok(update.includes("sessionStorage.getItem('offline-release-log-pending')"));assert.ok(update.includes("showReleaseLog({version,releaseNotes:notes},true)"));assert.ok(read('wait-desk.js').toString('utf8').includes("sessionStorage.setItem('offline-release-log-pending',done)"));assert.ok(read('install.html').toString('utf8').includes(update.trim()));
 });
