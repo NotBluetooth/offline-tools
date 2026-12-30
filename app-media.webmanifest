@@ -1,0 +1,19 @@
+{
+  "id": "./app-media",
+  "name": "OFFLINE 動画シアター",
+  "short_name": "シアター",
+  "start_url": "./theater.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#8b426c",
+  "background_color": "#15243b",
+  "icons": [
+    {
+      "src": "app-icon-media.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

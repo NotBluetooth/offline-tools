@@ -1,0 +1,19 @@
+{
+  "id": "./app-measure",
+  "name": "OFFLINE 計測",
+  "short_name": "計測",
+  "start_url": "./app-measure.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#167b62",
+  "background_color": "#15243b",
+  "icons": [
+    {
+      "src": "app-icon-measure.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

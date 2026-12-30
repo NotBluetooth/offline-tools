@@ -1,0 +1,19 @@
+{
+  "id": "./app-star",
+  "name": "OFFLINE スターコア",
+  "short_name": "STAR CORE",
+  "start_url": "./app-star.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#172e62",
+  "background_color": "#15243b",
+  "icons": [
+    {
+      "src": "app-icon-star.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

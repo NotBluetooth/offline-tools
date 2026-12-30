@@ -1,0 +1,19 @@
+{
+  "id": "./app-tools",
+  "name": "OFFLINE 便利ツール",
+  "short_name": "便利ツール",
+  "start_url": "./app-tools.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#4f607c",
+  "background_color": "#15243b",
+  "icons": [
+    {
+      "src": "app-icon-tools.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
