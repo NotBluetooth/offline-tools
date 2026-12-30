@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 const F=typeof module!=='undefined'?require('./map-transit-fares435.js'):root.OFFLINE_TRANSIT_FARES435,R=typeof module!=='undefined'?require('./map-transit-rt435.js'):root.OFFLINE_TRANSIT_RT435;
-const DAY=86400,MAX=96*1024*1024,required=['stops','routes','trips','stop_times'],allowed=new Set([...required,'calendar','calendar_dates','transfers','frequencies','agency','feed_info',...F.names]);
+const DAY=86400,MAX=96*1024*1024,required=['stops','routes','trips','stop_times'],allowed=new Set([...required,'calendar','calendar_dates','transfers','frequencies','agency','feed_info','pathways','levels',...F.names]);
 function csv(text){
  const rows=[];let row=[],v='',quoted=false;text=text.replace(/^\uFEFF/,'');
  for(let i=0;i<=text.length;i++){const c=text[i]??'\n';if(quoted){if(c==='"'){if(text[i+1]==='"'){v+='"';i++;}else quoted=false;}else v+=c;continue;}
@@ -45,12 +45,12 @@ function parse(files){
  }
  if(!services.length)throw Error('時刻表付きの有効な便がありません');
  const label=t.agency.map(a=>a.agency_name).filter(Boolean).join('・')||'交通データ';
- return {label,stops:[...stops.values()],services,calendar:[...calendar.values()],exceptions:[...exceptions],transfers:t.transfers,fares:F.fareData(t),skipped};
+ return {label,stops:[...stops.values()],services,calendar:[...calendar.values()],exceptions:[...exceptions],transfers:t.transfers,pathways:t.pathways,levels:t.levels,fares:F.fareData(t),skipped};
 }
 function dateKey(d){return d.toISOString().slice(0,10).replace(/-/g,'');}
 function active(cal,exc,id,d){const key=dateKey(d),ex=exc.get(id+'|'+key);if(ex)return ex==='1';const r=cal.get(id);return !!r&&r.start_date<=key&&key<=r.end_date&&r[['sunday','monday','tuesday','wednesday','thursday','friday','saturday'][d.getUTCDay()]]==='1';}
 function model(feeds,{walk=null,maxWalk=500,access=null}={}){
- const stops=[],trips=[],edges=[],byKey=new Map(),groups=new Map(),banned=new Set(),cells=new Map(),walkCache=new Map();let skipped=0;
+ const stops=[],trips=[],edges=[],byKey=new Map(),groups=new Map(),pathwayStations=new Set(),banned=new Set(),cells=new Map(),walkCache=new Map();let skipped=0;
  for(const [n,f] of feeds.entries()){
  const policy=F.policy(f.fares),rt=R.index(f.rtSnapshot),key=s=>n+'|'+s,cal=new Map(f.calendar.map(x=>[x.service_id,x])),exc=new Map(f.exceptions);skipped+=f.skipped;
  for(const s of f.stops){const id=stops.length;byKey.set(key(s.stop_id),id);stops.push({id,name:s.stop_name||s.stop_id,p:[s.lng,s.lat],feed:n,agency:f.label,loc:s.location_type||'0',parent:s.parent_station||'',rawId:s.stop_id,zone:s.zone_id||''});edges.push([]);}
@@ -61,8 +61,21 @@ function model(feeds,{walk=null,maxWalk=500,access=null}={}){
  // Trip/route-specific transfer rules cannot be safely generalized.
  if(t.from_trip_id||t.to_trip_id||t.from_route_id||t.to_route_id){banned.add(a+'|'+b);continue;}
  if(t.transfer_type==='3'){banned.add(a+'|'+b);continue;}if(!['','0','1','2'].includes(t.transfer_type||''))continue;const sec=Number(t.min_transfer_time||180);if(Number.isFinite(sec)&&sec>=0)edges[a].push({to:b,sec:Math.max(1,sec),kind:'transfer'});}
+ for(const p of f.pathways||[]){
+  const a=byKey.get(key(p.from_stop_id)),b=byKey.get(key(p.to_stop_id));if(a===undefined||b===undefined||a===b)continue;
+  const mode=Number(p.pathway_mode),length=Number(p.length),time=Number(p.traversal_time);
+  if(!Number.isInteger(mode)||mode<1||mode>7)continue;
+  const speed=mode===2||mode===4||mode===5?.65:mode===3?1.4:1.15;
+  const sec=Number.isFinite(time)&&time>=0?Math.max(1,Math.ceil(time)):Number.isFinite(length)&&length>=0?Math.max(1,Math.ceil(length/speed)):null;
+  if(sec===null)continue;
+  const edge={to:b,sec,kind:'pathway',pathwayMode:mode,estimated:!(Number.isFinite(time)&&time>=0),distance:Number.isFinite(length)&&length>=0?length:null,stairCount:Number(p.stair_count)||0,maxSlope:Number(p.max_slope)||0,minWidth:Number(p.min_width)||0};
+  edges[a].push(edge);
+  if(p.is_bidirectional==='1')edges[b].push({...edge,to:a});
+  const rootId=i=>stops[i].parent||stops[i].rawId;
+  pathwayStations.add(stops[a].feed+'|'+rootId(a));pathwayStations.add(stops[b].feed+'|'+rootId(b));
  }
- for(const g of groups.values())for(const a of g)for(const b of g)if(a!==b&&!edges[a].some(e=>e.to===b))edges[a].push({to:b,sec:180,kind:'transfer'});
+ }
+ for(const [parent,g] of groups)if(!pathwayStations.has(stops[parent].feed+'|'+stops[parent].rawId))for(const a of g)for(const b of g)if(a!==b&&!edges[a].some(e=>e.to===b))edges[a].push({to:b,sec:180,kind:'transfer'});
  for(const s of stops){const x=Math.floor(s.p[0]*100),y=Math.floor(s.p[1]*100),k=x+'|'+y;if(!cells.has(k))cells.set(k,[]);cells.get(k).push(s);}
  function foot(a){if(walkCache.has(a))return walkCache.get(a);const s=stops[a],out=edges[a].filter(e=>!banned.has(a+'|'+e.to));if(walk){
  const x=Math.floor(s.p[0]*100),y=Math.floor(s.p[1]*100);
