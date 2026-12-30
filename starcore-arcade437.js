@@ -47,7 +47,7 @@ function makeTrack(index){
 }
 const ITEMS=['ターボセル','磁気パルス','防護フィールド'];
 function raceEngine(index=0,difficulty='normal',rng=Math.random,laps=3,palette=0){
- const track=makeTrack(index),limit=laps*track.len,diff=DIFF[difficulty]||1,s={track,laps,limit,time:0,countdown:3,racers:[],result:null,fx:[],pads:Array.from({length:6},(_,i)=>({s:track.len*(i+.54)/6,lane:i%2?21:-21})),control:{steer:0,drift:false},finished:[]};
+ const track=makeTrack(index),limit=laps*track.len,diff=DIFF[difficulty]||1,s={track,laps,limit,time:0,countdown:3,racers:[],result:null,fx:[],lastCollision:-Infinity,pads:Array.from({length:6},(_,i)=>({s:track.len*(i+.54)/6,lane:i%2?21:-21})),control:{steer:0,drift:false},finished:[]};
  for(let i=0;i<8;i++)s.racers.push({id:i,palette:i?i%4:palette,name:i?'CPU '+i:'あなた',s:-i*22-8,lane:(i%2?1:-1)*16,v:0,boost:0,slow:0,shield:0,drift:0,item:null,lastPad:'',finish:null,personality:rng(),ai:0,drifting:false});
  const player=s.racers[0];s.player=player;
  function use(r){if(r.item===null||r.finish!==null||s.countdown>0||s.result)return false;const item=r.item;r.item=null;if(item===0)r.boost=Math.max(r.boost,2.4);if(item===2)r.shield=4.5;if(item===1){let hit=0;for(const other of s.racers)if(other!==r&&other.finish===null&&Math.abs(other.s-r.s)<150&&other.shield<=0){other.slow=Math.max(other.slow,1.45);hit++}r.boost=Math.max(r.boost,hit?.45:.75);s.fx.push({s:r.s,life:.5})}return true}
@@ -63,7 +63,7 @@ function raceEngine(index=0,difficulty='normal',rng=Math.random,laps=3,palette=0
  for(const [i,p] of s.pads.entries()){const lap=Math.floor(r.s/track.len),absolute=lap*track.len+p.s,key=lap+':'+i;if(Math.abs(r.s-absolute)<14&&Math.abs(r.lane-p.lane)<24&&r.item===null&&r.lastPad!==key){r.item=rnd(rng,ITEMS.length);r.lastPad=key}}
  if(r.s>=limit){r.finish=s.time-dt+dt*clamp((limit-previous)/Math.max(.0001,r.s-previous),0,1);r.s=limit;s.finished.push(r.id)}
  }
- for(let i=0;i<s.racers.length;i++)for(let j=i+1;j<s.racers.length;j++){const a=s.racers[i],b=s.racers[j];if(a.finish!==null||b.finish!==null)continue;if(Math.abs(a.s-b.s)<16&&Math.abs(a.lane-b.lane)<15){const sign=a.lane===b.lane?(i%2?1:-1):Math.sign(a.lane-b.lane);a.lane=clamp(a.lane+sign*21*dt,-79,79);b.lane=clamp(b.lane-sign*21*dt,-79,79);a.v*=.997;b.v*=.997}}
+ for(let i=0;i<s.racers.length;i++)for(let j=i+1;j<s.racers.length;j++){const a=s.racers[i],b=s.racers[j];if(a.finish!==null||b.finish!==null)continue;if(Math.abs(a.s-b.s)<16&&Math.abs(a.lane-b.lane)<15){const sign=a.lane===b.lane?(i%2?1:-1):Math.sign(a.lane-b.lane);a.lane=clamp(a.lane+sign*21*dt,-79,79);b.lane=clamp(b.lane-sign*21*dt,-79,79);if((a.id===0||b.id===0)&&s.time-s.lastCollision>.65){s.lastCollision=s.time;s.fx.push({s:s.player.s,life:.32,kind:'collision'})}a.v*=.997;b.v*=.997}}
  for(const e of s.fx)e.life-=dt;s.fx=s.fx.filter(e=>e.life>0);if(player.finish!==null)s.result={rank:s.rank().findIndex(x=>x===player)+1,time:player.finish}
  };return s
 }
@@ -108,7 +108,7 @@ function raceMount(ctx){
  const cfg=ctx.gameCfg(),s=raceEngine(Number(cfg.course)||0,cfg.difficulty,Math.random,Number(cfg.laps)||3,Number(cfg.driver)||0),ui=canvasUI(ctx,'スターコア：ターボラリー',s.track.name,'自動アクセル。左右で走行ラインを調整、ドリフトでターボを貯める。'),g=ui.g;
  const soundAt=new Map(),cue=(name,gap=110)=>{const now=Date.now();if(now-(soundAt.get(name)||0)<gap)return;soundAt.set(name,now);try{ctx.sound(name)}catch{}};
  const visual=name=>{const cls='scarc-'+name;ui.canvas.classList.remove(cls);void ui.canvas.offsetWidth;ui.canvas.classList.add(cls)};
- let isPaused=()=>false,announced=false,pointers=new Map(),keys=new Set(),lastCountdown=3,wasDrifting=false,lastBoost=0,lastShield=0,lastSlow=0,lastItem=null,lastRank=8;
+ let isPaused=()=>false,announced=false,pointers=new Map(),keys=new Set(),lastCountdown=3,wasDrifting=false,lastBoost=0,lastShield=0,lastSlow=0,lastItem=null,lastRank=8,lastLap=1;const seenRaceFx=new WeakSet();
  const left=button(ui.controls,'◀ 左',()=>{}),right=button(ui.controls,'右 ▶',()=>{}),drift=button(ui.controls,'ドリフト',()=>{}),item=button(ui.controls,'アイテム',()=>fireItem());
  // Capture the item before the engine consumes it so each power has a distinct cue.
  function fireItem(){if(isPaused()||s.player.item===null)return false;const id=s.player.item;if(!s.use())return false;cue(id===0?'go':id===1?'goal45':'toggleOn',170);visual(id===0?'boost':id===1?'pulse':'shield');return true}
@@ -126,6 +126,8 @@ function raceMount(ctx){
  let hudLast='';isPaused=loop(ctx,ui,dt=>{
   const previousCountdown=s.countdown,previousItem=s.player.item,previousDrift=s.player.drifting,previousBoost=s.player.boost,previousShield=s.player.shield,previousSlow=s.player.slow,previousRank=s.rank().findIndex(r=>r.id===0);
   s.step(dt);
+  for(const fx of s.fx){if(fx?.kind==='collision'&&!seenRaceFx.has(fx)){seenRaceFx.add(fx);cue('hit',260);visual('impact')}}
+  const lap=Math.min(s.laps,Math.max(1,Math.floor((s.player.s+8)/t.len)+1));if(lap>lastLap){lastLap=lap;cue('stage',400);visual('rank')}
   const count=Math.ceil(s.countdown);
   if(count>0&&count<lastCountdown){cue('countdown',420);visual('countdown')}
   if(previousCountdown>0&&s.countdown===0){cue('go',240);visual('start')}
