@@ -19,10 +19,10 @@ function compare(a,b,priority){
  }
  if(priority==='fewest')return a.boardings-b.boardings||a.walkingSeconds-b.walkingSeconds||a.arrival-b.arrival;
  if(priority==='easy'){
-  // Comfort is a transparent soft preference: fewer changes first, then less walking,
-  // then earlier arrival. It never pretends to know crowding or seat availability.
-  const sa=a.transferCount*900+a.walkingSeconds*1.5+a.duration*.15;
-  const sb=b.transferCount*900+b.walkingSeconds*1.5+b.duration*.15;
+  // One extra transfer costs 15 minutes; walking is weighted at 1.5x total journey time.
+  // This balances comfort against excessive detours and never guesses crowding or seats.
+  const sa=a.duration+a.walkingSeconds*.5+a.transferCount*900;
+  const sb=b.duration+b.walkingSeconds*.5+b.transferCount*900;
   return sa-sb||a.arrival-b.arrival;
  }
  return a.arrival-b.arrival||a.boardings-b.boardings||a.walkingSeconds-b.walkingSeconds;
