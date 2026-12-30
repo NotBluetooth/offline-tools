@@ -1,6 +1,6 @@
 {
   "version": "4.3.24",
-  "manifestHash": "28327f2e55028614c91b626cb247af320bda05f442ff6580d05079a382dd6aaf",
+  "manifestHash": "49c0e0d6fc247ae960eeec243335596b566e1a6b52aad387fde357e8f416c695",
   "releaseNotes": [
     "全ゲームの表示領域を実測して、縦横回転時の画面・操作ボタンの配置を安定化。",
     "STAR COREのHUD・フィールド・手動回転、ミニゲームの盤面・コントローラー、対戦広場の表示を整理。",

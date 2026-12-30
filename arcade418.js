@@ -276,11 +276,14 @@ function mount(kind,api){const cfg={...api.gameCfg(),seed:freshSeed78()},m=model
  const {el,btn,listen,clean,stage,actions,reduce,sound,say,record,live}=api,canvas=el('canvas','','canvas37 arc418-canvas'),board=el('div','','arc420-board'),hud=el('div','','arc418-hud'),h1=el('strong'),h2=el('strong'),h3=el('strong'),sub=el('p','','arc418-sub');canvas.width=m.W;canvas.height=m.H;canvas.setAttribute('aria-label',name+'のゲーム画面');hud.append(h1,h2,h3);board.append(canvas);stage.append(hud,board,sub);const g=canvas.getContext('2d'),fx=effects418(reduce),core=kind==='bomber'?starCore420(reduce):null,key='offline-arcade418-best-'+kind+'-'+(cfg.mode||'default');let best=0;try{best=Number(localStorage.getItem(key))||0}catch{}let resultSaved=false,scoreSubmitted=false,last=0,acc=0,raf=0,overlay='',overlayT=0,overlayMax=0,overlayPriority=0,shown='',finalT=0,endAge=0;const inputs=new Map(),holdResets=[];let stickReset=null;
  const root=document.documentElement;
  if(root?.dataset)root.dataset.arcade420=kind;
- let fitObserver=null;
+ let fitObserver=null,fitFrame=0;
+ // ResizeObserver runs before paint. Defer canvas/style writes to the next
+ // frame, so observing the board cannot synchronously invalidate its layout.
+ function scheduleResizeBoard(){if(fitFrame)return;fitFrame=requestAnimationFrame(()=>{fitFrame=0;if(live(token))resizeBoard()})}
  function resizeBoard(){
   const fit=fitArcade420(m.W,m.H,board.clientWidth,board.clientHeight,window.devicePixelRatio||1);
   if(!fit)return;
-  if(canvas.style){canvas.style.width=fit.width+'px';canvas.style.height=fit.height+'px'}
+  if(canvas.style){const w=fit.width+'px',h=fit.height+'px';if(canvas.style.width!==w)canvas.style.width=w;if(canvas.style.height!==h)canvas.style.height=h}
   if(canvas.width!==fit.pixelWidth||canvas.height!==fit.pixelHeight){canvas.width=fit.pixelWidth;canvas.height=fit.pixelHeight;draw()}
  }
  function save(){if(m.score>best){best=m.score;try{localStorage.setItem(key,String(best))}catch{}}}
@@ -346,9 +349,9 @@ function mount(kind,api){const cfg={...api.gameCfg(),seed:freshSeed78()},m=model
  if(status!==shown){shown=status;say(status)}
  }
  function frame(ts){if(!live(token))return;const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;if(!m.paused&&!m.done){acc+=dt;let n=0;while(acc>=1/180&&n++<12){m.step(1/180);acc-=1/180}overlayT=Math.max(0,overlayT-dt)}if(!m.paused){if(m.done)endAge+=dt;fx.step(dt);core?.step(dt);finalT=Math.max(0,finalT-dt)}consume();draw();if(m.done&&!scoreSubmitted){scoreSubmitted=true;save();resultSaved=true;const cleared=kind==='bomber'?m.result==='win':m.stock>0;api.submitGameScore?.(token,m.score,cleared)}if(live(token)&&(!m.done||(!reduce()&&(finalT>0||fx.active()||core?.active()))))raf=requestAnimationFrame(frame)}
- clean.push(()=>{cancelAnimationFrame(raf);release();fitObserver?.disconnect();if(root?.dataset?.arcade420===kind)delete root.dataset.arcade420;save()});
- consume();draw();resizeBoard();if(typeof ResizeObserver==='function'){fitObserver=new ResizeObserver(resizeBoard);fitObserver.observe(board)}
- listen(window,'resize',resizeBoard);raf=requestAnimationFrame(frame);return m
+ clean.push(()=>{cancelAnimationFrame(raf);cancelAnimationFrame(fitFrame);fitFrame=0;release();fitObserver?.disconnect();if(root?.dataset?.arcade420===kind)delete root.dataset.arcade420;save()});
+ consume();draw();resizeBoard();if(typeof ResizeObserver==='function'){fitObserver=new ResizeObserver(scheduleResizeBoard);fitObserver.observe(board)}
+ listen(window,'resize',scheduleResizeBoard);raf=requestAnimationFrame(frame);return m
 }
 // Shared render path for local and network matches; slot identity is preserved.
 function drawOnlineFrame(g,m,reduced,slot=0,fx=null,core=null,view={}){const world=()=>{core?.draw(g);fx?.draw(g,'world')};if(m.kind==='pinball')drawPin(g,m,reduced,world);else if(m.kind==='breakout')drawBreak(g,m,reduced,world);else drawBomber(g,m,reduced,slot,world,view);fx?.draw(g,'labels')}
