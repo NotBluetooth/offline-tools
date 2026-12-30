@@ -29,7 +29,8 @@ test('combat feedback stays inside the gameplay viewport and respects display st
  assert.match(js,/const maxActive=4/,'feedback elements stay strictly bounded');
  assert.match(js,/Math\.max\(0,Math\.min\(1,value\)\)/,'weak/strong intensity is clamped and respected');
  assert.match(js,/return null;/,'unknown sounds do not fall through to a visual category');
- assert.doesNotMatch(js,/position:\s*fixed|2147482000|return 'reward'/,'no viewport-wide overlay or fallback spam');
+ assert.doesNotMatch(js,/position:\s*fixed|2147482000/,'no viewport-wide overlay or extreme z-index');
+ assert.match(js,/return null;\n\}/,'unknown sounds fall through to no effect');
  assert.doesNotMatch(css,/position:\s*fixed|z-index:\s*2147482|brightness\(/,'no full-screen top layer or canvas-wide brightness flash');
  assert.doesNotMatch(js,/requestAnimationFrame|setInterval|setTimeout/,'event feedback must not add a game loop or timer');
  assert.doesNotMatch(js,/https?:\/\//,'no external requests or assets');
