@@ -48,7 +48,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
       assert.deepEqual(deskInfo.cards.map(x=>x.key).sort(),['online','sound','story','trial'],JSON.stringify(deskInfo));
       assert.ok(deskInfo.cards.every(x=>x.w>=44&&x.h>=44&&x.x>=-1&&x.y>=-1&&x.x+x.w<=c.w+2&&x.y+x.h<=c.h+2),JSON.stringify(deskInfo));
       if(c.mobile){
-        assert.equal(deskInfo.position,'absolute','wooden command desk must share the rotated game root coordinate system');
+        assert.equal(deskInfo.position,'fixed','wooden command desk must share the rotated game root coordinate system');
         assert.ok(Math.abs(deskInfo.screen.x)<=1&&Math.abs(deskInfo.screen.y)<=1,JSON.stringify(deskInfo));
         assert.ok(deskInfo.screen.w>=c.w-1&&deskInfo.screen.h>=c.h-1,JSON.stringify(deskInfo));
       }
@@ -64,7 +64,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
           const rr=root.getBoundingClientRect();
           return {position:s.position,screen:{x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom},root:{x:rr.x,y:rr.y,w:rr.width,h:rr.height},size:{w:innerWidth,h:innerHeight}};
         });
-        assert.equal(rotatedDesk.position,'absolute',JSON.stringify(rotatedDesk));
+        assert.equal(rotatedDesk.position,'fixed',JSON.stringify(rotatedDesk));
         assert.ok(rotatedDesk.screen.x>=-1&&rotatedDesk.screen.y>=-1&&rotatedDesk.screen.right<=c.w+1&&rotatedDesk.screen.bottom<=c.h+1,JSON.stringify(rotatedDesk));
         assert.ok(Math.abs(rotatedDesk.screen.w-c.w)<=2&&Math.abs(rotatedDesk.screen.h-c.h)<=2,JSON.stringify(rotatedDesk));
         assert.ok(Math.abs(rotatedDesk.root.x)<=1&&Math.abs(rotatedDesk.root.y)<=1&&Math.abs(rotatedDesk.root.w-c.w)<=2&&Math.abs(rotatedDesk.root.h-c.h)<=2,JSON.stringify(rotatedDesk));
@@ -109,7 +109,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
           const root=document.querySelector('#starGame'),screen=[...root.querySelectorAll('.screen:not([hidden])')].find(x=>x.querySelector('.stagecards')),panel=screen.querySelector('.panel'),r=screen.getBoundingClientRect(),p=panel.getBoundingClientRect();
           return {position:getComputedStyle(screen).position,screen:{x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom},panel:{x:p.x,y:p.y,w:p.width,h:p.height,right:p.right,bottom:p.bottom},size:{w:innerWidth,h:innerHeight}};
         });
-        assert.equal(rotatedMenu.position,'absolute',JSON.stringify(rotatedMenu));
+        assert.equal(rotatedMenu.position,'fixed',JSON.stringify(rotatedMenu));
         assert.ok(rotatedMenu.screen.x>=-1&&rotatedMenu.screen.y>=-1&&rotatedMenu.screen.right<=c.w+1&&rotatedMenu.screen.bottom<=c.h+1,JSON.stringify(rotatedMenu));
         assert.ok(Math.abs(rotatedMenu.screen.w-c.w)<=2&&Math.abs(rotatedMenu.screen.h-c.h)<=2,JSON.stringify(rotatedMenu));
         assert.ok(rotatedMenu.panel.x>=rotatedMenu.screen.x-1&&rotatedMenu.panel.y>=rotatedMenu.screen.y-1&&rotatedMenu.panel.right<=rotatedMenu.screen.right+1&&rotatedMenu.panel.bottom<=rotatedMenu.screen.bottom+1,JSON.stringify(rotatedMenu));
