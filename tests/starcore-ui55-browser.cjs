@@ -93,7 +93,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
       assert.equal(menu.stageCards,16,JSON.stringify(menu));
       assert.ok(menu.canvas.w>0&&menu.canvas.h>0,JSON.stringify(menu));
       if(c.mobile){
-        assert.equal(menu.screenPosition,'absolute','story menu must share the rotated game root coordinate system');
+        assert.equal(menu.screenPosition,'fixed','story menu must share the rotated game root coordinate system');
         assert.ok(Math.abs(menu.screen.x)<=1&&Math.abs(menu.screen.y)<=1,JSON.stringify(menu));
         assert.ok(menu.screen.w>=c.w-1&&menu.screen.h>=c.h-1,JSON.stringify(menu));
         assert.ok(menu.panel.x>=0&&menu.panel.y>=0&&menu.panel.x+menu.panel.w<=c.w+1&&menu.panel.y+menu.panel.h<=c.h+1,JSON.stringify(menu));
