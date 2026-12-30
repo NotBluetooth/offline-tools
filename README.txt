@@ -1,4 +1,4 @@
-OFFLINE Ver.3.9.8 COMPLETE
+OFFLINE Ver.4.3.19 COMPLETE
 
 Extract this ZIP and overwrite the existing offline-tools repository files. Commit and Push. No command scripts are required. Keep the existing .git directory and browser storage. All previous games and audio are retained.
 
