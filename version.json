@@ -435,7 +435,7 @@
     "./se-win.mp3": "66e37b0694a1ab1d22b1445b43e32ea4bd7eba2afaaae52b0b0f6b92a4c665bd",
     "./se.js": "af1821a12b29d35f02d4397eb4f4802f6260818162d2691b7145bc77d0152c48",
     "./starcore-arcade437.css": "79fdf239a57fbf6ef0a6ec4ccfc53c7355c5f9b9ee7f5a2de07b937c4ca6b820",
-    "./starcore-arcade437.js": "508452b11c7e57d48ee226e794fb5923003eba8fd5596932283138583f3208b5",
+    "./starcore-arcade437.js": "77158799e3c2ec173821d81c11d31983264caeac3f41c5efb279006df8f6e5f7",
     "./starcore-combat-model444.js": "9231a83b8ec362a320c1b22ffdbb9aa5d0befdb4db3254cf7729fbfa88c8823a",
     "./starcore-copy-gear445.js": "fce39b56ac2ea93e2a4a870c373077937f00d92399896bee000669feed2bc7a2",
     "./starcore-elements428.js": "3d1448b453fd9b53db97e3e8b6009c489681128b490b6d879e144f6fa3d78bca",
@@ -496,7 +496,7 @@
     "./starcore-ui55.css": "cfa998bb328c02252de3034019b2ac3c8066a8cb769d04873a71b90888e8c193",
     "./UPDATE-4.3.23.txt": "8ad02c2fd29d2b811078bfda4ec7a70db1cc06801a2e691f87f62155ae67feb6",
     "./game-viewport.js": "a41f62630e1ea6fc7c5cb1a66aecaeb0b13d91039c0e90d269c84b473c5a66a4",
-    "./game-viewport.css": "9dad9f80e35a05db910dec09f7593dea2dcf8f6948e368e64255f2549e27357a",
-    "./UPDATE-4.3.24.txt": "74ffe678731678c9f6a24965e2290f89ac6adb10c2d8f80eefb2745021e0d384"
+    "./game-viewport.css": "fb5309368ea7ea741b946396021d8ead5f8c311a070a38ef6c71827206406230",
+    "./UPDATE-4.3.24.txt": "49258d83278a11b00767d27ce1667e2d6446347c79631f61b0fc8b8530e16490"
   }
 }

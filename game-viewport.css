@@ -75,3 +75,12 @@ body.battle-plaza #board canvas{max-width:100%;object-fit:contain}
 }
 
 html[data-sc-layout="portrait"] #starGame.sc457-wide.touchMode .foot{left:var(--sc-inset-left);right:var(--sc-inset-right);bottom:var(--sc-inset-bottom);width:auto}
+
+/* Do not separate portrait story/practice controls from the fixed-ratio canvas by a huge blank band. */
+html[data-sc-layout="portrait"] #starGame.touchMode:not(.sc457-wide):not(.sc481-guest){justify-content:center}
+html[data-sc-layout="portrait"] #starGame.touchMode:not(.sc457-wide):not(.sc481-guest) .stage{flex:0 0 auto!important;height:max(1px,min(calc(var(--gv-sc-room) + 56px),calc(var(--sc-width) * 7 / 12 + 56px)))}
+/* Text-first games have no permanent board. Place their active content and actions together. */
+html[data-full69="wolf"] #play37 #stage37:empty{display:none!important}
+html[data-full69="wolf"] #play37 #msg37{flex:1 1 0!important;display:grid;place-items:center;text-align:center;font-size:clamp(17px,4.5vw,24px)!important;line-height:1.5;padding:12px}
+html:is([data-full69="dice"],[data-full69="coin"]) #play37 #stage37:empty{display:none!important}
+html:is([data-full69="dice"],[data-full69="coin"]) #play37:has(#stage37:empty) #actions37{flex:1 1 0!important;align-content:center}
