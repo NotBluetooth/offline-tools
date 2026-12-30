@@ -12,11 +12,11 @@ const last=new Map(),active=new Set();let layer=null;
 const maxActive=10;
 function category(name){
  if(!name||name==='ui')return null;
- if(/^(slash|hit|heavy|counter|spin|burst|kill|explode|bossfall|damage|prism|element|perfect|clear|full)$/.test(name))return 'impact';
- if(/^(jump|air|land|wave|dash|dodge|charge|burrow|emerge)$/.test(name))return 'mobility';
- if(/^(gem|pickup|crate|coin|coinScatter433|part433|scroll433|rankUp|rank433:|legendEquip433|legendBreak433|legendDrop433|item433:|gear433:)$/.test(name)||/^(item433:|gear433:|rank433:)/.test(name))return 'reward';
- if(/^(guard|shieldStart433|shieldBreak433|shieldEnd433|freeze433|thaw433|stun433|net433|capture433|rescue433|revive433|wingBuff433|buffEnd433|heal433|healBeam433|radar433|smoke433)$/.test(name))return 'defense';
- if(/^(start|ready|clear|lose|win|finish|resultBlast433|resultLaunch433|resultLand433|ko433|event433|event433:34|event433:35|event433:36|score433)$/.test(name))return 'stage';
+ if(/^(slash|hit|heavy|counter|spin|burst|kill|explode|bossfall|damage|prism|element|perfect)$/.test(name))return 'impact';
+ if(/^(jump|air|land|wave|dash|dodge|charge|burrow|emerge|burrow433|emerge433)$/.test(name))return 'mobility';
+ if(/^(gem|pickup|crate|coin|coinScatter433|part433|scroll433|rankUp|rank433:|legendEquip433|legendBreak433|legendDrop433|item433:|gear433:)/.test(name))return 'reward';
+ if(/^(guard|shield|shieldStart433|shieldBreak433|shieldEnd433|freeze433|thaw433|stun433|net433|capture433|rescue433|revive433|wingBuff433|buffEnd433|heal433|healBeam433|radar433|smoke433)$/.test(name))return 'defense';
+ if(/^(clear|full|start|ready|lose|win|finish|resultBlast433|resultLaunch433|resultLand433|ko433|event433|score433)$/.test(name))return 'stage';
  if(/^(warning|vs|opponent|terrain433|box433:)/.test(name))return 'impact';
  return 'reward';
 }
