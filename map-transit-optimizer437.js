@@ -52,6 +52,10 @@ function search(graph,from,to,options={}){
   throw Error(preferred?.message||'条件に一致する経路がありません');
  }
  const all=[...candidates.values()];
+ if(requested==='cheap'&&!all.some(x=>x.fare!=null)){
+  const failure=errors.find(x=>x.priority==='cheap');
+  throw Error(failure?.message||'運賃が確認できる経路がありません。未知の運賃を0円として扱いません。');
+ }
  const fastest=all.reduce((a,b)=>compare(a,b,'fast')<=0?a:b);
  const easiest=all.reduce((a,b)=>compare(a,b,'easy')<=0?a:b);
  const priced=all.filter(x=>x.fare!=null);
