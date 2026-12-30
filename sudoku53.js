@@ -56,11 +56,12 @@ function generatePuzzle(difficulty='normal',rng=Math.random){
  return {puzzle,solution,clues};
 }
 function validSaved(saved,difficulty){
- if(!saved||saved.version!==1||saved.difficulty!==difficulty||!validPartial(saved.puzzle)||!validPartial(saved.values))return false;
+ if(!saved||saved.version!==1||saved.difficulty!==difficulty||!validPartial(saved.puzzle)||(!Array.isArray(saved.values)||saved.values.length!==81||saved.values.some(v=>!Number.isInteger(v)||v<0||v>9)))return false;
  if(!Array.isArray(saved.solution)||saved.solution.length!==81||saved.solution.some(v=>!Number.isInteger(v)||v<1||v>9)||countSolutions(saved.solution,2)!==1)return false;
  if(!Array.isArray(saved.notes)||saved.notes.length!==81||saved.notes.some(v=>!Number.isInteger(v)||v<0||v>FULL))return false;
  for(let i=0;i<81;i++)if(saved.puzzle[i]&&saved.puzzle[i]!==saved.solution[i])return false;
  for(let i=0;i<81;i++)if(saved.puzzle[i]&&saved.values[i]!==saved.puzzle[i])return false;
+ if(countSolutions(saved.puzzle,2)!==1)return false;
  return Number.isInteger(saved.mistakes)&&saved.mistakes>=0&&saved.mistakes<100000&&Number.isInteger(saved.hints)&&saved.hints>=0&&saved.hints<=3&&Number.isFinite(saved.elapsed)&&saved.elapsed>=0;
 }
 function createSudoku(cfg={},rng=Math.random){
@@ -123,6 +124,8 @@ function createSudoku(cfg={},rng=Math.random){
  m.isComplete=complete;
  m.serialize=()=>({version:1,difficulty:m.difficulty,puzzle:m.puzzle.slice(),solution:m.solution.slice(),values:m.values.slice(),notes:m.notes.slice(),mistakes:m.mistakes,hints:m.hints,elapsed:m.elapsed,selected:m.selected,status:m.status==='play'?'play':'ready'});
  Object.defineProperty(m,'remaining',{get:()=>m.values.filter(v=>!v).length});
+ Object.defineProperty(m,'canUndo',{get:()=>undoStack.length>0});
+ Object.defineProperty(m,'canRedo',{get:()=>redoStack.length>0});
  Object.defineProperty(m,'score',{get:()=>Math.max(0,1200-m.mistakes*60-m.hints*150-Math.floor(m.elapsed/10))});
  return m;
 }
