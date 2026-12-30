@@ -34,6 +34,12 @@ test('combat feedback stays inside the gameplay viewport and respects display st
  assert.doesNotMatch(js,/requestAnimationFrame|setInterval|setTimeout/,'event feedback must not add a game loop or timer');
  assert.doesNotMatch(js,/https?:\/\//,'no external requests or assets');
 });
+test('Frontline and Turbo Rally feedback no longer bleach the entire gameplay canvas',()=>{
+ const css=read('starcore-arcade437.css');
+ assert.ok(css.includes('scarc-impact')&&css.includes('scarc-finish'));
+ assert.match(css,/box-shadow/);
+ assert.doesNotMatch(css,/@keyframes scarc-(?:pause|impact|ko|heal|pulse|spawn|upgrade|lane|intro|countdown|start|drift|boost|shield|pickup|rank|finish)\{[^}]*filter:/,'gameplay feedback must not wash out the full canvas');
+});
 test('all generated feedback cue names already exist in the offline sound bank',()=>{
  const sound=read('motion-sound.js'),game=read('game.html');
  const motionNames=['start','countdown','go','pause','resume','confirm','tab','rankUp','goal45','success','toggleOn','move','wind','hit','win','draw','lose'];
