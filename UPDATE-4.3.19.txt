@@ -8,3 +8,5 @@ Added Sudoku NEXUS as a new, non-duplicative game.
 - No network requests or external game assets.
 
 The game is registered in the collection and launcher, and both new assets are covered by the offline integrity manifest.
+
+STAR CORE UX: menu and settings controls now have shared sound feedback, animated panel/card entry and button feedback. Combat controls remain on their existing event-specific effects. Reduced-motion support is preserved; no added network dependency or persistent render loop.
