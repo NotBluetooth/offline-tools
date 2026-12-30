@@ -45,8 +45,8 @@ test('candidate comparison returns real early, easy and cheap routes with transp
  assert.ok(r.routes.some(x=>x.badges.includes('楽')));
  assert.ok(r.routes.some(x=>x.badges.includes('安')));
  const cheap=O.search(g,0,3,{...options,priority:'cheap'});
- assert.equal(cheap.sourcePriority,'cheap');
  assert.equal(cheap.fare,400);
+ assert.equal(cheap.legs[0].name,'別鉄道');
  const early=O.search(g,0,3,{...options,priority:'fast'});
  assert.equal(early.arrival,9*3600);
 });
