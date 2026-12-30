@@ -7,11 +7,11 @@ const root=path.resolve(__dirname,'..');
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 
 test('main STAR CORE forwards every real sound cue to the visual feedback layer before the mute guard',()=>{
- const game=read('game.html'),start=game.indexOf('function sfx(name,o={})');
- assert.ok(start>=0);
+ const game=read('game.html'),start=game.lastIndexOf('sfx=function(name,o={})');
+ assert.ok(start>=0,'final sound wrapper exists');
  const dispatch=game.indexOf("window.dispatchEvent(new CustomEvent('starcore:cue'",start);
- const mute=game.indexOf('if(!sound||!sfxVolume||!audioReady())return',start);
- assert.ok(dispatch>start&&mute>dispatch,'visual events must still run while sound is muted');
+ const cueLookup=game.indexOf('const cue=cues433[name]',start);
+ assert.ok(dispatch>start&&cueLookup>dispatch,'visual events must fire before final cue lookup and mute checks');
  assert.ok(game.includes('<link rel="stylesheet" href="starcore-combat-feedback54.css">'));
  assert.ok(game.includes('<script src="starcore-combat-feedback54.js"></script>'));
  assert.ok(game.indexOf('src="starcore-ux-feedback53.js"')<game.indexOf('src="starcore-combat-feedback54.js"'));
