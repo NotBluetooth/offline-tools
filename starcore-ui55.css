@@ -1,0 +1,523 @@
+/* STAR CORE UI 4.3.23
+   One final, scoped presentation layer. Gameplay simulation and canvas drawing are untouched.
+   The purpose is to make the game surface, menus, HUD and touch controls share one layout contract. */
+#starGame{
+  --sc55-ink:#f3f7ff;
+  --sc55-muted:#bdcbe0;
+  --sc55-panel:#111d31;
+  --sc55-panel-edge:#526987;
+  --sc55-accent:#8de5df;
+  --sc55-focus:#ffe08a;
+  color:var(--sc55-ink);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  text-size-adjust:100%;
+  -webkit-text-size-adjust:100%;
+}
+#starGame .stage{isolation:isolate;min-width:0}
+#starGame:not(.sc457-wide):not(.sc480-field):not(.sc481-guest) .sc457-field-viewport{
+  display:block!important;
+  position:relative!important;
+  flex:none!important;
+  align-items:initial;
+  justify-content:initial;
+  width:100%;
+  min-width:0;
+}
+#starGame:not(.sc457-wide):not(.sc480-field):not(.sc481-guest) .sc457-field-viewport>canvas{
+  display:block;
+  width:100%;
+  height:auto;
+  max-width:100%;
+}
+
+/* Menus are readable, scroll safely, and never cover the game when hidden. */
+#starGame .screen[hidden]{display:none!important}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest){
+  z-index:30;
+  box-sizing:border-box;
+  padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px))
+          max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+  overflow:auto;
+  overscroll-behavior:contain;
+  background:rgba(4,10,20,.86);
+  -webkit-backdrop-filter:blur(3px);
+  backdrop-filter:blur(3px);
+  scrollbar-gutter:stable;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel{
+  box-sizing:border-box;
+  width:min(100%,680px);
+  max-width:680px;
+  max-height:100%;
+  min-width:0;
+  margin:auto;
+  padding:clamp(14px,2.1vw,24px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  background:linear-gradient(155deg,#1c2a43 0%,#111c30 68%,#101a2b 100%);
+  border:1px solid #6b83a5;
+  border-radius:16px;
+  box-shadow:0 18px 54px #0009,0 0 0 1px #c6e6ff12;
+  color:var(--sc55-ink);
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel:has(.stagecards){
+  width:min(100%,940px);
+  max-width:940px;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel h1{
+  color:#f5f8ff;
+  font-size:clamp(25px,4vw,42px);
+  line-height:1.12;
+  letter-spacing:.035em;
+  margin:2px 0 10px;
+  overflow-wrap:anywhere;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel h2{
+  color:#f5f8ff;
+  font-size:clamp(20px,2.3vw,27px);
+  line-height:1.22;
+  margin:2px 0 12px;
+  overflow-wrap:anywhere;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel :is(h3,h4){
+  color:#d9e9fb;
+  line-height:1.3;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel :is(p,.selectsub,.hint,.description){
+  color:#d0dced;
+  font-size:clamp(13px,1.5vw,15px)!important;
+  line-height:1.58!important;
+  margin:8px 0 13px;
+  overflow-wrap:anywhere;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel :is(.eyebrow,.sc09-index){
+  color:#a9dfe8;
+  font-size:11px!important;
+  line-height:1.35;
+  font-weight:850;
+  letter-spacing:.16em;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel :is(label,small){
+  color:#c3d2e6;
+  font-size:12px!important;
+  line-height:1.4!important;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel button{
+  min-width:0;
+  min-height:44px;
+  padding:9px 13px;
+  border:1px solid #607b9c;
+  border-radius:9px;
+  background:linear-gradient(180deg,#2a3b57,#1c2a42);
+  color:#f4f7ff;
+  font-size:14px!important;
+  font-weight:750;
+  line-height:1.3!important;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  box-shadow:0 2px 0 #09132288;
+  touch-action:manipulation;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel button:active{
+  transform:translateY(1px);
+  filter:brightness(1.12);
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel button.primary{
+  min-height:48px;
+  padding:11px 20px;
+  background:linear-gradient(180deg,#a5f3e9,#70d4d4);
+  border-color:#d1fff5;
+  color:#092a32;
+  font-size:15px!important;
+  box-shadow:0 3px 0 #235b67,0 5px 14px #58dfd544;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel :is(select,input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea){
+  box-sizing:border-box;
+  max-width:100%;
+  min-height:44px;
+  border:1px solid #607b98;
+  border-radius:8px;
+  background:#0d1b2d;
+  color:#f4f8ff;
+  font:500 14px/1.4 system-ui,sans-serif;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel :is(select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range])){
+  padding:9px 10px;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel input[type=checkbox],
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel input[type=radio]{
+  accent-color:#76dfd5;
+  width:19px;
+  height:19px;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel :is(button,select,input,textarea):focus-visible,
+#starGame .utility :is(button,input):focus-visible,
+#starGame .foot button:focus-visible{
+  outline:3px solid var(--sc55-focus);
+  outline-offset:2px;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel .choices{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));
+  gap:9px;
+  align-items:stretch;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel .choices button{
+  min-height:78px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:5px;
+  padding:10px;
+  text-align:center;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel .choices button b{
+  color:#a9f0ec;
+  font-size:15px!important;
+  line-height:1.25;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel .stagecards{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:11px;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel .stagecard{
+  min-width:0;
+  overflow:hidden;
+  border:1px solid var(--accent,#6989a7);
+  border-radius:11px;
+  background:#15243a;
+  color:#eff6ff;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel .stagecopy{
+  display:grid;
+  gap:5px;
+  padding:10px;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel .stagecopy b{
+  color:var(--accent,#b8e8ed);
+  font-size:clamp(13px,1.5vw,17px)!important;
+  line-height:1.25;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel .stagecopy :is(span,small){
+  color:#d1deed;
+  font-size:12px!important;
+  line-height:1.42!important;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel .selectfooter{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:12px;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel :is(.ft-form,.sc459-settings-grid){
+  gap:9px;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel :is(.ft-form label,.sc459-settings-grid label){
+  min-width:0;
+  line-height:1.4;
+}
+#starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel :is(.sc459-tabs button,.sc456-layer button.sc456-toggle){
+  min-height:44px;
+}
+
+/* The native HUD has one consistent level above the world and below controls/menus. */
+#starGame .sc456-layer{
+  z-index:12;
+  font-variant-numeric:tabular-nums;
+}
+#starGame .sc456-hud{
+  background:rgba(8,20,34,.96);
+  border:1px solid #58738e;
+  border-radius:9px;
+  box-shadow:0 3px 12px #0007;
+  padding:6px 8px;
+}
+#starGame .sc456-title{
+  color:#d1eee9;
+  font-size:clamp(13px,1.5vw,16px);
+  line-height:1.25;
+}
+#starGame .sc456-hp{
+  color:#f5f8ff;
+  font-size:clamp(13px,1.5vw,16px);
+  line-height:1.25;
+}
+#starGame .sc456-clock{
+  color:#ffe6ad;
+  font-size:clamp(18px,2vw,24px);
+  line-height:1;
+}
+#starGame .sc456-status{
+  color:#e1eaf5;
+  font-size:clamp(12px,1.4vw,15px);
+  line-height:1.25;
+}
+#starGame .sc456-event{
+  background:rgba(7,19,32,.97);
+  border:1px solid #6b849b;
+  border-top:3px solid var(--event-color,#ffe19a);
+  border-radius:9px;
+  box-shadow:0 4px 14px #0008;
+}
+#starGame .sc456-event-title{
+  font-size:clamp(14px,1.7vw,18px);
+  line-height:1.25;
+}
+#starGame .sc456-event-route{
+  color:#f2f6fb;
+  font-size:clamp(12px,1.5vw,16px);
+  line-height:1.3;
+}
+#starGame .sc456-event-desc,
+#starGame .sc456-notice{
+  font-size:clamp(12px,1.35vw,14px);
+  line-height:1.35;
+}
+#starGame .sc456-detail{
+  background:rgba(9,25,42,.985);
+  border-color:#7899b5;
+  border-radius:11px;
+  box-shadow:0 10px 28px #000b;
+}
+#starGame .sc456-layer button.sc456-toggle{
+  border-radius:8px;
+  background:#1b354b;
+  border-color:#7897b0;
+  color:#f5f8ff;
+  box-shadow:none;
+}
+
+/* Controls remain separate from the world and keep consistent hit areas. */
+#starGame .utility{
+  z-index:22;
+  gap:5px;
+}
+#starGame .utility button{
+  min-width:44px;
+  min-height:44px;
+  padding:7px 9px;
+  border-radius:9px;
+  background:#14263bea;
+  border:1px solid #58738e;
+  color:#f3f7ff;
+  font-size:12px;
+  font-weight:800;
+  line-height:1.2;
+  touch-action:manipulation;
+}
+#starGame .utility input[type=range]{
+  min-width:74px;
+  min-height:44px;
+  accent-color:#8de5df;
+}
+#starGame .foot{
+  z-index:16;
+}
+#starGame.touchMode .actions button[data-key]{
+  min-width:48px;
+  min-height:48px!important;
+  border-radius:15px;
+  border:1px solid #829bb4;
+  background:linear-gradient(155deg,#263d59,#15243b);
+  color:#f7f9ff;
+  box-shadow:0 3px 0 #091323,0 5px 12px #0006;
+}
+#starGame.touchMode .actions button[data-key] :is(.actionText,#actionMobility){
+  font-size:clamp(12px,1.7vw,15px)!important;
+  line-height:1.15!important;
+  font-weight:850;
+  white-space:normal;
+}
+#starGame.touchMode .actions button[data-key] svg{
+  max-width:30px;
+  max-height:30px;
+}
+#starGame.touchMode .actions button[data-key] small{
+  font-size:10px!important;
+  line-height:1.1!important;
+  color:#c1d0e3;
+}
+#starGame.touchMode .stickZone{
+  touch-action:none;
+}
+#starGame .touchHint{
+  color:#e1ecf8;
+  font-size:12px;
+  line-height:1.35;
+  text-shadow:0 1px 3px #000;
+  pointer-events:none;
+}
+#starGame .pad button{
+  min-width:38px;
+  min-height:38px;
+}
+
+/* Mobile: use the available screen, not a scaled desktop dialog. */
+@media(max-width:700px){
+  #starGame .screen:not(.sc09-desk):not(.sc481-guest){
+    padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px))
+            max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));
+  }
+  #starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel{
+    width:100%;
+    max-width:620px;
+    padding:14px;
+    border-radius:13px;
+  }
+  #starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel:has(.stagecards){
+    width:100%;
+    max-width:660px;
+  }
+  #starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel :is(p,.selectsub,.hint,.description){
+    font-size:14px!important;
+    line-height:1.5!important;
+  }
+  #starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel .stagecards{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+  #starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel .stagecopy{
+    padding:8px;
+  }
+  #starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel .stagecopy :is(span,small){
+    font-size:11px!important;
+  }
+  #starGame .utility button{
+    min-height:44px!important;
+    font-size:12px!important;
+  }
+}
+@media(max-width:360px){
+  #starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel{
+    padding:11px;
+  }
+  #starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel .stagecards{
+    grid-template-columns:1fr;
+  }
+  #starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel .stagecopy :is(span,small){
+    font-size:12px!important;
+  }
+}
+@media(orientation:landscape) and (max-height:520px){
+  #starGame .screen:not(.sc09-desk):not(.sc481-guest){
+    align-items:flex-start;
+    padding-top:max(8px,env(safe-area-inset-top,0px));
+    padding-bottom:max(8px,env(safe-area-inset-bottom,0px));
+  }
+  #starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel{
+    max-height:100%;
+    width:min(100%,850px);
+    padding:12px 16px;
+  }
+  #starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel h2{
+    margin-bottom:7px;
+    font-size:20px;
+  }
+  #starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel :is(p,.selectsub,.hint,.description){
+    margin:5px 0 8px;
+    font-size:13px!important;
+  }
+  #starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel .choices button{
+    min-height:58px;
+  }
+  html[data-sc-layout="landscape"] #starGame.touchMode{
+    --sc433-button:clamp(52px,calc((var(--right-zone) - 12px)/2),70px);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #starGame .screen:not(.sc09-desk):not(.sc481-guest)>.panel button,
+  #starGame .utility button{
+    transition:none!important;
+  }
+}
+
+/* Touch menus must be independent from the 12:7 canvas height. On phones the old
+   absolute inset:0 screen was only as tall as the game canvas (~180–230px). */
+#starGame.touchMode .screen:not(.sc09-desk):not(.sc481-guest){
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100dvh!important;
+  max-height:100dvh!important;
+  z-index:50!important;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:auto!important;
+  padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px))
+          max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+  background:rgba(4,10,20,.9)!important;
+  -webkit-backdrop-filter:blur(3px);
+  backdrop-filter:blur(3px);
+}
+#starGame.touchMode .screen:not(.sc09-desk):not(.sc481-guest)>.panel{
+  width:min(100%,680px)!important;
+  max-width:680px!important;
+  max-height:100%!important;
+  margin:auto!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+#starGame.touchMode .screen:not(.sc09-desk):not(.sc481-guest)>.panel:has(.stagecards){
+  width:min(100%,940px)!important;
+  max-width:940px!important;
+}
+
+/* The wooden command desk is the real startup screen. Keep its wood/art direction,
+   but let the stage itself use the whole device rather than the short canvas box. */
+#starGame.touchMode .screen.sc09-desk:not(.sc481-guest){
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100dvh!important;
+  max-height:100dvh!important;
+  z-index:50!important;
+  padding:0!important;
+  overflow:hidden!important;
+  background:#15100e!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+#starGame.touchMode .screen.sc09-desk:not(.sc481-guest)>.panel{
+  position:relative!important;
+  width:100%!important;
+  max-width:none!important;
+  height:100%!important;
+  max-height:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:0!important;
+  background:none!important;
+  box-shadow:none!important;
+  display:grid!important;
+  place-items:center!important;
+}
+#starGame.touchMode .screen.sc09-desk .sc09-center{
+  width:min(84%,620px);
+  max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+}
+#starGame.touchMode .screen.sc09-desk .sc09-grid .sc09-card{
+  min-height:52px!important;
+}
+@media(max-width:550px){
+  #starGame.touchMode .screen.sc09-desk .sc09-center{width:84%;gap:7px}
+  #starGame.touchMode .screen.sc09-desk .sc09-grid{gap:6px;padding:5px}
+  #starGame.touchMode .screen.sc09-desk .sc09-grid .sc09-card{grid-template-columns:22px 1fr;gap:6px;padding:7px!important;min-height:56px!important}
+  #starGame.touchMode .screen.sc09-desk .sc09-card svg{width:22px;height:22px}
+  #starGame.touchMode .screen.sc09-desk .sc09-brand{font-size:clamp(22px,calc(7 * var(--sc-unit-vw,1vw)),45px)}
+}
+@media(orientation:landscape) and (max-height:520px){
+  #starGame.touchMode .screen.sc09-desk .sc09-center{width:min(64%,620px);gap:5px}
+  #starGame.touchMode .screen.sc09-desk .sc09-brand{font-size:clamp(25px,calc(7 * var(--sc-unit-vh,1vh)),43px)}
+  #starGame.touchMode .screen.sc09-desk .sc09-grid{padding:5px;gap:6px}
+  #starGame.touchMode .screen.sc09-desk .sc09-grid .sc09-card{padding:7px!important;min-height:52px!important}
+}

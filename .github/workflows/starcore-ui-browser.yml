@@ -1,0 +1,26 @@
+name: STAR CORE UI browser regression
+on:
+  push:
+    paths: ['game.html', 'starcore-ui55.css', 'tests/starcore-ui55-browser.cjs', '.github/workflows/starcore-ui-browser.yml']
+  pull_request:
+    paths: ['game.html', 'starcore-ui55.css', 'tests/starcore-ui55-browser.cjs', '.github/workflows/starcore-ui-browser.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright-core@1.51.1
+      - run: node tests/starcore-ui55-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: starcore-ui55-preview
+          path: starcore-ui55-*.png
+          if-no-files-found: warn
