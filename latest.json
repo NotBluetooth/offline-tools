@@ -1,6 +1,6 @@
 {
   "version": "4.3.24",
-  "manifestHash": "ccf078a30e1e3f211e411c8f6302973c39fda69e29b2a1e604eaf6f757ebc3e4",
+  "manifestHash": "61dc705a40b5c0ad97d48253c92dc7ba6b7cdba261a5bd997c38b0666fb4d384",
   "releaseNotes": [
     "STAR COREの手動横画面切り替え時に、メニューが画面外へずれる原因を修正。",
     "作戦机とステージ選択画面を、回転後のゲーム本体と同じ座標系で全画面表示。",
