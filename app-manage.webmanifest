@@ -1,0 +1,19 @@
+{
+  "id": "./app-manage",
+  "name": "OFFLINE 設定・管理",
+  "short_name": "設定・管理",
+  "start_url": "./app-manage.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#53616a",
+  "background_color": "#15243b",
+  "icons": [
+    {
+      "src": "app-icon-manage.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

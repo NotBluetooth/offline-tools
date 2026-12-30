@@ -1,0 +1,19 @@
+{
+  "id": "./app-games",
+  "name": "OFFLINE ゲーム",
+  "short_name": "ゲーム",
+  "start_url": "./games.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#6545a4",
+  "background_color": "#15243b",
+  "icons": [
+    {
+      "src": "app-icon-games.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

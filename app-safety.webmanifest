@@ -1,0 +1,19 @@
+{
+  "id": "./app-safety",
+  "name": "OFFLINE 防災",
+  "short_name": "防災",
+  "start_url": "./app-safety.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#b82d3f",
+  "background_color": "#15243b",
+  "icons": [
+    {
+      "src": "app-icon-safety.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

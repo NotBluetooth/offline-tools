@@ -1,0 +1,19 @@
+{
+  "id": "./app-vault",
+  "name": "OFFLINE 情報庫",
+  "short_name": "情報庫",
+  "start_url": "./vault40.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#9a5b21",
+  "background_color": "#15243b",
+  "icons": [
+    {
+      "src": "app-icon-vault.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

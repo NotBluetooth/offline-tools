@@ -1,0 +1,19 @@
+{
+  "id": "./app-map",
+  "name": "OFFLINE 地図・案内",
+  "short_name": "地図案内",
+  "start_url": "./map39.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#156b96",
+  "background_color": "#15243b",
+  "icons": [
+    {
+      "src": "app-icon-map.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

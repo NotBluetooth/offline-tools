@@ -1,0 +1,19 @@
+{
+  "id": "./app-player",
+  "name": "OFFLINE プレイヤー",
+  "short_name": "プレイヤー",
+  "start_url": "./app-player.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#425bac",
+  "background_color": "#15243b",
+  "icons": [
+    {
+      "src": "app-icon-player.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -11,6 +11,8 @@ function dateCoverage(data){const dates=(data.calendar||[]).flatMap(x=>[x.start_
 function meta(pack){return {id:pack.id,name:pack.name,source:pack.source||'',license:pack.license||'',savedAt:pack.savedAt||0,bytes:pack.bytes||0,agency:pack.data.label,services:pack.data.services.length,skipped:pack.data.skipped||0,coverage:dateCoverage(pack.data),prefs:pack.prefs||[],rt:pack.rt||'',stops:pack.data.stops.map(s=>({id:s.stop_id,name:s.stop_name||s.stop_id,p:[s.lng,s.lat]}))};}
 function normalize(f,pref){return {organization_id:f.organization_id,feed_id:f.feed_id,name:f.feed_name||f.organization_name||f.feed_id,license:f.feed_license||'',prefs:[pref],rt:realtimeURL(f)};}
 function realtimeURL(f){const candidates=[];function walk(x,d=0){if(!x||d>5||typeof x!=='object')return;for(const [k,v] of Object.entries(x)){if(typeof v==='string'&&(/trip.?update/i.test(k)||/trip.?updates?\.pb(?:[?#]|$)/i.test(v)||/trip.?update/i.test(String(x.type||x.feed_type||''))&&/url/i.test(k)))candidates.push(v);else if(v&&typeof v==='object')walk(v,d+1);}}walk(f.real_time);for(const url of candidates){try{const u=new URL(url);if(u.protocol==='https:'&&!u.username&&!u.password)return u.href;}catch{}}return '';}
+function usable(old,now=Date.now(),refreshDays=7){const today=new Date(now+9*3600000).toISOString().slice(0,10).replace(/-/g,'');return !!old?.savedAt&&now-old.savedAt<refreshDays*86400000&&old.coverage?.end>=today;}
+function summary(state,known=[],now=Date.now()){const today=new Date(now+9*3600000).toISOString().slice(0,10).replace(/-/g,''),saved=new Map(known.map(x=>[x.id,x])),ids=Object.keys(state?.feeds||{}),done=ids.filter(id=>state.completed?.[id]&&saved.has(id)).length,expired=ids.filter(id=>saved.has(id)&&!(saved.get(id).coverage?.end>=today)).length,prefs=PREFS.filter(p=>state?.prefs?.[p]==='done').length,errors=Object.keys(state?.errors||{}).length;return {prefs,done,total:ids.length,errors,expired,saved:known.length,complete:prefs===PREFS.length&&done===ids.length&&errors===0&&expired===0&&ids.length>0};}
 function newState(){return {schema:1,prefs:{},feeds:{},completed:{},errors:{},started:Date.now(),finished:0};}
 async function run({state=newState(),get,parse,save,known,touch=async()=>{},checkpoint,notify=()=>{},signal,wait=ms=>new Promise(r=>setTimeout(r,ms)),refreshDays=7,now=()=>Date.now(),prefCodes=PREFS}){
  if(state.schema!==1)throw Error('同期記録の形式が不正です');
@@ -20,12 +22,12 @@ async function run({state=newState(),get,parse,save,known,touch=async()=>{},chec
  for(const row of rows){const f=normalize(row,pref),id=key(f),old=state.feeds[id];state.feeds[id]=old?{...old,...f,prefs:[...new Set([...old.prefs,pref])]}:f;}
  state.prefs[pref]='done';delete state.errors['pref:'+pref];}catch(e){stop();state.errors['pref:'+pref]=String(e.message||e);}await checkpoint(state);await pause();}
  const entries=Object.entries(state.feeds);
- for(const [i,[id,f]] of entries.entries()){stop();if(state.completed[id]){await touch(id,f);continue;}notify({phase:'feed',index:i+1,total:entries.length,name:f.name,state});try{
- const old=await known(id);if(old?.savedAt&&now()-old.savedAt<refreshDays*86400000&&old.coverage?.end>=new Date(now()+9*3600000).toISOString().slice(0,10).replace(/-/g,'')){await touch(id,f);state.completed[id]='current';delete state.errors[id];await checkpoint(state);continue;}
+ for(const [i,[id,f]] of entries.entries()){stop();const old=await known(id);if(state.completed[id]&&usable(old,now(),refreshDays)){await touch(id,f);continue;}delete state.completed[id];notify({phase:'feed',index:i+1,total:entries.length,name:f.name,state});try{
+ if(usable(old,now(),refreshDays)){await touch(id,f);state.completed[id]='current';delete state.errors[id];await checkpoint(state);continue;}
  const source=zipURL(f),bytes=await get(source,MAX,signal);stop();const data=await parse(bytes);stop();await save({id,name:f.name,data,source,license:f.license,prefs:f.prefs,rt:f.rt,savedAt:now(),bytes:bytes.length});state.completed[id]='saved';delete state.errors[id];
  }catch(e){stop();state.errors[id]=String(e.message||e);if(/quota|容量不足|storage/i.test(state.errors[id])){await checkpoint(state);throw Error('保存容量不足。空き容量を確保して再開してください。');}}
  await checkpoint(state);await pause();}
  state.finished=now();await checkpoint(state);return state;
 }
-const api={PREFS,key,collect,catalogURL,zipURL,meta,dateCoverage,newState,run,realtimeURL,normalize};if(root)root.OFFLINE_TRANSIT_SYNC435=api;if(typeof module!=='undefined')module.exports=api;
+const api={PREFS,key,collect,catalogURL,zipURL,meta,dateCoverage,newState,run,summary,usable,realtimeURL,normalize};if(root)root.OFFLINE_TRANSIT_SYNC435=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:null);

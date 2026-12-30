@@ -78,7 +78,11 @@ async function setupLargeArchive(previous){
  let requested=false;if(location.hash==='#save-national-map'){try{const t=Number(sessionStorage.getItem('offline-national-save-request'));sessionStorage.removeItem('offline-national-save-request');requested=t>0&&Date.now()>=t&&Date.now()-t<120000}catch{}try{history.replaceState(history.state,'',location.pathname+location.search+'#mapLaunch395')}catch{}}
  const lib=window.OFFLINE_LARGE_ARCHIVE,packApi=window.OFFLINE_MAP_PACKS,compact=window.OFFLINE_COMPACT_MAP,compactMeta=window.OFFLINE_COMPACT_META;
  const set=s=>{status.textContent=s;if(summary)summary.textContent=s};
- const state=$('nationalArchiveState'),topCancel=$('nationalArchiveCancelTop');
+ const state=$('nationalArchiveState'),topCancel=$('nationalArchiveCancelTop'),navSave=$('nationalNavigationSave'),navStatus=$('nationalNavigationStatus');
+ const navAPI=()=>window.OFFLINE_GTFS_UI434?.national;
+ const navText=r=>r.prefs+'/47都道府県の公開一覧・'+r.done+'/'+r.total+'時刻表保存済み'+(r.errors?'・未取得 '+r.errors+'件':'')+(r.expired?'・期限切れ/不明 '+r.expired+'件':'')+(r.complete?'（公開分の保存完了）':'（未収録・未完了あり）');
+ const showNav=r=>{if(navStatus)navStatus.textContent=navText(r);if(navSave)navSave.textContent=r.complete?'案内データを更新':'案内データを保存・再開'};
+ const refreshNav=async()=>{try{const api=navAPI();if(api)showNav(await api.status())}catch(e){if(navStatus)navStatus.textContent=e.message}};
  const setState=(kind,label)=>{if(state){state.textContent=label;state.dataset.state=kind}if(topSave)topSave.dataset.state=kind};
  const options=()=>({adapter:largeAdapter,packApi,Archive,estimate:async()=>navigator.storage?.estimate?.()});
  let needsRepair=false;
@@ -99,13 +103,13 @@ async function setupLargeArchive(previous){
   if(register(existing))set(compact?.isKnown(existing.datasetVersion)?'端末に保存済み・'+(existing.blob.size/1e6).toFixed(0)+' MB':'取り込み済み：'+existing.name+' / '+(existing.blob.size/M).toFixed(1)+' MiB');
   else{set('初回だけWi-Fiで保存します。');setState('idle','未保存')}
  }catch(e){needsRepair=true;setState('error','読み込み失敗');set('全国地図を開けません：'+e.message)}
- if(!largeAdapter){for(const el of [input,audit,remove,download,open,topOpen,topSave,parts,optimize])if(el)el.disabled=true;return}
- for(const el of [input,audit,remove,download,open,topOpen,topSave,parts,optimize])if(el)el.disabled=false;
+ if(!largeAdapter){for(const el of [input,audit,remove,download,open,topOpen,topSave,parts,optimize,navSave])if(el)el.disabled=true;return}
+ for(const el of [input,audit,remove,download,open,topOpen,topSave,parts,optimize,navSave])if(el)el.disabled=false;
  cancel.onclick=()=>largeController?.abort();if(topCancel)topCancel.onclick=()=>largeController?.abort();
  let onlineAvailable=false,compactManifest=null;
  try{compactManifest=compact.prepare(compactMeta,packApi,lib);onlineAvailable=true}catch(e){set('全国地図の配布情報を確認できません：'+e.message)}
- const controls=busy=>{for(const el of [input,audit,remove,download,open,topOpen,topSave,parts,optimize])if(el)el.disabled=busy||(el===download&&!onlineAvailable);if(topCancel)topCancel.hidden=!(busy&&largeController);const x=$('nationalArchiveTransfer');if(x)x.disabled=busy;for(const id of ['castleAtlasImport','castleAtlasRecheck']){const el=$(id);if(el)el.disabled=busy}for(const b of $('nationalTransferPanel')?.querySelectorAll('button')||[])b.disabled=busy};
- controls(false);
+ const controls=busy=>{for(const el of [input,audit,remove,download,open,topOpen,topSave,parts,optimize,navSave])if(el)el.disabled=busy||(el===download&&!onlineAvailable);if(topCancel)topCancel.hidden=!(busy&&largeController);const x=$('nationalArchiveTransfer');if(x)x.disabled=busy;for(const id of ['castleAtlasImport','castleAtlasRecheck']){const el=$(id);if(el)el.disabled=busy}for(const b of $('nationalTransferPanel')?.querySelectorAll('button')||[])b.disabled=busy};
+ controls(false);void refreshNav();
 
  /* Export the existing verified archive, never contact a server. Keep one 64 MiB
     part at a time in memory; actual files are written only at an explicit tap. */
@@ -169,7 +173,7 @@ async function setupLargeArchive(previous){
  window.addEventListener('pagehide',revokeExport);
 
  if(download)download.textContent=onlineAvailable?'軽量版を再取得・修復（'+(compactManifest.archive.bytes/1e6).toFixed(0)+' MB）':'全国地図の配布情報がありません';
- if(topSave){const known=records.find(r=>r.managed);topSave.textContent=needsRepair?'日本全国を修復・再開':known?'日本全国の地図を開く':onlineAvailable?'日本全国を保存':'日本全国を保存（配布準備中）';topSave.onclick=async()=>{if(input.disabled||largeController)return;try{const current=await largeAdapter.getActive();if(current&&!(needsRepair&&onlineAvailable&&current.datasetVersion===compact.VERSION))return openOffline()}catch(e){set('保存領域を確認できません：'+e.message);return}if(!onlineAvailable){set('全国地図の配布情報がありません');return}download.click()}}
+ if(topSave){const known=records.find(r=>r.managed);topSave.textContent=needsRepair?'日本全国を修復・再開':known?'日本全国の地図を開く':onlineAvailable?'地図・案内データを一括保存':'日本全国を保存（配布準備中）';topSave.onclick=async()=>{if(input.disabled||largeController)return;try{const current=await largeAdapter.getActive();if(current&&!(needsRepair&&onlineAvailable&&current.datasetVersion===compact.VERSION))return openOffline()}catch(e){set('保存領域を確認できません：'+e.message);return}if(!onlineAvailable){set('全国地図の配布情報がありません');return}return saveAtlas({navigation:true})}}
  const update=v=>{
   const mb=n=>(n/1e6).toFixed(0)+' MB';
   if(bar){bar.hidden=false;bar.max=v.total;bar.value=v.loaded}
@@ -259,31 +263,45 @@ async function setupLargeArchive(previous){
   }catch(e){set('圧縮を完了できません：'+e.message+'。既存データは維持します。')}
   finally{largeController=null;controls(false);cancel.hidden=true}
  };
- if(download)download.onclick=async()=>{
-  if(largeController||input.disabled||!onlineAvailable)return;
+ async function saveAtlas({navigation=false,keepMap=false}={}){
+  if(largeController||input.disabled||(!onlineAvailable&&!keepMap))return;
   const conn=navigator.connection||navigator.webkitConnection||navigator.mozConnection;
   const allowed=()=>navigator.onLine!==false&&(!conn?.type||['wifi','ethernet','unknown','other'].includes(conn.type));
   if(!allowed()){set('初回保存にはWi-Fi接続が必要です。保存後は通信なしで開けます。');return}
+  if(navigation&&!confirm((keepMap?'保存済み地図は再取得しません。':'全国軽量地図 約574MBを保存します。')+' 続けて公開時刻表も取得します。追加容量は公開件数によります。Wi-Fi接続と空き容量を確認しましたか？'))return;
   const ac=new AbortController();largeController=ac;controls(true);cancel.hidden=false;
   const stop=()=>{if(!allowed())ac.abort()};
   window.addEventListener('offline',stop);conn?.addEventListener?.('change',stop);
-  const wait=window.OFFLINE_WAIT?.start({kind:'download',title:'日本全国の地図を保存',message:'保存済み分割を確認中',network:true,cancel:()=>ac.abort()});
+  const wait=window.OFFLINE_WAIT?.start({kind:'download',title:navigation?'全国地図・案内データを保存':'日本全国の地図を保存',message:'保存済み分割を確認中',network:true,cancel:()=>ac.abort()});
+  let mapReady=false;
   try{
    const current=await largeAdapter.getActive();
+   if(!keepMap){
    if(current?.datasetVersion==='japan-20261206')throw Error('詳細版が保存済みです。軽量版に置き換えません。保存済み地図を開いてください');
    if(current&&!compact.isKnown(current.datasetVersion))throw Error('別の全国向けファイルが保存されています。置き換える場合は専用管理から削除してください');
    try{await navigator.storage?.persist?.()}catch{}
    await compact.install(compactMeta,{...options(),lib,signal:ac.signal,allowed,onProgress:v=>{update(v);wait?.update({loaded:v.loaded,total:v.total,message:v.phase==='check'?'保存済み分割を確認中':v.phase==='verify'?'全分割の整合性を検証中':'全国地図を取得・圧縮保存中'})}});
    const rec=await lib.open(options());window.OFFLINE_RASTER395?.useVector();register(rec,false);activate(rec,false);
-   const stats=await largeAdapter.stats();setState('ready','保存済み・オフライン');set('保存完了・'+(stats.stored/1e6).toFixed(0)+' MB');if(bar){bar.value=bar.max;bar.hidden=true}$('map').scrollIntoView({block:'nearest'});
-   wait?.finish('success','全国地図の保存完了');
+   }else if(!current)throw Error('全国地図を先に保存してください');
+   mapReady=true;
+   const stats=await largeAdapter.stats();setState('ready','保存済み・オフライン');set('地図保存完了・'+(stats.stored/1e6).toFixed(0)+' MB');if(bar){bar.value=bar.max;bar.hidden=true}
+   if(navigation){
+    if(ac.signal.aborted||!allowed())throw Error('保存を中断しました');const api=navAPI();if(!api)throw Error('交通データの準備ができていません');
+    setState('busy','案内保存中');wait?.update({message:'公開時刻表を確認中'});
+    const result=await api.save({signal:ac.signal,allowed,progress:r=>{showNav(r);set('地図保存済み／'+navText(r));},message:message=>wait?.update({message})});
+    showNav(result);set('地図保存済み／'+navText(result));setState('ready','保存済み・オフライン');
+    wait?.finish(result.complete?'success':'error',result.complete?'地図・公開時刻表の保存完了':'地図は保存済み。未取得の時刻表は再開できます');
+   }else wait?.finish('success','全国地図の保存完了');
+   $('map').scrollIntoView({block:'nearest'});
   }catch(e){
-   wait?.finish('error',ac.signal.aborted?'保存を中止しました':'全国地図の保存に失敗しました');
-   setState('error',ac.signal.aborted?'一時停止':'保存失敗');set((ac.signal.aborted?'保存を中断しました。':'保存できません：'+e.message+'。')+'もう一度ボタンを押すと再開します。');if(topSave)topSave.textContent='日本全国を保存・再開';
+   wait?.finish('error',ac.signal.aborted?'保存を中止しました':mapReady?'地図保存済み。案内データは未完了':'全国地図の保存に失敗しました');
+   if(mapReady){setState('ready','地図保存済み');set('地図は保存済み。案内データは'+(ac.signal.aborted?'中断':'未完了：'+e.message)+'。案内データを保存・再開から続けられます。');void refreshNav()}else{setState('error',ac.signal.aborted?'一時停止':'保存失敗');set((ac.signal.aborted?'保存を中断しました。':'保存できません：'+e.message+'。')+'もう一度ボタンを押すと再開します。');if(topSave)topSave.textContent='日本全国を保存・再開'}
   }finally{
    window.removeEventListener('offline',stop);conn?.removeEventListener?.('change',stop);largeController=null;controls(false);cancel.hidden=true;
   }
- };
+ }
+ if(download)download.onclick=()=>saveAtlas();
+ if(navSave)navSave.onclick=async()=>{if(largeController||input.disabled)return;try{const current=await largeAdapter.getActive();return saveAtlas({navigation:true,keepMap:!!current})}catch(e){set(e.message)}};
 
  input.onchange=async()=>{
   const file=input.files?.[0];if(!file||largeController)return;
