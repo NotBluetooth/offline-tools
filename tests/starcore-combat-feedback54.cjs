@@ -69,7 +69,7 @@ test('spin-off sound cues are authored in the same offline sound bank',()=>{
 
 
 test('STAR CORE boot scripts compile and the stage-menu route stays separate from the UX bridge',()=>{
- const game=read('game.html'),blocks=[...game.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+ const game=read('game.html'),blocks=[...game.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
  let parsed=0;
  for(let i=0;i<blocks.length;i++)if(blocks[i][1].trim()){new vm.Script(blocks[i][1],{filename:'game.html:inline-'+i});parsed++;}
  assert.ok(parsed>=40,'all inline scripts should be included in the syntax pass');
