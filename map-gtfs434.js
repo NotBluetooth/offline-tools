@@ -90,7 +90,7 @@ function model(feeds,{walk=null,maxWalk=500,access=null}={}){
   if(!Array.isArray(access.from)||!Array.isArray(access.to))throw Error('地図で出発地・目的地を選択してください');
   stops.push(make('出発地',access.from,from),make('目的地',access.to,to));
   const direct=(a,b)=>Math.hypot((a[0]-b[0])*111195*Math.cos(a[1]*Math.PI/180),(a[1]-b[1])*111195);
-  const connect=(a,b,max)=>{if(direct(stops[a].p,stops[b].p)>max)return null;try{const r=walk(stops[a].p,stops[b].p);if(r&&r.distance<=max)return {to:b,kind:'walk',sec:Math.max(1,Math.ceil(r.distance/1.15)),distance:r.distance};}catch{}return null;};
+  const connect=(a,b,max)=>{if(direct(stops[a].p,stops[b].p)>max)return null;try{const r=walk(stops[a].p,stops[b].p);if(r&&r.distance<=max)return {to:b,kind:'accessWalk',sec:Math.max(1,Math.ceil(r.distance/1.15)),distance:r.distance};}catch{}return null;};
   const entry=[];for(let i=0;i<n;i++){const e=connect(from,i,limit);if(e)entry.push(e);}const directWalk=connect(from,to,limit);if(directWalk)entry.push(directWalk);
   const cache=new Map();
   return {stops,trips,skipped,from,to,foot(a){if(a===from)return entry;if(a===to)return [];if(!cache.has(a)){const out=foot(a).slice(),e=connect(a,to,limit);if(e)out.push(e);cache.set(a,out);}return cache.get(a);}};
