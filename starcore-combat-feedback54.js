@@ -20,7 +20,7 @@ function category(name){
  if(/^(warning|vs|opponent|terrain433|box433:)/.test(name))return 'impact';
  return 'reward';
 }
-function findCanvas(){return app.querySelector('.screen .panel canvas')||app.querySelector('.screen canvas')||app.querySelector('canvas');}
+function findCanvas(){for(const canvas of app.querySelectorAll('canvas')){const rect=canvas.getBoundingClientRect();if(rect.width>0&&rect.height>0)return canvas;}return null;}
 function feedbackLayer(){
  if(layer?.isConnected)return layer;
  layer=doc.createElement('div');layer.className='sc54-feedback-layer';layer.setAttribute('aria-hidden','true');doc.body.append(layer);return layer;
@@ -38,9 +38,10 @@ function addPoint(canvas,kind,x,y,damage){
  host.style.clipPath='inset(0)';
  while(active.size>=maxActive){const oldest=active.values().next().value;if(!oldest)break;active.delete(oldest);oldest.remove();}
  const point=doc.createElement('span');point.className='sc54-feedback-point sc54-point-'+kind;
- const logicalX=Number.isFinite(x)?Math.max(0,Math.min(960,x)):480,logicalY=Number.isFinite(y)?Math.max(0,Math.min(560,y)):280;
- point.style.left=(rect.left-box.left+logicalX/960*rect.width)+'px';
- point.style.top=(rect.top-box.top+logicalY/560*rect.height)+'px';
+ const logicalW=Math.max(1,Number(canvas.width)||960),logicalH=Math.max(1,Number(canvas.height)||560);
+ const logicalX=Number.isFinite(x)?Math.max(0,Math.min(logicalW,x)):logicalW/2,logicalY=Number.isFinite(y)?Math.max(0,Math.min(logicalH,y)):logicalH/2;
+ point.style.left=(rect.left-box.left+logicalX/logicalW*rect.width)+'px';
+ point.style.top=(rect.top-box.top+logicalY/logicalH*rect.height)+'px';
  point.style.setProperty('--sc54-point-size',String(48+Math.min(30,Math.max(0,Number(damage)||0)))+'px');
  point.addEventListener('animationend',()=>{active.delete(point);point.remove()},{once:true});
  point.addEventListener('animationcancel',()=>{active.delete(point);point.remove()},{once:true});
