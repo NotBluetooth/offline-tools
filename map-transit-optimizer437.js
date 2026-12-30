@@ -36,7 +36,7 @@ function search(graph,from,to,options={}){
  const baseFoot=graph.foot;
  graph.foot=function(stop){
   return baseFoot(stop).filter(e=>e.kind!=='walk'||(Number(e.distance)||0)<=maxWalk)
-   .map(e=>e.kind==='walk'?{...e,sec:Math.max(1,Math.ceil((Number(e.distance)||0)/walkSpeed)+60)}:e);
+   .map(e=>(e.kind==='walk'||e.kind==='accessWalk')?{...e,sec:Math.max(1,Math.ceil((Number(e.distance)||0)/walkSpeed)+(e.kind==='walk'?60:0))}:e);
  };
  const candidates=new Map(),errors=[];
  for(const priority of ['fast','fewest','cheap']){
