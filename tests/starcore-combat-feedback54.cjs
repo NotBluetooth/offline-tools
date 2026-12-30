@@ -3,6 +3,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
+const vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 
@@ -64,4 +65,14 @@ test('spin-off sound cues are authored in the same offline sound bank',()=>{
  for(const name of names)assert.ok(new RegExp("\\b"+name+"\\s*:").test(sound),'missing spin-off sound '+name);
  for(const name of ["cue('start'","cue('countdown'","cue('go'","cue('rankUp'","cue('goal45'","cue('toggleOn'","cue(s.result.rank===1?'win':'lose',0)"])
   assert.ok(arcade.includes(name),name);
+});
+
+
+test('STAR CORE boot scripts compile and the stage-menu route stays separate from the UX bridge',()=>{
+ const game=read('game.html'),blocks=[...game.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+ let parsed=0;
+ for(let i=0;i<blocks.length;i++)if(blocks[i][1].trim()){new vm.Script(blocks[i][1],{filename:'game.html:inline-'+i});parsed++;}
+ assert.ok(parsed>=40,'all inline scripts should be included in the syntax pass');
+ assert.ok(game.includes("else if(FT437_CUSTOM.some(m=>m.id===new URLSearchParams(location.search).get('stage')))ftMenu();window.__StarCoreUXBridge=Object.freeze"),'stage routing must finish before exposing the UX bridge');
+ assert.ok(!game.includes('new URLSearcwindow.__StarCoreUXBridge'),'the old broken insertion must not return');
 });
