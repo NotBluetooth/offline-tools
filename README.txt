@@ -11,3 +11,5 @@ Turn off cellular data at OS level and use Wi-Fi before approving external conne
 Online update: private friend codes are four numeric digits (0001-9999), not authentication secrets. Enter 0000 or press the random-match button to auto-match with players waiting for the same game. STAR CORE starts with 4 players or 5 seconds after 2 players join; other supported games start with 2. Match search times out after 120 seconds. Requires compatible online browsers, PeerJS Cloud, CDN and STUN; networks requiring TURN may fail. Version 3.9.7 cannot connect to old 12-character rooms. Live cross-network/iPhone testing remains unverified. See UPDATE-3.9.7.txt and tests/RESULTS-3.9.7.txt.
 
 3.9.8 maintenance: safer media selection and preview lifecycle, bounded roulette history, cross-tab update lock and conservative cache generation pruning. See UPDATE-3.9.8.txt.
+
+4.3.19: Added Sudoku NEXUS, a unique offline Sudoku game with generated unique-solution puzzles, pencil notes, auto candidates, undo/redo, hints and local save/resume. Existing game list was checked to avoid duplicate mechanics.
