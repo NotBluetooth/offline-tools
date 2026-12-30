@@ -13,3 +13,5 @@ Online update: private friend codes are four numeric digits (0001-9999), not aut
 3.9.8 maintenance: safer media selection and preview lifecycle, bounded roulette history, cross-tab update lock and conservative cache generation pruning. See UPDATE-3.9.8.txt.
 
 4.3.19: Added Sudoku NEXUS, a unique offline Sudoku game with generated unique-solution puzzles, pencil notes, auto candidates, undo/redo, hints and local save/resume. Existing game list was checked to avoid duplicate mechanics.
+
+4.3.19: STAR CORE now adds shared sound feedback to menu, settings and selection controls, animated panel/card entry, and button feedback. Existing combat sounds and canvas effects are preserved; the previously unhandled dash sound uses the original dodge sample. Reduced-motion and effects-level preferences remain respected.
