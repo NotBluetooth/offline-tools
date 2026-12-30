@@ -54,7 +54,7 @@ test('current release includes and automatically displays its startup changelog'
  const update=read('update.js').toString('utf8');
  assert.ok(update.includes('function showReleaseLog(release)'));
  assert.ok(update.includes('if(available)showReleaseLog(available)'));
- assert.ok(css.includes('#releaseLogDialog36'));assert.ok(read('install.html').toString('utf8').includes(update.trim()));
+ assert.ok(css.includes('#releaseLogDialog36'));assert.ok(update.includes("sessionStorage.getItem('offline-release-log-pending')"));assert.ok(update.includes("showReleaseLog({version,releaseNotes:notes},true)"));assert.ok(read('wait-desk.js').toString('utf8').includes("sessionStorage.setItem('offline-release-log-pending',done)"));assert.ok(read('install.html').toString('utf8').includes(update.trim()));
 });
 
 test('automatic metadata check defaults ON; explicit OFF persists; download still requires Wi-Fi',()=>{
