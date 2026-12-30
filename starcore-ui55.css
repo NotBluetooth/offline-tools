@@ -1,4 +1,4 @@
-/* STAR CORE UI 4.3.23
+/* STAR CORE UI 4.3.24
    One final, scoped presentation layer. Gameplay simulation and canvas drawing are untouched.
    The purpose is to make the game surface, menus, HUD and touch controls share one layout contract. */
 #starGame{
@@ -35,8 +35,8 @@
 #starGame .screen:not(.sc09-desk):not(.sc481-guest){
   z-index:30;
   box-sizing:border-box;
-  padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px))
-          max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+  padding:max(12px,var(--sc-inset-top,env(safe-area-inset-top,0px))) max(12px,var(--sc-inset-right,env(safe-area-inset-right,0px)))
+          max(12px,var(--sc-inset-bottom,env(safe-area-inset-bottom,0px))) max(12px,var(--sc-inset-left,env(safe-area-inset-left,0px)));
   overflow:auto;
   overscroll-behavior:contain;
   background:rgba(4,10,20,.86);
@@ -436,14 +436,14 @@
   }
 }
 
-/* Touch menus must be independent from the 12:7 canvas height. On phones the old
-   absolute inset:0 screen was only as tall as the game canvas (~180–230px). */
+/* Menus fill #starGame's local box. This matters when the root is rotated:
+   viewport units describe the physical viewport, while this child rotates with the root. */
 #starGame.touchMode .screen:not(.sc09-desk):not(.sc481-guest){
-  position:fixed!important;
+  position:absolute!important;
   inset:0!important;
-  width:100vw!important;
-  height:100dvh!important;
-  max-height:100dvh!important;
+  width:100%!important;
+  height:100%!important;
+  max-height:100%!important;
   z-index:50!important;
   display:flex;
   align-items:center;
@@ -471,11 +471,11 @@
 /* The wooden command desk is the real startup screen. Keep its wood/art direction,
    but let the stage itself use the whole device rather than the short canvas box. */
 #starGame.touchMode .screen.sc09-desk:not(.sc481-guest){
-  position:fixed!important;
+  position:absolute!important;
   inset:0!important;
-  width:100vw!important;
-  height:100dvh!important;
-  max-height:100dvh!important;
+  width:100%!important;
+  height:100%!important;
+  max-height:100%!important;
   z-index:50!important;
   padding:0!important;
   overflow:hidden!important;
@@ -503,7 +503,7 @@
 }
 #starGame.touchMode .screen.sc09-desk .sc09-center{
   width:min(84%,620px);
-  max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  max-height:calc(var(--sc-height,100dvh) - var(--sc-inset-top,env(safe-area-inset-top,0px)) - var(--sc-inset-bottom,env(safe-area-inset-bottom,0px)));
 }
 #starGame.touchMode .screen.sc09-desk .sc09-grid .sc09-card{
   min-height:52px!important;
