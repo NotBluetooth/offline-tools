@@ -153,8 +153,10 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://127
   const fxLayout=await sp.evaluate(()=>{
    const app=document.getElementById('starGame'),viewport=app?.querySelector('.sc457-field-viewport'),canvas=viewport?.querySelector(':scope > canvas');
    if(!app||!viewport||!canvas)throw Error('primary STAR CORE canvas viewport missing');
+   const beforeUnknown=viewport.querySelector('.sc54-feedback-layer')?.children.length||0;
    window.dispatchEvent(new CustomEvent('starcore:cue',{detail:{name:'ambient-unknown',x:480,y:280}}));
-   const unknownIgnored=!viewport.querySelector('.sc54-feedback-layer');
+   const afterUnknown=viewport.querySelector('.sc54-feedback-layer')?.children.length||0;
+   const unknownIgnored=beforeUnknown===afterUnknown;
    const cue=(name)=>window.dispatchEvent(new CustomEvent('starcore:cue',{detail:{name,x:480,y:280,damage:8}}));
    for(const name of ['hit','jump','gem','guard','win','unknown-ambient'])cue(name);
    const layer=viewport.querySelector('.sc54-feedback-layer'),screen=app.querySelector('.screen'),utility=app.querySelector('.utility');
