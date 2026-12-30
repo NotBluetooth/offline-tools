@@ -467,3 +467,57 @@
   width:min(100%,940px)!important;
   max-width:940px!important;
 }
+
+/* The wooden command desk is the real startup screen. Keep its wood/art direction,
+   but let the stage itself use the whole device rather than the short canvas box. */
+#starGame.touchMode .screen.sc09-desk:not(.sc481-guest){
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100dvh!important;
+  max-height:100dvh!important;
+  z-index:50!important;
+  padding:0!important;
+  overflow:hidden!important;
+  background:#15100e!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+#starGame.touchMode .screen.sc09-desk:not(.sc481-guest)>.panel{
+  position:relative!important;
+  width:100%!important;
+  max-width:none!important;
+  height:100%!important;
+  max-height:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:0!important;
+  background:none!important;
+  box-shadow:none!important;
+  display:grid!important;
+  place-items:center!important;
+}
+#starGame.touchMode .screen.sc09-desk .sc09-center{
+  width:min(84%,620px);
+  max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+}
+#starGame.touchMode .screen.sc09-desk .sc09-grid .sc09-card{
+  min-height:52px!important;
+}
+@media(max-width:550px){
+  #starGame.touchMode .screen.sc09-desk .sc09-center{width:84%;gap:7px}
+  #starGame.touchMode .screen.sc09-desk .sc09-grid{gap:6px;padding:5px}
+  #starGame.touchMode .screen.sc09-desk .sc09-grid .sc09-card{grid-template-columns:22px 1fr;gap:6px;padding:7px!important;min-height:56px!important}
+  #starGame.touchMode .screen.sc09-desk .sc09-card svg{width:22px;height:22px}
+  #starGame.touchMode .screen.sc09-desk .sc09-brand{font-size:clamp(22px,calc(7 * var(--sc-unit-vw,1vw)),45px)}
+}
+@media(orientation:landscape) and (max-height:520px){
+  #starGame.touchMode .screen.sc09-desk .sc09-center{width:min(64%,620px);gap:5px}
+  #starGame.touchMode .screen.sc09-desk .sc09-brand{font-size:clamp(25px,calc(7 * var(--sc-unit-vh,1vh)),43px)}
+  #starGame.touchMode .screen.sc09-desk .sc09-grid{padding:5px;gap:6px}
+  #starGame.touchMode .screen.sc09-desk .sc09-grid .sc09-card{padding:7px!important;min-height:52px!important}
+}
