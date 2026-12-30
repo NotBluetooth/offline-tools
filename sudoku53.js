@@ -134,7 +134,7 @@ function mount(ctx){
  let token=ctx.setup('数独 NEXUS','1人用・オフライン','9×9の盤面を完成。候補メモ・取り消し・ヒント・途中保存に対応。');
  let saved=null;try{saved=JSON.parse(localStorage.getItem(saveKey)||'null');}catch{}
  let model=createSudoku({difficulty,resume:saved});
- const el=ctx.el,btn=ctx.btn,listen=ctx.listen,clean=ctx.clean,stage=ctx.stage,actions=ctx.actions;
+ const el=ctx.el,btn=ctx.btn,listen=ctx.listen,clean=ctx.clean,stage=ctx.stage,actions=ctx.actions,restart=ctx.restart;
  const root=el('section','','sdk53'),top=el('div','','sdk53-top'),stats=el('div','','sdk53-stats'),board=el('div','','sdk53-board'),tools=el('div','','sdk53-tools'),pad=el('div','','sdk53-pad'),message=el('p','','sdk53-message');
  const clock=el('strong','00:00','sdk53-clock'),mistakes=el('strong','0','sdk53-stat-value'),hints=el('strong','3','sdk53-stat-value'),remaining=el('strong','81','sdk53-stat-value');
  function stat(label,value){const box=el('div','','sdk53-stat');box.append(el('span',label),value);stats.append(box);}
