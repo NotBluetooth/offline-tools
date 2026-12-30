@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
-const {chromium}=require('playwright-core');
+const {chromium,webkit}=require('playwright-core');
 const root=path.resolve(__dirname,'..');
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.mp3':'audio/mpeg','.bin':'application/octet-stream'};
 const server=http.createServer((req,res)=>{
@@ -17,7 +17,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const origin='http://127.0.0.1:'+server.address().port;
-  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
+  const engine=process.env.BROWSER_ENGINE||'chromium';
+  assert.ok(['chromium','webkit'].includes(engine),'supported browser engine');
+  console.log('Browser engine:',engine);
+  const browser=engine==='webkit'?await webkit.launch({headless:true}):await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
   try{
     const cases=[
       {w:320,h:568,mobile:true},
@@ -107,5 +110,6 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
       console.log(JSON.stringify({viewport:c.w+'x'+c.h,mobile:c.mobile,desk:deskInfo,story:{cards:menu.stageCards,screenPosition:menu.screenPosition,panel:menu.panel},play,checks:'pass'}));
       await context.close();
     }
+    await require('./game-layout-browser.cjs')(browser,origin);
   }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

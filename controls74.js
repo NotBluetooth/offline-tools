@@ -40,12 +40,13 @@ function measure(){pending=0;if(!doc.body)return;
  if(!probe){probe=doc.createElement('div');probe.setAttribute('aria-hidden','true');probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;width:0;height:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';doc.body.append(probe);}
  const s=root.getComputedStyle(probe),v=root.visualViewport,editing=doc.activeElement?.matches('input:not([type=button]):not([type=checkbox]),textarea,[contenteditable=true]');
  const visual=v&&Math.abs(v.scale-1)<.02&&!editing;
- const w=visual?Math.min(html.clientWidth,v.width):html.clientWidth,h=visual?Math.min(root.innerHeight,v.height):root.innerHeight;
+ const measured=root.OfflineGameViewport?.read();
+ const w=measured?.width??(visual&&((v.width>v.height)===(root.innerWidth>root.innerHeight))?Math.min(html.clientWidth,v.width):html.clientWidth),h=measured?.height??(visual&&((v.width>v.height)===(root.innerWidth>root.innerHeight))?Math.min(root.innerHeight,v.height):root.innerHeight);
  const p=layout(w,h,{top:parseFloat(s.paddingTop),right:parseFloat(s.paddingRight),bottom:parseFloat(s.paddingBottom),left:parseFloat(s.paddingLeft)});
  const key=JSON.stringify(p);if(key===previous)return;previous=key;
  html.dataset.fit78=p.kind;
  for(const k of ['stick','action','gap','side','fire'])html.style.setProperty('--fit78-'+k,p[k]+'px');
 }
 function schedule(){if(!pending)pending=root.requestAnimationFrame(measure);}
-root.addEventListener('resize',schedule,{passive:true});root.addEventListener('orientationchange',schedule,{passive:true});root.addEventListener('pageshow',schedule);root.visualViewport?.addEventListener('resize',schedule,{passive:true});doc.addEventListener('focusout',schedule);if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',schedule,{once:true});else schedule();
+root.addEventListener('game-viewport-change',schedule,{passive:true});root.addEventListener('resize',schedule,{passive:true});root.addEventListener('orientationchange',schedule,{passive:true});root.addEventListener('pageshow',schedule);root.visualViewport?.addEventListener('resize',schedule,{passive:true});doc.addEventListener('focusout',schedule);if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',schedule,{once:true});else schedule();
 })(typeof window==='undefined'?globalThis:window);

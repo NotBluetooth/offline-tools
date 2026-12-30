@@ -90,7 +90,7 @@ html[data-sc-layout="portrait"] #starGame.touchMode .actions button{min-width:52
 html[data-sc-layout="portrait"] #starGame.touchMode .sc09-guest-canvas{max-width:100%;height:auto;}
 }
 </style><link rel="stylesheet" href="starcore-ux-feedback53.css">
-<link rel="stylesheet" href="starcore-ui55.css"></head><body>
+<link rel="stylesheet" href="starcore-ui55.css"><script src="game-viewport.js"></script></head><body>
 <style>
 #starGame{font-family:system-ui,sans-serif;color:#eef5ff;background:#101526;border:1px solid #38435d;border-radius:16px;overflow:hidden;max-width:1000px;margin:auto;user-select:none;-webkit-user-select:none;box-sizing:border-box}#starGame *{box-sizing:border-box}#starGame .stage{position:relative;background:#0c1121;overflow:hidden}#starGame canvas{display:block;width:100%;height:auto;outline:none;touch-action:none}#starGame .screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,10,24,.76);backdrop-filter:blur(4px);padding:12px;text-align:center}#starGame .screen[hidden]{display:none}#starGame .panel{width:min(92%,550px);max-height:100%;overflow:auto;padding:clamp(12px,calc(3 * var(--sc-unit-vw,1vw)),26px);background:linear-gradient(145deg,#1d2745,#141a31);border:1px solid #62749e;border-radius:16px;box-shadow:0 15px 50px #080b1a99}#starGame h1{font-size:clamp(22px,calc(5 * var(--sc-unit-vw,1vw)),46px);letter-spacing:.1em;margin:3px 0 4px;color:#f4f5ff}#starGame h2{margin:3px 0 10px;font-size:clamp(18px,calc(3 * var(--sc-unit-vw,1vw)),26px)}#starGame .eyebrow{font-size:11px;letter-spacing:.25em;color:#a6dafa;font-weight:800}#starGame p{margin:8px 0 15px;font-size:clamp(12px,calc(2.4 * var(--sc-unit-vw,1vw)),15px);line-height:1.65;color:#c9d5ec}#starGame button{border:1px solid #536181;color:#eff6ff;background:#232e48;border-radius:10px;padding:9px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;touch-action:none;transition:background .1s,transform .1s}#starGame button:active{transform:scale(.96);background:#4b6292}#starGame .primary{background:#75e5e9;color:#092832;border-color:#b5ffff;padding:12px 28px;font-size:15px}#starGame .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#starGame .choices button{min-height:80px;padding:9px 5px;font-size:12px;line-height:1.4;white-space:normal}#starGame .choices b{display:block;color:#a8f4ff;font-size:15px;margin-bottom:6px}#starGame .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#171e32}#starGame .pad{display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,31px);gap:3px}#starGame .pad button{padding:0;font-size:16px}#starGame .actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}#starGame .actions button{min-width:46px;padding:7px 9px}#starGame .actions small{display:block;font-weight:400;color:#adbed9;font-size:10px}#starGame .tip{font-size:11px;color:#9eafd2;line-height:1.4;text-align:center;flex:1}#starGame .utility{position:absolute;right:8px;top:8px;display:flex;gap:4px}#starGame .utility button{font-size:11px;padding:5px 8px} @media (max-width:520px){#starGame .tip{display:none}#starGame .foot{padding:6px}#starGame .actions button{padding:5px 7px;min-width:42px}#starGame .panel{padding:10px}#starGame p{margin:5px 0 9px}#starGame .choices button{min-height:58px;font-size:10px}#starGame .choices b{font-size:12px}}
 html,body{margin:0;min-height:100%;background:#090d19}body{display:grid;place-items:center;padding:12px}#starGame{width:min(100%,1000px)}@media (max-width:520px){body{padding:0}}
@@ -498,7 +498,7 @@ html[data-sc-layout="landscape"] #starGame.touchMode .screen:not(.sc09-desk) .pa
 #starGame #sc481-net-options .ft-form{grid-template-columns:repeat(2,minmax(0,1fr))}
 #starGame #sc481-net-options label[hidden]{display:none!important}
 </style>
-<script src="sc-audio53-sound-00.js"></script><script src="sc-audio53-sound-01.js"></script><script src="sc-audio53-sound-02.js"></script><script src="sc-audio53-sound-03.js"></script><script src="sc-audio53-harmonic-00.js"></script><script src="sc-audio53-harmonic-01.js"></script><script src="sc-audio53-harmonic-02.js"></script><script src="sc-audio53-harmonic-03.js"></script><script src="map-inflate393.js"></script><script src="starcore-rig.js"></script><script src="starcore-elements428.js"></script><script src="starcore-copy-gear445.js"></script><script src="starcore-rules431.js"></script><script src="starcore-mode-maps431.js"></script><script src="starcore-field-atlas439.js"></script><script src="starcore-field-relief439.js"></script><script src="starcore-modes430.js"></script><script src="starcore-modes430-ui.js"></script><script src="starcore-map-pack.js"></script><script src="starcore-combat-model444.js"></script><script src="field-stage-workshop.js"></script><script src="field-map-builder.js"></script><script src="field-auto-generator.js"></script><script src="field-events439.js"></script><script src="field-gimmicks440.js"></script><script src="story-field442.js"></script><script src="game-bgm52.js"></script><script src="award-effects72.js"></script><script src="trophy-collection.js"></script><script src="offline-trophies.js"></script><script src="match-config.js"></script><script src="lobby.js"></script><script src="friend34.js"></script><script id="sc-orientation-controller">
+<link rel="stylesheet" href="game-viewport.css"><script src="sc-audio53-sound-00.js"></script><script src="sc-audio53-sound-01.js"></script><script src="sc-audio53-sound-02.js"></script><script src="sc-audio53-sound-03.js"></script><script src="sc-audio53-harmonic-00.js"></script><script src="sc-audio53-harmonic-01.js"></script><script src="sc-audio53-harmonic-02.js"></script><script src="sc-audio53-harmonic-03.js"></script><script src="map-inflate393.js"></script><script src="starcore-rig.js"></script><script src="starcore-elements428.js"></script><script src="starcore-copy-gear445.js"></script><script src="starcore-rules431.js"></script><script src="starcore-mode-maps431.js"></script><script src="starcore-field-atlas439.js"></script><script src="starcore-field-relief439.js"></script><script src="starcore-modes430.js"></script><script src="starcore-modes430-ui.js"></script><script src="starcore-map-pack.js"></script><script src="starcore-combat-model444.js"></script><script src="field-stage-workshop.js"></script><script src="field-map-builder.js"></script><script src="field-auto-generator.js"></script><script src="field-events439.js"></script><script src="field-gimmicks440.js"></script><script src="story-field442.js"></script><script src="game-bgm52.js"></script><script src="award-effects72.js"></script><script src="trophy-collection.js"></script><script src="offline-trophies.js"></script><script src="match-config.js"></script><script src="lobby.js"></script><script src="friend34.js"></script><script id="sc-orientation-controller">
 (()=>{
  const doc=document.documentElement, root=document.getElementById('starGame');
  const controls=document.createElement('div'); controls.className='sc-rotate-controls';
@@ -508,11 +508,10 @@ html[data-sc-layout="landscape"] #starGame.touchMode .screen:not(.sc09-desk) .pa
  let manual=0, angle=0, previous='', timers=[];
  const legacyAngle=()=>{const a=Number(window.orientation);if(a===90||a===-90)return a;const o=window.screen?.orientation;return o?.type?.startsWith('landscape')?(o.angle===270?90:-90):0;};
  function refresh(){
-  const iw=Math.round(window.innerWidth||doc.clientWidth),ih=Math.round(window.innerHeight||doc.clientHeight),vv=window.visualViewport;
-  if(!(iw>0&&ih>0))return;
-  // Prefer a real layout viewport; ignore stale visualViewport dimensions after rotation.
-  let w=iw,h=ih;if(vv&&Math.abs((vv.scale||1)-1)<.05&&((vv.width>vv.height)===(iw>ih))&&Math.abs(vv.width-iw)<50){w=Math.min(iw,Math.round(vv.width));h=Math.min(ih,Math.round(vv.height));}
-  const natural=iw>ih, a=natural?0:(manual||legacyAngle());angle=a;
+  const viewport=window.OfflineGameViewport?.read();
+  if(!viewport)return;
+  const {width:w,height:h}=viewport, natural=w>h;
+  const a=natural?0:(manual||legacyAngle());angle=a;
   const lw=a?h:w,lh=a?w:h; const land=lw>lh;
   const vals={'--sc-real-h':h+'px','--sc-width':lw+'px','--sc-height':lh+'px','--sc-unit-vw':lw/100+'px','--sc-unit-vh':lh/100+'px','--sc-unit-dvh':lh/100+'px','--sc-angle':a+'deg'};
   for(const [k,v] of Object.entries(vals))doc.style.setProperty(k,v);
@@ -528,7 +527,7 @@ html[data-sc-layout="landscape"] #starGame.touchMode .screen:not(.sc09-desk) .pa
  toggle.addEventListener('click',()=>{manual=manual?0:-90;resample();});
  flip.addEventListener('click',()=>{manual=-(angle||-90);resample();});
  window.__scOrientation={refresh,localVector(x,y){return angle===90?[y,-x]:angle===-90?[-y,x]:[x,y];}};
- for(const k of ['resize','orientationchange','pageshow','focus'])window.addEventListener(k,resample,{passive:true});
+ for(const k of ['resize','orientationchange','pageshow','focus','game-viewport-change'])window.addEventListener(k,resample,{passive:true});
  window.visualViewport?.addEventListener('resize',resample,{passive:true});
  window.screen?.orientation?.addEventListener?.('change',resample);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)resample();});
@@ -12224,7 +12223,7 @@ function sc457Layout(rw,rh,left,right,top,bottom){
 
 // 4.3.3 Field Trial display: use the entire safe control-free rectangle without distorting sprites.
 function sc480Layout(rw,rh,left,right,top,bottom,hudFont=16,noticeFont=18){
- const w=Math.floor(rw-left-right),x=left,head=Math.max(66,2*hudFont+30),split=w>=500;
+ const w=Math.floor(rw-left-right),x=left,head=Math.max(66,2*hudFont+30),split=w>=500||(rw>rh&&w>=290&&rh-top-bottom<300);
  const eventH=Math.max(48,Math.ceil(hudFont*2.4)+10),noticeH=Math.max(50,Math.ceil(noticeFont*2.4)+9);
  const band=split?Math.max(eventH,noticeH):eventH+4+noticeH;
  const eventY=top+head+4,noticeY=split?eventY:eventY+eventH+4,y=eventY+band+4;
@@ -12353,9 +12352,9 @@ function sc457Arrange(f,guest){
  const rw=root.offsetWidth,rh=root.offsetHeight;if(!own&&rw>=1100&&rh>=650)return null;
  const style=getComputedStyle(root),pad=k=>Math.max(0,parseFloat(style[k])||0),land=rw>=rh;
  const stick=root.querySelector('.stickZone'),actions=root.querySelector('.actions'),foot=root.querySelector('.foot');
- const safe=k=>Math.max(0,parseFloat(style.getPropertyValue('--sc-inset-'+k))||0);
+ const safe=k=>pad('padding'+k[0].toUpperCase()+k.slice(1));
  const left=Math.max(pad('paddingLeft'),safe('left'))+(land?(stick?.offsetWidth||90)+12:6),right=Math.max(pad('paddingRight'),safe('right'))+(land?Math.max(actions?.offsetWidth||82,util.offsetWidth||0)+12:6);
- const top=Math.max(pad('paddingTop'),safe('top'))+(land?5:Math.max(36,util.offsetHeight||36)+5),bottom=Math.max(pad('paddingBottom'),safe('bottom'))+(land?5:(foot?.offsetHeight||145)+10);
+ const top=Math.max(pad('paddingTop'),safe('top'))+(land?5:Math.max(44,util.offsetHeight||44)+5),bottom=Math.max(pad('paddingBottom'),safe('bottom'))+(land?5:(foot?.offsetHeight||145)+10);
  let q;
  if(own){
   const touch=root.classList.contains('touchMode'),desktop=!touch;
@@ -12368,7 +12367,7 @@ function sc457Arrange(f,guest){
  }
  if(!q){root.classList.remove('sc480-field');q=sc457Layout(rw,rh,left,right,top,bottom);}
  sc480Geo=own&&q?.canvasW?q:null;
- if(!q)return null;
+ if(!q){sc457Clear();return null;}
  const props={'--sc457-x':q.x,'--sc457-y':q.y,'--sc457-w':q.w,'--sc457-h':q.h,'--sc457-full-h':q.canvasH??q.w*560/960,'--sc457-canvas-top':q.canvasTop??-q.w*148/960};
  if(sc480Geo)Object.assign(props,{'--sc480-canvas-left':q.canvasLeft,'--sc480-canvas-width':q.canvasW,'--sc480-hud-font':sc480Preferences.hud,'--sc480-notice-font':sc480Preferences.notice});
  for(const [k,v] of Object.entries(props)){const value=v.toFixed(2)+'px';if(root.style.getPropertyValue(k)!==value)root.style.setProperty(k,value);}
@@ -14243,7 +14242,7 @@ const guestResult481=sc09GuestRender;sc09GuestRender=function(q){
 function guestArrange481(f){
  if(!f||!['field','final'].includes(f.phase)||!ftGuest?.ctx)return null;
  root.classList.add('sc481-guest','sc480-field');
- const rw=root.offsetWidth,rh=root.offsetHeight,style=getComputedStyle(root),safe=k=>Math.max(6,parseFloat(style.getPropertyValue('--sc-inset-'+k))||0),land=rw>=rh;
+ const rw=root.offsetWidth,rh=root.offsetHeight,style=getComputedStyle(root),safe=k=>Math.max(6,parseFloat(style['padding'+k[0].toUpperCase()+k.slice(1)])||0),land=rw>=rh;
  root.dataset.sc481Land=land?'1':'0';
  const tool=panel.querySelector('.sc481-guest-toolbar'),pad=panel.querySelector('.sc481-guest-pad'),left=panel.querySelector('.sc481-dpad'),right=panel.querySelector('.sc481-guest-actions');
  const support=panel.querySelector('[data-g="support"]'),jump=panel.querySelector('[data-g="jump"]');

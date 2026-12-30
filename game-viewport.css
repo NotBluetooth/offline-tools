@@ -1,0 +1,86 @@
+/* Final viewport contract for all game pages. No simulation or save-data changes. */
+:root{--gv-width:100vw;--gv-height:100vh}
+@supports(height:100dvh){:root{--gv-height:100dvh}}
+/* STAR CORE: use logical dimensions after manual rotation, not physical vw/dvh. */
+html:has(#starGame.touchMode),body.touchMode{overflow:hidden;overscroll-behavior:none}
+body.touchMode{box-sizing:border-box;width:var(--gv-width);height:var(--gv-height)!important;min-height:0!important;padding:0!important}
+html[data-sc-layout] #starGame.touchMode{width:var(--sc-width)!important;height:var(--sc-height)!important;min-width:0;min-height:0;max-width:none;max-height:none;box-sizing:border-box;justify-content:flex-start}
+html[data-sc-layout] #starGame.touchMode .stage{isolation:auto;min-height:0;min-width:0}
+html[data-sc-layout] #starGame.touchMode:not(.sc457-wide):not(.sc481-guest) .stage{position:static!important;left:auto!important;display:flex!important;flex:1 1 0!important;align-items:center;justify-content:center;width:100%!important;margin:0!important}
+html[data-sc-layout] #starGame.touchMode:not(.sc457-wide):not(.sc481-guest) .sc457-field-viewport{width:100%;height:100%;min-height:0;min-width:0;display:block!important;position:relative!important;overflow:hidden}
+html[data-sc-layout] #starGame.touchMode:not(.sc457-wide):not(.sc481-guest) .sc457-field-viewport>canvas{position:absolute!important;inset:0;margin:auto;width:min(100%,max(1px,calc(var(--gv-sc-room) * 12 / 7)))!important;height:auto!important;max-height:100%!important;max-width:100%!important;object-fit:contain;aspect-ratio:12/7}
+html[data-sc-layout] #starGame.touchMode:not(.sc481-guest) .screen{position:fixed!important;inset:0!important;width:var(--sc-width)!important;height:var(--sc-height)!important;max-width:none!important;max-height:none!important;box-sizing:border-box}
+html[data-sc-layout] #starGame.touchMode .screen[hidden]{display:none!important}
+html[data-sc-layout] #starGame.touchMode .actions button{min-width:0!important;word-break:normal;overflow-wrap:normal;padding:2px!important}
+html[data-sc-layout] #starGame.touchMode .actions button[data-key] :is(.actionText,#actionMobility){font-size:clamp(11px,calc(3.4 * var(--sc-unit-vw)),14px)!important;line-height:1.15!important;white-space:nowrap!important;word-break:keep-all}
+html[data-sc-layout] #starGame.touchMode .actions button[data-key] svg{max-width:23px;max-height:23px}
+html[data-sc-layout] #starGame.touchMode .utility button{word-break:normal;overflow-wrap:normal;min-width:0!important;font-size:12px!important;line-height:1.15}
+html[data-sc-layout="portrait"] #starGame.touchMode{--gv-sc-foot:clamp(150px,calc(23 * var(--sc-unit-vh)),190px);--gv-sc-room:calc(var(--sc-height) - var(--gv-sc-foot) - 60px - var(--sc-inset-top) - var(--sc-inset-bottom))}
+html[data-sc-layout="portrait"] #starGame.touchMode:not(.sc457-wide):not(.sc481-guest) .stage{padding-top:56px}
+html[data-sc-layout="portrait"] #starGame.touchMode .foot{height:var(--gv-sc-foot)!important;flex:none;min-height:0;padding:4px 7px 6px;gap:4px;align-items:center}
+html[data-sc-layout="portrait"] #starGame.touchMode .stickZone{width:clamp(80px,calc(29 * var(--sc-unit-vw)),130px);height:auto;aspect-ratio:1}
+html[data-sc-layout="portrait"] #starGame.touchMode .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-width:65%;justify-items:center}
+html[data-sc-layout="portrait"] #starGame.touchMode .actions button{width:clamp(50px,calc(16 * var(--sc-unit-vw)),72px)!important;height:clamp(44px,calc(var(--gv-sc-foot) / 3 - 4px),68px)!important;min-height:44px!important;transform:none!important;order:0!important}
+html[data-sc-layout="portrait"] #starGame.touchMode .utility:not(.configOpen){left:auto;right:calc(var(--sc-inset-right) + 6px);max-width:60%;width:auto;justify-content:flex-end;flex-wrap:nowrap}
+html[data-sc-layout="portrait"] #starGame.touchMode .touchHint{display:none!important}
+html[data-sc-layout="landscape"] #starGame.touchMode{--left-zone:clamp(76px,calc(12 * var(--sc-unit-vw)),130px);--right-zone:clamp(132px,calc(18 * var(--sc-unit-vw)),168px);--gv-sc-room:calc(var(--sc-height) - var(--sc-inset-top) - var(--sc-inset-bottom) - 12px);--sc433-button:clamp(48px,calc((var(--right-zone) - 12px)/2),76px)}
+html[data-sc-layout="landscape"] #starGame.touchMode:not(.sc457-wide):not(.sc481-guest) .stage{padding:4px calc(var(--right-zone) + 5px) 4px calc(var(--left-zone) + 5px)}
+html[data-sc-layout="landscape"] #starGame.touchMode .actions button{width:100%!important;height:clamp(44px,calc((var(--sc-height) - 80px)/4),68px)!important;min-height:44px!important}
+html[data-sc-layout="landscape"] #starGame.touchMode .utility:not(.configOpen){grid-template-columns:repeat(2,minmax(0,1fr));width:var(--right-zone)}
+html[data-sc-layout="landscape"] #starGame.touchMode .utility:not(.configOpen) button{padding:3px 1px!important;white-space:nowrap;min-height:40px}
+html[data-sc-layout="landscape"] #starGame.touchMode .sc-rotate-controls{max-width:var(--left-zone);flex-wrap:wrap}
+/* Games collection: one fixed viewport, no intrinsic min-size pushing the board down. */
+@media(pointer:coarse),(max-width:850px){
+ html:is([data-full69],[data-arcade420]) body.arcade37{margin:0!important;padding:0!important;max-width:none!important;overflow:hidden!important;overscroll-behavior:none}
+ html:is([data-full69],[data-arcade420]) body.arcade37 #play37:not([hidden]){position:fixed!important;inset:0 auto auto 0!important;width:var(--gv-width)!important;height:var(--gv-height)!important;min-height:0!important;max-height:none!important;max-width:none!important;box-sizing:border-box;overflow:hidden!important;align-content:start;justify-content:start;min-width:0}
+ html[data-full69]:not([data-arcade420]) body.arcade37 #play37:not([hidden]){display:flex!important;flex-direction:column!important;gap:4px}
+ html:is([data-full69],[data-arcade420]) #play37 .gamehead{min-width:0;flex:none;flex-wrap:nowrap;justify-content:space-between;gap:5px}
+ html:is([data-full69],[data-arcade420]) #play37 #title37{min-width:0;white-space:normal;word-break:normal;overflow-wrap:break-word;font-size:clamp(15px,3.8vw,20px)!important}
+ html:is([data-full69],[data-arcade420]) #play37 :is(#msg37,#actions37,#back37,.game-menu76){flex:none;min-width:0}
+ html:is([data-full69],[data-arcade420]) #play37 #stage37{min-width:0!important;min-height:0!important;margin:0!important;box-sizing:border-box;max-width:100%;overscroll-behavior:contain}
+ html[data-full69]:not([data-arcade420]) #play37 #stage37{flex:1 1 0!important;overflow:auto;align-content:start}
+ html[data-full69] #play37 #stage37>*{min-width:0;max-width:100%}
+ html[data-full69] #play37 #stage37 canvas:not(.arc418-canvas){max-width:100%;object-fit:contain}
+ html[data-full69] #play37 #actions37 button{white-space:normal;word-break:normal;overflow-wrap:normal;min-height:40px!important}
+ html[data-full69] #play37 .game-menu-panel76{max-height:calc(var(--gv-height) - 60px);overflow:auto;overscroll-behavior:contain}
+ html[data-full69] #play37 .scarc-shell{min-height:0;max-height:100%;margin:0 auto;grid-template-rows:auto minmax(0,1fr) auto auto}
+ html[data-full69] #play37 .scarc-canvas{max-height:100%;min-height:0;align-self:center;justify-self:center;width:auto;max-width:100%;height:auto}
+ html[data-full69] #play37 .scarc-controls{min-width:0}
+ html[data-full69] #play37 .scarc-button{min-width:58px;white-space:normal;overflow-wrap:normal}
+ html[data-full69] #play37 .mini436{min-height:0;max-height:100%;margin:0 auto}
+ html[data-full69] #play37 .mini436-canvas{max-height:100%;min-height:0;object-fit:contain}
+ html[data-full69] #play37 .grid37{width:min(100%,var(--gv-height));min-width:0}
+ html[data-full69] #play37 .sdk53{margin:0 auto;max-width:min(100%,560px)}
+ html[data-full69] #play37 .sdk53-cell{min-height:0!important}
+ #castle-game-dialog{max-height:calc(var(--gv-height) - 12px)}
+}
+@media(orientation:landscape) and (max-height:600px){
+ html[data-full69] #play37 .scarc-shell{height:100%;grid-template-areas:"hud hud" "board controls" "status controls";grid-template-columns:minmax(0,1fr) minmax(150px,30%);grid-template-rows:auto minmax(0,1fr) auto}
+ html[data-full69] #play37 .scarc-hud{grid-area:hud}
+ html[data-full69] #play37 .scarc-canvas{grid-area:board}
+ html[data-full69] #play37 .scarc-controls{grid-area:controls;align-content:center}
+ html[data-full69] #play37 .scarc-status{grid-area:status}
+ html[data-full69] #play37 .grid37{max-width:min(100%,calc(var(--gv-height) - 100px))}
+ html[data-full69] #play37 .mini436-canvas{max-height:calc(var(--gv-height) - 100px)}
+ html[data-full69] #play37 .sdk53-board{max-width:calc(var(--gv-height) - 100px);margin:auto}
+ html[data-full69] #play37 .sdk53{max-height:none}
+}
+
+/* Network game lobby remains scrollable; live boards never exceed the visible width. */
+body.battle-plaza{box-sizing:border-box;max-width:min(100%,var(--gv-width));overflow-x:hidden}
+body.battle-plaza #board,body.battle-plaza #board .arc412{min-width:0;max-width:100%;box-sizing:border-box}
+body.battle-plaza #board canvas{max-width:100%;object-fit:contain}
+@media(orientation:landscape) and (max-height:600px){
+ body.battle-plaza #board .arc412:has(.online-controller74) canvas{max-height:calc(var(--gv-height) - 100px)}
+}
+
+html[data-sc-layout="portrait"] #starGame.sc457-wide.touchMode .foot{left:var(--sc-inset-left);right:var(--sc-inset-right);bottom:var(--sc-inset-bottom);width:auto}
+
+/* Do not separate portrait story/practice controls from the fixed-ratio canvas by a huge blank band. */
+html[data-sc-layout="portrait"] #starGame.touchMode:not(.sc457-wide):not(.sc481-guest){justify-content:center}
+html[data-sc-layout="portrait"] #starGame.touchMode:not(.sc457-wide):not(.sc481-guest) .stage{flex:0 0 auto!important;height:max(1px,min(calc(var(--gv-sc-room) + 56px),calc(var(--sc-width) * 7 / 12 + 56px)))}
+/* Text-first games have no permanent board. Place their active content and actions together. */
+html[data-full69="wolf"] #play37 #stage37:empty{display:none!important}
+html[data-full69="wolf"] #play37 #msg37{flex:1 1 0!important;display:grid;place-items:center;text-align:center;font-size:clamp(17px,4.5vw,24px)!important;line-height:1.5;padding:12px}
+html:is([data-full69="dice"],[data-full69="coin"]) #play37 #stage37:empty{display:none!important}
+html:is([data-full69="dice"],[data-full69="coin"]) #play37:has(#stage37:empty) #actions37{flex:1 1 0!important;align-content:center}
