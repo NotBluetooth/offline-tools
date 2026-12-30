@@ -26,6 +26,19 @@
  async function activeCache(){const a=await active();return a?caches.open(a.cache):null}
  window.OFFLINE_UPDATE36={activeCache};
  function showAvailable(installed='0.0',saved=true,manual=false){const show=!!available&&(manual||available.version!==dismissedVersion);download.hidden=!show;if(later)later.hidden=!show;if(show){download.textContent=saved?'更新する':'オフライン保存する';say(saved?'最新版 Ver.'+available.version+' があります。アップデートしますか？':'Ver.'+available.version+' をオフライン保存しますか？')}else say('')}
+ async function showPendingReleaseLog(){
+  let version='';try{version=sessionStorage.getItem('offline-release-log-pending')||''}catch{}
+  if(!validVersion(version))return;
+  try{
+   const cache=await activeCache();if(!cache)return;
+   const response=await cache.match(path('UPDATE-'+version+'.txt'));if(!response)return;
+   const raw=await response.text();if(!raw.startsWith('OFFLINE '+version))return;
+   const notes=raw.split(/\r?\n/).map(x=>x.trim()).filter(x=>x.startsWith('- ')).map(x=>x.slice(2));
+   if(!notes.length)return;
+   showReleaseLog({version,releaseNotes:notes});
+   try{sessionStorage.removeItem('offline-release-log-pending')}catch{}
+  }catch{}
+ }
  function showReleaseLog(release){
   if(setup||!release||!Array.isArray(release.releaseNotes)||document.body?.dataset?.atPage!=='home'||emergency())return;
   const notes=release.releaseNotes.filter(x=>typeof x==='string'&&x.trim()).slice(0,12);if(!notes.length)return;
@@ -85,5 +98,6 @@
   finally{clearTimeout(timer);g.close();busy=false;button.disabled=false;download.disabled=false;if(later)later.disabled=false}
  }
  button.addEventListener('click',()=>check(true));download.addEventListener('click',install);
+ showPendingReleaseLog();
  if(!setup){const auto=()=>{updateAutoButton();if(autoAllowed()&&!document.hidden&&!emergency())check(false)};window.addEventListener('online',auto);window.addEventListener('pageshow',auto);document.addEventListener('visibilitychange',auto);conn?.addEventListener?.('change',auto);window.setInterval(auto,600000);const home=document.getElementById('home');if(home&&typeof MutationObserver!=='undefined')new MutationObserver(auto).observe(home,{attributes:true,attributeFilter:['hidden']});auto();if(typeof refreshOffline==='function')refreshOffline();}
 })();
