@@ -1,6 +1,6 @@
 {
   "version": "4.3.23",
-  "manifestHash": "4d8197ef3dad4d71e990ecfb86b8af0d00a6a50eb351eb5bf63d792403fa74a0",
+  "manifestHash": "3c9430d57c8dc0d1877198eb8df1b9caf76f8ed34587ca719ffddb207462386b",
   "releaseNotes": [
     "STAR COREのスマホ縦画面メニューを端末全体のレイヤーに分離。Canvasの高さに閉じ込められる構造を修正。",
     "通常プレイのCanvas表示枠をblockレイアウトに統一し、ゲーム画面の比率と座標レイアウトを安定化。",
