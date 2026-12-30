@@ -25,7 +25,16 @@ async function run(){
  const before=requests,rec=await lib.open({adapter,packApi:pack,Archive});
  assert.equal(rec.archive.h.max,13);
  const n=8192,lon=139.6917,lat=35.6895,x=Math.floor((lon+180)/360*n),y=Math.floor((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)*n/2);
- assert.ok((await rec.archive.tile(13,x,y)).length>0);assert.equal(requests,before);
+ const tile=await rec.archive.tile(13,x,y);assert.ok(tile.length>0);assert.equal(requests,before);
+ // Route through the actual saved 573MB compact archive, not a fake tile fixture.
+ const A=require('../map-route-archive.js'),W=require('../map-route396.js'),T=require('../map-transit433.js');
+ const builder=A.builder(T.meters);builder.addTile(13,x,y,tile);
+ const edges=[...builder.graph.adj].flatMap(([a,es])=>es.map(([b,d])=>({a,b,d}))).filter(e=>e.d>30).sort((a,b)=>b.d-a.d);
+ assert.ok(edges.length,'actual compact Tokyo tile must contain usable road geometry');
+ const e=edges[0],a=builder.graph.coords.get(e.a),b=builder.graph.coords.get(e.b),at=t=>a.map((v,i)=>v+(b[i]-v)*t),start=at(.1),end=at(.9);
+ const route=await A.search([rec],start,end,{dist:T.meters,route:W.route});
+ assert.ok(route.approximate&&route.distance>0&&route.points.length>=2);assert.equal(requests,before,'saved map routing must not download');
+ console.log(JSON.stringify({compactWalkingCandidateMeters:route.distance,zoom:route.zoom,extraRequests:requests-before}));
  const p=m.packs[0];await assert.rejects(()=>compact.fetchPart(p,{base,fetcher:async()=>new Response('bad',{status:200,headers:{'Content-Length':String(p.bytes)}})}),/容量不一致/);
  await assert.rejects(()=>compact.fetchPart({...p,bytes:1},{base,fetcher:async()=>new Response('too big',{status:200,headers:{'Content-Encoding':'gzip','Content-Length':'1'}})}),/容量超過/);
  // Fetch has already decoded the body, but HTTP reports compressed length.
