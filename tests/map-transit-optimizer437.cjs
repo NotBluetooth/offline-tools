@@ -58,5 +58,5 @@ test('walk speed changes route time and maximum walking distance excludes long c
  const slow=O.search(make(),0,1,{...options,walkSpeed:'slow',maxWalk:500});
  const fast=O.search(make(),0,1,{...options,walkSpeed:'brisk',maxWalk:500});
  assert.ok(slow.arrival>fast.arrival);
- assert.throws(()=>O.search(make(),0,1,{...options,walkSpeed:'normal',maxWalk:200}),/条件に一致/);
+ assert.throws(()=>O.search(make(),0,1,{...options,walkSpeed:'normal',maxWalk:200}),/接続する便/);
 });
