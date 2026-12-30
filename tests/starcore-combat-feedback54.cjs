@@ -19,17 +19,21 @@ test('main STAR CORE forwards every real sound cue to the visual feedback layer 
  assert.ok([...game.matchAll(/\bsfx\s*\(/g)].length>=150,'the shared hook must cover the existing combat, stage and reward cue calls');
 });
 
-test('combat feedback maps existing attacks, movement, rewards, defenses and stage cues to bounded visuals',()=>{
+test('combat feedback stays inside the gameplay viewport and respects display strength',()=>{
  const js=read('starcore-combat-feedback54.js'),css=read('starcore-combat-feedback54.css');
- for(const key of ['starcore:cue','impact','mobility','reward','defense','stage','sc54-feedback-layer','animationend','animationcancel','maxActive','Map','Set','visibilitychange','pagehide','prefers-reduced-motion','bridge.effectsLevel'])
+ for(const key of ['starcore:cue','impact','mobility','reward','defense','stage','sc54-feedback-layer','animationend','animationcancel','maxActive','visibilitychange','pagehide','prefers-reduced-motion','bridge?.effectsLevel','sc457-field-viewport'])
   assert.ok(js.includes(key),key);
- for(const key of ['sc54-canvas-impact','sc54-canvas-mobility','sc54-canvas-reward','sc54-canvas-defense','sc54-canvas-stage','sc54-point-impact','sc54-point-mobility','sc54-point-reward','sc54-point-defense','sc54-point-stage'])
+ for(const key of ['sc54-point-impact','sc54-point-mobility','sc54-point-reward','sc54-point-defense','sc54-point-stage','z-index:2','contain:paint','pointer-events:none'])
   assert.ok(css.includes(key),key);
  assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'));
+ assert.match(js,/const maxActive=4/,'feedback elements stay strictly bounded');
+ assert.match(js,/Math\.max\(0,Math\.min\(1,value\)\)/,'weak/strong intensity is clamped and respected');
+ assert.match(js,/return null;/,'unknown sounds do not fall through to a visual category');
+ assert.doesNotMatch(js,/position:\s*fixed|2147482000|return 'reward'/,'no viewport-wide overlay or fallback spam');
+ assert.doesNotMatch(css,/position:\s*fixed|z-index:\s*2147482|brightness\(/,'no full-screen top layer or canvas-wide brightness flash');
  assert.doesNotMatch(js,/requestAnimationFrame|setInterval|setTimeout/,'event feedback must not add a game loop or timer');
  assert.doesNotMatch(js,/https?:\/\//,'no external requests or assets');
 });
-
 test('all generated feedback cue names already exist in the offline sound bank',()=>{
  const sound=read('motion-sound.js'),game=read('game.html');
  const motionNames=['start','countdown','go','pause','resume','confirm','tab','rankUp','goal45','success','toggleOn','move','wind','hit','win','draw','lose'];
