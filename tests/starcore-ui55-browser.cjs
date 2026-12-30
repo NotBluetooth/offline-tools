@@ -107,5 +107,6 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
       console.log(JSON.stringify({viewport:c.w+'x'+c.h,mobile:c.mobile,desk:deskInfo,story:{cards:menu.stageCards,screenPosition:menu.screenPosition,panel:menu.panel},play,checks:'pass'}));
       await context.close();
     }
+    await require('./game-layout-browser.cjs')(browser,origin);
   }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
