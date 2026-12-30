@@ -39,7 +39,7 @@ test('all generated feedback cue names already exist in the offline sound bank',
 
 test('Frontline and Turbo Rally react to actual battle and race state changes without extra simulation loops',()=>{
  const arcade=read('starcore-arcade437.js'),css=read('starcore-arcade437.css');
- for(const key of ['function eventFeedback()','new WeakSet()',"e.kind==='hit'","e.kind==='heal'","e.kind==='ko'","s.fx","function setLane(","function spawnRole(","function upgradeSupply(","function corePulse()","function fireItem()",'previousCountdown','previousDrift','previousItem','previousShield','previousSlow','s.result.rank','ctx.clean.push'])
+ for(const key of ['function eventFeedback()','new WeakSet()',"e.kind==='hit'","e.kind==='heal'","e.kind==='ko'","s.fx","function setLane(","function spawnRole(","function upgradeSupply(","function corePulse()","function fireItem()",'previousCountdown','previousDrift','previousItem','previousShield','previousSlow',"kind:'collision'",'lastCollision','cue(\'stage\',400)','s.result.rank','ctx.clean.push'])
   assert.ok(arcade.includes(key),key);
  for(const key of ['scarc-impact','scarc-heal','scarc-ko','scarc-pulse','scarc-countdown','scarc-drift','scarc-boost','scarc-shield','scarc-pickup','scarc-rank','scarc-finish'])
   assert.ok(css.includes(key),key);
@@ -60,7 +60,7 @@ test('the feedback layer leaves the original canvas combat and audio models inta
 
 test('spin-off sound cues are authored in the same offline sound bank',()=>{
  const arcade=read('starcore-arcade437.js'),sound=read('motion-sound.js');
- const names=['pause','resume','confirm','tab','rankUp','goal45','win','draw','lose','start','countdown','go','wind','move','hit','success','toggleOn'];
+ const names=['pause','resume','confirm','tab','rankUp','stage','goal45','win','draw','lose','start','countdown','go','wind','move','hit','success','toggleOn'];
  for(const name of names)assert.ok(new RegExp("\\b"+name+"\\s*:").test(sound),'missing spin-off sound '+name);
  for(const name of ["cue('start'","cue('countdown'","cue('go'","cue('rankUp'","cue('goal45'","cue('toggleOn'","cue(s.result.rank===1?'win':'lose',0)"])
   assert.ok(arcade.includes(name),name);
