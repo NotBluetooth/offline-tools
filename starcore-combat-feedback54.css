@@ -1,6 +1,6 @@
 /* STAR CORE 4.3.22 — small viewport-local feedback, behind menus and HUD. */
 /* The wrapper keeps the effect layer in the same coordinate and rotation space as the game canvas. */
-#starGame .sc457-field-viewport{display:flex;position:relative;align-items:center;justify-content:center;width:100%;min-width:0}
+#starGame:not(.sc457-wide) .sc457-field-viewport{display:flex;position:relative;align-items:center;justify-content:center;width:100%;min-width:0}
 #starGame.sc457-wide .sc457-field-viewport{display:block}
 #starGame .sc457-field-viewport>.sc54-feedback-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;contain:paint;isolation:isolate}
 .sc54-feedback-point{position:absolute;left:50%;top:50%;width:var(--sc54-point-size,42px);aspect-ratio:1;border:2px solid currentColor;border-radius:50%;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.2);filter:drop-shadow(0 0 4px currentColor);animation:sc54-point-expand var(--sc54-point-duration,360ms) cubic-bezier(.16,.74,.25,1) both}
