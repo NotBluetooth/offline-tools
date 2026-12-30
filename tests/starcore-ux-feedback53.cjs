@@ -30,7 +30,7 @@ test('every statically named STAR CORE sound cue is routed to an existing sample
  assert.ok(start>=0&&end>start);
  const base=game.slice(start,end);
  const cases=new Set([...base.matchAll(/case\s+'([^']+)'/g)].map(m=>m[1]));
- const cueStart=game.indexOf('const cues433='),cueEnd=game.indexOf('}); const baseSfx433',cueStart);
+ const cueStart=game.indexOf('const cues433='),cueEnd=game.indexOf('const baseSfx433',cueStart);
  assert.ok(cueStart>=0&&cueEnd>cueStart);
  const cueBlock=game.slice(cueStart,cueEnd);
  const cues=new Set([...cueBlock.matchAll(/(?:'([^']+)'|([A-Za-z_$][\w$]*))\s*:/g)].map(m=>m[1]||m[2]));
