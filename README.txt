@@ -1,4 +1,4 @@
-OFFLINE Ver.3.9.8 COMPLETE
+OFFLINE Ver.4.3.20 COMPLETE
 
 Extract this ZIP and overwrite the existing offline-tools repository files. Commit and Push. No command scripts are required. Keep the existing .git directory and browser storage. All previous games and audio are retained.
 
@@ -11,3 +11,9 @@ Turn off cellular data at OS level and use Wi-Fi before approving external conne
 Online update: private friend codes are four numeric digits (0001-9999), not authentication secrets. Enter 0000 or press the random-match button to auto-match with players waiting for the same game. STAR CORE starts with 4 players or 5 seconds after 2 players join; other supported games start with 2. Match search times out after 120 seconds. Requires compatible online browsers, PeerJS Cloud, CDN and STUN; networks requiring TURN may fail. Version 3.9.7 cannot connect to old 12-character rooms. Live cross-network/iPhone testing remains unverified. See UPDATE-3.9.7.txt and tests/RESULTS-3.9.7.txt.
 
 3.9.8 maintenance: safer media selection and preview lifecycle, bounded roulette history, cross-tab update lock and conservative cache generation pruning. See UPDATE-3.9.8.txt.
+
+4.3.19: Added Sudoku NEXUS, a unique offline Sudoku game with generated unique-solution puzzles, pencil notes, auto candidates, undo/redo, hints and local save/resume. Existing game list was checked to avoid duplicate mechanics.
+
+4.3.19: STAR CORE now adds shared sound feedback to menu, settings and selection controls, animated panel/card entry, and button feedback. Existing combat sounds and canvas effects are preserved; the previously unhandled dash sound uses the original dodge sample. Reduced-motion and effects-level preferences remain respected.
+
+4.3.20: STAR CORE now links combat, movement, item, defense, reward, stage and result cues to bounded animations. Frontline and Turbo Rally add battle, recovery, knockout, countdown, drift, boost, shield, pickup, ranking and finish feedback. Existing offline sounds are reused; mute and reduced-motion preferences are respected.

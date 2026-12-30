@@ -1,0 +1,12 @@
+OFFLINE 4.3.19
+
+Added Sudoku NEXUS as a new, non-duplicative game.
+- Three difficulty levels with generated puzzles checked for a unique solution.
+- Pencil notes and automatic candidate calculation.
+- Undo/redo, up to three hints, mistake highlighting and a completion score.
+- Local save/resume and automatic pause when the page becomes hidden.
+- No network requests or external game assets.
+
+The game is registered in the collection and launcher, and both new assets are covered by the offline integrity manifest.
+
+STAR CORE UX: menu and settings controls now have shared sound feedback, animated panel/card entry and button feedback. Combat controls remain on their existing event-specific effects. Reduced-motion support is preserved; no added network dependency or persistent render loop.
