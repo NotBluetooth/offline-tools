@@ -1,6 +1,6 @@
 {
-  "version": "4.3.19",
-  "cache": "offline-v4.3.19",
+  "version": "4.3.20",
+  "cache": "offline-v4.3.20",
   "files": [
     "./",
     "./index.html",
@@ -240,7 +240,9 @@
     "./sudoku53.js",
     "./sudoku53.css",
     "./starcore-ux-feedback53.js",
-    "./starcore-ux-feedback53.css"
+    "./starcore-ux-feedback53.css",
+    "./starcore-combat-feedback54.js",
+    "./starcore-combat-feedback54.css"
   ],
   "sha256": {
     "./FIELD-MAP-SOURCES.txt": "7642289b7270583bc2e6b4d0cb1050fb91d4e1076ee9f19b3ebc918c3eb093fd",
@@ -289,14 +291,14 @@
     "./game-bgm52.js": "f373bcfe55b8b7e9cde86485865ce7e9dc16f85a480e2777d02b380e37723962",
     "./game-library83.css": "5dfb6cc9071362695ac1807ba9a6c6ebc2bed825bd2664e89a813ce64271824c",
     "./game-tutorial4220.js": "72b387bda8abd964f20e17dbc5a69c18508fb7df773c1e8694a4c4a9d83b4512",
-    "./game.html": "4ee314348d2351080a2c18ab3505a6ae001176cb8829734e15af8735f77867dd",
-    "./games.html": "477c37c987fc11cbce54630ffdd22b8919c3d6612bc4c0b291dd6e997f57d208",
+    "./game.html": "5daf9dc4c67de54c775fded1afc3b5b39589caf88277e5c464aa7131236260e4",
+    "./games.html": "1795588f3f41df1a09ad18c9c49e67e3d098091c238e746ae120417864d22bd0",
     "./home-launcher.css": "9909d5267704ad9a98b4c5b7d501e433c9819852e4a6cc19c0d4f4af985fac1f",
-    "./home-launcher.js": "d7384f84c5cc810199040cbb7c87eaf0f4f39f69856099a65fdc2a4c8c0f9855",
+    "./home-launcher.js": "44fc4207c668fa6720634611861d1a21db74de4da5cdbeabfc0e69ba8a09c6bc",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
-    "./index.html": "7c1481fb6c98d978817f233e643f9f32ca3c4c5c776bee718db9ff139073ae44",
-    "./install.html": "823278b530f61d89a9fca6b72566f8158c0d27411445aae4e015510a51629750",
+    "./index.html": "a67cf6f01f5a74fee67edfcff59f74faed6bbcb951b9da028c9d38e479843667",
+    "./install.html": "9f2e3029ef189b6a11938356ca1f82315fe4713b45565d29e6b38d47eb00f581",
     "./living-desk422.css": "486bdb1bb251ee9ea314606c2b42860cf2de081a9e50a69ff29970730b295f81",
     "./living-desk422.js": "77b26cee617773887bc0533bbba6b1ba93c87550f0928c6edc77378f411631c6",
     "./lobby.css": "98067b318e5d469580d9669a85564106572927f48b21a19990065ca1a6d69d35",
@@ -425,8 +427,8 @@
     "./se-tap.mp3": "7ba9eee10d7ac59597cebf0a88665dd93364c030832279da4e3f81e4001ede8d",
     "./se-win.mp3": "66e37b0694a1ab1d22b1445b43e32ea4bd7eba2afaaae52b0b0f6b92a4c665bd",
     "./se.js": "af1821a12b29d35f02d4397eb4f4802f6260818162d2691b7145bc77d0152c48",
-    "./starcore-arcade437.css": "7983d9ccb5089ef70ecb6400f09d812da5a03b5d338b0d364f2d8b25d380091e",
-    "./starcore-arcade437.js": "043a0ffa95482487f0619ddc6764b3f55a1e3bd759e78b0ff1269680622871ce",
+    "./starcore-arcade437.css": "eedd349cdaf197ce9b770f313fa7aa1ce5d3f2ccdd494a88bd04b895a2db9855",
+    "./starcore-arcade437.js": "3c4188059ca23a6538d3bbe0e732f244a859144376e0d01b1d461ef12705e374",
     "./starcore-combat-model444.js": "9231a83b8ec362a320c1b22ffdbb9aa5d0befdb4db3254cf7729fbfa88c8823a",
     "./starcore-copy-gear445.js": "fce39b56ac2ea93e2a4a870c373077937f00d92399896bee000669feed2bc7a2",
     "./starcore-elements428.js": "3d1448b453fd9b53db97e3e8b6009c489681128b490b6d879e144f6fa3d78bca",
@@ -472,13 +474,15 @@
     "./ui41.css": "b42e983421ade2e862e39aeeffc67cebafa0fa396922d10fb8426a05bcc0b4a2",
     "./ui41.js": "ddc20ac93f30463c160109f390296ca9bdde0147c3b298d68121563894d662b6",
     "./update.html": "e9621ec73cbabe9a5c4915d0641208f9837b680a960b10dafca39fc3da9e38ad",
-    "./update.js": "4b65ae904461fc35dc02dd8e0ccb0cccc7912b57e33c1ff931b80d85acba4e3c",
+    "./update.js": "acc2155ccc2845e281ae699610f2a755cbd52bfeff2b78452315e98fa35c0c90",
     "./vault40-core.js": "d5a52695184db4559364b0f3e66bb1c0bb4b0c69dec5aeca72066f5571df762a",
     "./vault40.html": "acde72646f759ec388023f610abe9b61b5f4fc204d2394dcd4df7a8eb574f2a0",
     "./vault40.js": "ac85c650dec365103631657a77597a865528ff19e1845eb63131f598b9e6fc78",
     "./versus.html": "fbe45d2cc16b5077e5a3ca304c829905a85a0b357a06a3e76421cf39a65c7e39",
     "./wait-desk.js": "18612ea55acaf3e82edc888fd62385683ec1a3be5e44d30500a7f0256751a9e6",
     "./workshop33.css": "b4d1b9a547cc53754d75c23800d0bc293cb3ae7efe0f306829bb89b8db1e900d",
-    "./workshop33.js": "9c518ecad10c7046bdb425bd9e55cd8f7285be97e39670beca4efa85469efd43"
+    "./workshop33.js": "9c518ecad10c7046bdb425bd9e55cd8f7285be97e39670beca4efa85469efd43",
+    "./starcore-combat-feedback54.js": "99723c9e1f3e606a9deedb9bf805d7d33bcc48906bf73d62cc117163a9df73f9",
+    "./starcore-combat-feedback54.css": "43e789d6e2f2f431edd8b53cef280c5ff43ccb3aacc68062afe2a8006c3c798e"
   }
 }
