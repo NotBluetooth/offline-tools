@@ -54,6 +54,14 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
       }
       await page.screenshot({path:path.join(root,'starcore-ui55-desk-'+c.w+'x'+c.h+'.png')});
 
+      // The first visit may show the optional BGM terms dialog. Choose the
+      // non-download path so the UI test does not accept terms or fetch assets.
+      const consent=page.locator('#bgmConsent55');
+      if(await consent.count() && await consent.evaluate(d=>d.open)){
+        await consent.getByRole('button',{name:'BGMなしで続ける'}).click();
+        await consent.waitFor({state:'hidden',timeout:5000});
+      }
+
       // Follow the actual navigation path: command desk -> STORY -> 16-stage selection.
       await page.locator('#starGame .screen.sc09-desk [data-desk="story"]').click();
       await page.waitForFunction(()=>[...document.querySelectorAll('#starGame .screen:not([hidden]) .stagecards')].some(x=>x.querySelectorAll('.stagecard').length===16),{timeout:12000});
