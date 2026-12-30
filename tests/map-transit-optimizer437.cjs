@@ -3,12 +3,12 @@ const G=require('../map-gtfs434.js'),O=require('../map-transit-optimizer437.js')
 const day='2026-12-24';
 const base={
  stops:'stop_id,stop_name,stop_lat,stop_lon\nA,出発,35,139\nB,中継,35,139.003\nC,空港,35,139.006\nD,到着,35,139.009\nE,駅,35,139.012\n',
- routes:'route_id,route_type,route_long_name\nr,2,鉄道\nb,3,バス\nf,4,船\na,1100,航空\n',
- trips:'route_id,service_id,trip_id\nr,s,R\nb,s,B\nf,s,F\na,s,A\nr,s,SLOW\n',
+ routes:'route_id,route_type,route_long_name\nr,2,鉄道\nb,3,バス\nf,4,船\na,1100,航空\ns,2,別鉄道\n',
+ trips:'route_id,service_id,trip_id\nr,s,R\nb,s,B\nf,s,F\na,s,A\ns,s,SLOW\n',
  stop_times:'trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_type\nR,08:00:00,08:00:00,A,1,0,0\nR,08:10:00,08:10:00,B,2,0,0\nB,08:13:00,08:13:00,B,1,0,0\nB,08:30:00,08:30:00,C,2,0,0\nF,08:35:00,08:35:00,C,1,0,0\nF,08:45:00,08:45:00,E,2,0,0\nA,08:48:00,08:48:00,E,1,0,0\nA,09:00:00,09:00:00,D,2,0,0\nSLOW,08:01:00,08:01:00,A,1,0,0\nSLOW,12:00:00,12:00:00,D,2,0,0\n',
  calendar:'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\ns,1,1,1,1,1,1,1,20261201,20261231\n',
  fare_attributes:'fare_id,price,currency_type,transfers\nrail,500,JPY,0\nbus,200,JPY,0\nferry,300,JPY,0\nair,1000,JPY,0\nslow,400,JPY,0\n',
- fare_rules:'fare_id,route_id\nrail,r\nbus,b\nferry,f\nair,a\nslow,r\n'
+ fare_rules:'fare_id,route_id\nrail,r\nbus,b\nferry,f\nair,a\nslow,s\n'
 };
 const options={date:day,time:'07:59',horizon:6*3600};
 test('station pathways are parsed as directed edges and prevent invented platform shortcuts',()=>{
