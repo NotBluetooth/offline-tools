@@ -48,9 +48,29 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
       assert.deepEqual(deskInfo.cards.map(x=>x.key).sort(),['online','sound','story','trial'],JSON.stringify(deskInfo));
       assert.ok(deskInfo.cards.every(x=>x.w>=44&&x.h>=44&&x.x>=-1&&x.y>=-1&&x.x+x.w<=c.w+2&&x.y+x.h<=c.h+2),JSON.stringify(deskInfo));
       if(c.mobile){
-        assert.equal(deskInfo.position,'fixed','wooden command desk must use the full device viewport');
+        assert.equal(deskInfo.position,'fixed','wooden command desk must share the rotated game root coordinate system');
         assert.ok(Math.abs(deskInfo.screen.x)<=1&&Math.abs(deskInfo.screen.y)<=1,JSON.stringify(deskInfo));
         assert.ok(deskInfo.screen.w>=c.w-1&&deskInfo.screen.h>=c.h-1,JSON.stringify(deskInfo));
+      }
+      // Manual portrait -> landscape rotation must rotate the overlay with #starGame.
+      if(c.mobile&&c.w<c.h){
+        const rotateButton=page.locator('#starGame .sc-rotate-controls button').first();
+        await rotateButton.waitFor({state:'visible',timeout:5000});
+        await rotateButton.evaluate(el=>el.click());
+        await page.waitForFunction(()=>document.documentElement.dataset.scRotated==='1',{timeout:5000});
+        await page.waitForTimeout(120);
+        const rotatedDesk=await page.evaluate(()=>{
+          const root=document.querySelector('#starGame'),screen=root.querySelector('.screen.sc09-desk:not([hidden])'),r=screen.getBoundingClientRect(),s=getComputedStyle(screen);
+          const rr=root.getBoundingClientRect();
+          return {position:s.position,screen:{x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom},root:{x:rr.x,y:rr.y,w:rr.width,h:rr.height},size:{w:innerWidth,h:innerHeight}};
+        });
+        assert.equal(rotatedDesk.position,'fixed',JSON.stringify(rotatedDesk));
+        assert.ok(rotatedDesk.screen.x>=-1&&rotatedDesk.screen.y>=-1&&rotatedDesk.screen.right<=c.w+1&&rotatedDesk.screen.bottom<=c.h+1,JSON.stringify(rotatedDesk));
+        assert.ok(Math.abs(rotatedDesk.screen.w-c.w)<=2&&Math.abs(rotatedDesk.screen.h-c.h)<=2,JSON.stringify(rotatedDesk));
+        assert.ok(Math.abs(rotatedDesk.root.x)<=1&&Math.abs(rotatedDesk.root.y)<=1&&Math.abs(rotatedDesk.root.w-c.w)<=2&&Math.abs(rotatedDesk.root.h-c.h)<=2,JSON.stringify(rotatedDesk));
+        await rotateButton.evaluate(el=>el.click());
+        await page.waitForFunction(()=>document.documentElement.dataset.scRotated!=='1',{timeout:5000});
+        await page.waitForTimeout(120);
       }
       await page.screenshot({path:path.join(root,'starcore-ui55-desk-'+c.w+'x'+c.h+'.png')});
 
@@ -73,11 +93,29 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
       assert.equal(menu.stageCards,16,JSON.stringify(menu));
       assert.ok(menu.canvas.w>0&&menu.canvas.h>0,JSON.stringify(menu));
       if(c.mobile){
-        assert.equal(menu.screenPosition,'fixed','story menu must use the full device viewport');
+        assert.equal(menu.screenPosition,'fixed','story menu must share the rotated game root coordinate system');
         assert.ok(Math.abs(menu.screen.x)<=1&&Math.abs(menu.screen.y)<=1,JSON.stringify(menu));
         assert.ok(menu.screen.w>=c.w-1&&menu.screen.h>=c.h-1,JSON.stringify(menu));
         assert.ok(menu.panel.x>=0&&menu.panel.y>=0&&menu.panel.x+menu.panel.w<=c.w+1&&menu.panel.y+menu.panel.h<=c.h+1,JSON.stringify(menu));
         assert.ok(menu.cards.every(x=>x.w>=44&&x.h>=40),JSON.stringify(menu));
+      }
+      // Repeat the rotation check on a content-heavy menu whose panel must remain scrollable.
+      if(c.mobile&&c.w<c.h){
+        const rotateButton=page.locator('#starGame .sc-rotate-controls button').first();
+        await rotateButton.evaluate(el=>el.click());
+        await page.waitForFunction(()=>document.documentElement.dataset.scRotated==='1',{timeout:5000});
+        await page.waitForTimeout(120);
+        const rotatedMenu=await page.evaluate(()=>{
+          const root=document.querySelector('#starGame'),screen=[...root.querySelectorAll('.screen:not([hidden])')].find(x=>x.querySelector('.stagecards')),panel=screen.querySelector('.panel'),r=screen.getBoundingClientRect(),p=panel.getBoundingClientRect();
+          return {position:getComputedStyle(screen).position,screen:{x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom},panel:{x:p.x,y:p.y,w:p.width,h:p.height,right:p.right,bottom:p.bottom},size:{w:innerWidth,h:innerHeight}};
+        });
+        assert.equal(rotatedMenu.position,'fixed',JSON.stringify(rotatedMenu));
+        assert.ok(rotatedMenu.screen.x>=-1&&rotatedMenu.screen.y>=-1&&rotatedMenu.screen.right<=c.w+1&&rotatedMenu.screen.bottom<=c.h+1,JSON.stringify(rotatedMenu));
+        assert.ok(Math.abs(rotatedMenu.screen.w-c.w)<=2&&Math.abs(rotatedMenu.screen.h-c.h)<=2,JSON.stringify(rotatedMenu));
+        assert.ok(rotatedMenu.panel.x>=rotatedMenu.screen.x-1&&rotatedMenu.panel.y>=rotatedMenu.screen.y-1&&rotatedMenu.panel.right<=rotatedMenu.screen.right+1&&rotatedMenu.panel.bottom<=rotatedMenu.screen.bottom+1,JSON.stringify(rotatedMenu));
+        await rotateButton.evaluate(el=>el.click());
+        await page.waitForFunction(()=>document.documentElement.dataset.scRotated!=='1',{timeout:5000});
+        await page.waitForTimeout(120);
       }
       await page.screenshot({path:path.join(root,'starcore-ui55-story-'+c.w+'x'+c.h+'.png')});
 
