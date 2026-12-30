@@ -8,8 +8,8 @@ function routeKey(r){
  return r.legs.map(l=>l.kind==='ride'?'r:'+l.trip+':'+l.from+':'+l.to:(l.kind||'x')+':'+l.from+':'+l.to).join('|');
 }
 function enrich(r){
- const walkingDistance=r.legs.reduce((n,l)=>n+(l.kind==='walk'?Number(l.distance)||0:0),0);
- const walkingSeconds=r.legs.reduce((n,l)=>n+(l.kind==='walk'?Number(l.arr-l.dep)||0:0),0);
+ const walkingDistance=r.legs.reduce((n,l)=>n+((l.kind==='walk'||l.kind==='accessWalk')?Number(l.distance)||0:0),0);
+ const walkingSeconds=r.legs.reduce((n,l)=>n+((l.kind==='walk'||l.kind==='accessWalk')?Number(l.arr-l.dep)||0:0),0);
  return {...r,walkingDistance,walkingSeconds,transferCount:Math.max(0,r.boardings-1),duration:r.arrival-r.departure};
 }
 function compare(a,b,priority){
@@ -34,14 +34,15 @@ function search(graph,from,to,options={}){
  const walkSpeed=WALK[options.walkSpeed]||Number(options.walkSpeed)||WALK.normal;
  if(!(walkSpeed>=.4&&walkSpeed<=2.2))throw Error('歩く速さの設定が不正です');
  const baseFoot=graph.foot;
- graph.foot=function(stop){
+ const routedGraph=Object.create(graph);
+ routedGraph.foot=function(stop){
   return baseFoot(stop).filter(e=>e.kind!=='walk'||(Number(e.distance)||0)<=maxWalk)
    .map(e=>(e.kind==='walk'||e.kind==='accessWalk')?{...e,sec:Math.max(1,Math.ceil((Number(e.distance)||0)/walkSpeed)+(e.kind==='walk'?60:0))}:e);
  };
  const candidates=new Map(),errors=[];
  for(const priority of ['fast','fewest','cheap']){
   try{
-   const raw=G.search(graph,from,to,{...options,priority});
+   const raw=G.search(routedGraph,from,to,{...options,priority});
    const r=enrich(raw),key=routeKey(r);
    if(!candidates.has(key))candidates.set(key,{...r,sourcePriority:priority,badges:[]});
   }catch(e){errors.push({priority,message:String(e.message||e)});}
