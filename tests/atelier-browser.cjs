@@ -150,6 +150,27 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://127
   await sc.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   const sp=await sc.newPage(),serr=[];sp.on('pageerror',e=>serr.push(e.message));
   await sp.goto(origin+'/game.html',{waitUntil:'domcontentloaded'});await sp.waitForFunction(()=>window.__starCoreBooted===true,{timeout:20000});
+  const fxLayout=await sp.evaluate(()=>{
+   const app=document.getElementById('starGame'),viewport=app?.querySelector('.sc457-field-viewport'),canvas=viewport?.querySelector(':scope > canvas');
+   if(!app||!viewport||!canvas)throw Error('primary STAR CORE canvas viewport missing');
+   window.dispatchEvent(new CustomEvent('starcore:cue',{detail:{name:'ambient-unknown',x:480,y:280}}));
+   const unknownIgnored=!viewport.querySelector('.sc54-feedback-layer');
+   const cue=(name)=>window.dispatchEvent(new CustomEvent('starcore:cue',{detail:{name,x:480,y:280,damage:8}}));
+   for(const name of ['hit','jump','gem','guard','win','unknown-ambient'])cue(name);
+   const layer=viewport.querySelector('.sc54-feedback-layer'),screen=app.querySelector('.screen'),utility=app.querySelector('.utility');
+   if(!layer)throw Error('feedback layer not mounted');
+   const lr=layer.getBoundingClientRect(),vr=viewport.getBoundingClientRect();
+   return {unknownIgnored,localParent:layer.parentElement===viewport,position:getComputedStyle(layer).position,zIndex:Number(getComputedStyle(layer).zIndex),screenZ:Number(getComputedStyle(screen).zIndex),utilityZ:Number(getComputedStyle(utility).zIndex),withinViewport:Math.abs(lr.width-vr.width)<2&&Math.abs(lr.height-vr.height)<2,points:layer.children.length};
+  });
+  assert.equal(fxLayout.unknownIgnored,true,'unknown/incidental sounds are ignored');
+  assert.equal(fxLayout.localParent,true,'feedback is a child of the game viewport');
+  assert.equal(fxLayout.position,'absolute');
+  assert.equal(fxLayout.zIndex,2);
+  assert.ok(fxLayout.screenZ>fxLayout.zIndex,'the menu/result screen remains above visual feedback');
+  assert.ok(fxLayout.utilityZ>fxLayout.zIndex,'game controls remain above visual feedback');
+  assert.equal(fxLayout.withinViewport,true,'feedback clipping exactly matches the actual game canvas viewport');
+  assert.ok(fxLayout.points<=4,'feedback nodes remain bounded');
+  await sp.screenshot({path:'atelier-starcore-feedback-safe.png'});
   await sp.evaluate(()=>window.__fieldTrial.start({duration:60,count:4,cpuDifficulty:'normal',rule:'death'}));
   await sp.waitForFunction(()=>{const s=window.__fieldTrial.inspect();return s?.phase==='field'&&!s.intro&&s.time<59.8},{timeout:20000});
   const start=await sp.evaluate(()=>window.__fieldTrial.inspect());assert.equal(start.players.length,4);
