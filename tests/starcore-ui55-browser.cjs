@@ -34,13 +34,13 @@ const server=http.createServer((req,res)=>{
       page.on('pageerror',e=>errors.push(e.message));
       await page.goto(origin+'/game.html',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.__starCoreBooted===true,{timeout:20000});
-      await page.locator('#starGame .screen:not([hidden]) .panel').waitFor({state:'visible',timeout:10000});
+      await page.locator('#starGame .screen:not([hidden]) .panel').waitFor({state:'visible',timeout:10000});\n      await page.waitForFunction(()=>[...document.querySelectorAll('#starGame .screen:not([hidden]) .stagecards')].some(x=>x.querySelectorAll('.stagecard').length===16),{timeout:10000}).catch(()=>{});
       const menu=await page.evaluate(()=>{
-        const root=document.querySelector('#starGame'),screen=root.querySelector('.screen:not([hidden])'),panel=screen.querySelector('.panel'),canvas=root.querySelector('.sc457-field-viewport>canvas');
-        const r=screen.getBoundingClientRect(),p=panel.getBoundingClientRect(),c=canvas.getBoundingClientRect(),s=getComputedStyle(screen),v=getComputedStyle(root.querySelector('.sc457-field-viewport'));
-        return {touch:root.classList.contains('touchMode'),screenPosition:s.position,screenZ:Number(s.zIndex),screen:{x:r.x,y:r.y,w:r.width,h:r.height},panel:{x:p.x,y:p.y,w:p.width,h:p.height,scroll:p.height<panel.scrollHeight},viewportDisplay:v.display,canvas:{x:c.x,y:c.y,w:c.width,h:c.height},size:{w:innerWidth,h:innerHeight},stageCards:panel.querySelectorAll('.stagecard').length};
+        const root=document.querySelector('#starGame'),screens=[...root.querySelectorAll('.screen:not([hidden])')],screen=screens.find(x=>x.querySelector('.stagecards'))||screens[0],panel=screen?.querySelector('.panel'),canvas=root.querySelector('.sc457-field-viewport>canvas');
+        const r=screen?.getBoundingClientRect(),p=panel?.getBoundingClientRect(),c=canvas.getBoundingClientRect(),st=screen&&getComputedStyle(screen),v=getComputedStyle(root.querySelector('.sc457-field-viewport'));
+        return {touch:root.classList.contains('touchMode'),screens:screens.map(x=>({class:x.className,text:x.querySelector('.panel')?.innerText?.slice(0,160),cards:x.querySelectorAll('.stagecard').length})),screenPosition:st?.position,screenZ:Number(st?.zIndex),screen:r?{x:r.x,y:r.y,w:r.width,h:r.height}:null,panel:p?{x:p.x,y:p.y,w:p.width,h:p.height,scroll:p.height<panel.scrollHeight}:null,viewportDisplay:v.display,canvas:{x:c.x,y:c.y,w:c.width,h:c.height},size:{w:innerWidth,h:innerHeight},stageCards:panel?.querySelectorAll('.stagecard').length||0};
       });
-      assert.equal(menu.stageCards,16,'all sixteen stages should be present');
+      assert.equal(menu.stageCards,16,'all sixteen stages should be present: '+JSON.stringify(menu.screens));
       assert.ok(menu.canvas.w>0&&menu.canvas.h>0,JSON.stringify(menu));
       if(c.mobile){
         assert.equal(menu.screenPosition,'fixed','touch menu must use the full device viewport');
