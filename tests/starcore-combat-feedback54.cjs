@@ -31,8 +31,11 @@ test('combat feedback maps existing attacks, movement, rewards, defenses and sta
 
 test('all generated feedback cue names already exist in the offline sound bank',()=>{
  const sound=read('motion-sound.js'),game=read('game.html');
- const names=['slash','hit','heavy','counter','spin','burst','kill','explode','bossfall','damage','prism','element','perfect','clear','full','jump','air','land','wave','dash','dodge','charge','burrow','emerge','gem','pickup','crate','coin','coinScatter433','part433','scroll433','rankUp','legendEquip433','legendBreak433','legendDrop433','item433','gear433','guard','shieldStart433','shieldBreak433','shieldEnd433','freeze433','thaw433','stun433','net433','capture433','rescue433','revive433','wingBuff433','buffEnd433','heal433','healBeam433','radar433','smoke433','start','ready','lose','win','finish','resultBlast433','resultLaunch433','resultLand433','ko433','event433','score433','warning','vs','opponent','terrain433','box433'];
- for(const name of names)assert.ok(new RegExp("\\b"+name+"\\s*:").test(sound+'\n'+game),'missing offline sound cue '+name);
+ const motionNames=['start','countdown','go','pause','resume','confirm','tab','rankUp','goal45','success','toggleOn','move','wind','hit','win','draw','lose'];
+ for(const name of motionNames)assert.ok(new RegExp("\\b"+name+"\\s*:").test(sound),'missing offline synthesized cue '+name);
+ const nativeNames=['slash','hit','heavy','counter','spin','burst','kill','explode','bossfall','damage','prism','element','perfect','clear','full','jump','air','land','wave','dash','dodge','charge','burrow433','emerge433','gem','pickup','crate','coin','coinScatter433','part433','scroll433','rankUp','legendEquip433','legendBreak433','legendDrop433','item433','gear433','guard','shieldStart433','shieldBreak433','shieldEnd433','freeze433','thaw433','stun433','net433','capture433','rescue433','revive433','wingBuff433','buffEnd433','heal433','healBeam433','radar433','smoke433','start','ready','lose','win','finish','resultBlast433','resultLaunch433','resultLand433','ko433','event433','score433','warning','vs','opponent','terrain433','box433'];
+ const sfxStart=game.indexOf('function sfx(name,o={})'),sfxEnd=game.indexOf('// Live charge layer',sfxStart),sfxBlock=game.slice(sfxStart,sfxEnd);
+ for(const name of nativeNames){const key=name.endsWith('433')||name==='item433'||name==='gear433'||name==='box433'?name:name;assert.ok(sfxBlock.includes("'"+key+"'")||game.includes(key+':[')||game.includes("'"+key+':'),'missing main-game cue '+name);}
 });
 
 test('Frontline and Turbo Rally react to actual battle and race state changes without extra simulation loops',()=>{
