@@ -10,3 +10,45 @@ html[data-full69="starrally"] .scarc-button{flex:1 1 20%;min-width:62px;min-heig
 @media(max-width:520px){.scarc-shell{padding:5px;gap:5px}.scarc-controls{gap:4px}.scarc-button{min-width:65px;flex-basis:67px;font-size:12px}.scarc-canvas{max-height:59dvh}}
 
 #castle-game-open{display:none!important}
+
+
+/* STAR CORE 4.3.20 — event-driven movement, hit, recovery and result feedback. */
+.scarc-shell.scarc-enter{animation:scarc-enter 360ms cubic-bezier(.2,.8,.2,1) both}
+.scarc-canvas.scarc-pause{animation:scarc-pause 210ms ease-out both}
+.scarc-canvas.scarc-impact{animation:scarc-impact 190ms ease-out both}
+.scarc-canvas.scarc-ko{animation:scarc-ko 290ms ease-out both}
+.scarc-canvas.scarc-heal{animation:scarc-heal 370ms ease-out both}
+.scarc-canvas.scarc-pulse{animation:scarc-pulse 360ms ease-out both}
+.scarc-canvas.scarc-spawn{animation:scarc-spawn 230ms ease-out both}
+.scarc-canvas.scarc-upgrade{animation:scarc-upgrade 430ms ease-out both}
+.scarc-canvas.scarc-lane{animation:scarc-lane 180ms ease-out both}
+.scarc-canvas.scarc-intro{animation:scarc-intro 420ms ease-out both}
+.scarc-canvas.scarc-countdown{animation:scarc-countdown 300ms ease-out both}
+.scarc-canvas.scarc-start{animation:scarc-start 420ms ease-out both}
+.scarc-canvas.scarc-drift{animation:scarc-drift 260ms ease-out both}
+.scarc-canvas.scarc-boost{animation:scarc-boost 420ms ease-out both}
+.scarc-canvas.scarc-shield{animation:scarc-shield 370ms ease-out both}
+.scarc-canvas.scarc-pickup{animation:scarc-pickup 300ms ease-out both}
+.scarc-canvas.scarc-rank{animation:scarc-rank 330ms ease-out both}
+.scarc-canvas.scarc-finish{animation:scarc-finish 520ms ease-out both}
+@keyframes scarc-enter{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes scarc-pause{0%{filter:brightness(1)}50%{filter:brightness(.72)}100%{filter:brightness(1)}}
+@keyframes scarc-impact{0%{filter:brightness(1)}32%{filter:brightness(1.42) saturate(1.25)}100%{filter:brightness(1)}}
+@keyframes scarc-ko{0%{filter:brightness(1)}35%{filter:brightness(1.5) sepia(.25)}100%{filter:brightness(1)}}
+@keyframes scarc-heal{0%{filter:brightness(1)}45%{filter:brightness(1.35) saturate(1.25)}100%{filter:brightness(1)}}
+@keyframes scarc-pulse{0%{filter:brightness(1)}38%{filter:brightness(1.6) saturate(1.4)}100%{filter:brightness(1)}}
+@keyframes scarc-spawn{0%{filter:brightness(1);transform:scale(.996)}45%{filter:brightness(1.28);transform:scale(1.006)}100%{filter:brightness(1);transform:scale(1)}}
+@keyframes scarc-upgrade{0%{filter:brightness(1)}35%{filter:brightness(1.42) saturate(1.3)}100%{filter:brightness(1)}}
+@keyframes scarc-lane{0%{filter:brightness(1)}50%{filter:brightness(1.2)}100%{filter:brightness(1)}}
+@keyframes scarc-intro{0%{opacity:.55;filter:brightness(1.4)}100%{opacity:1;filter:brightness(1)}}
+@keyframes scarc-countdown{0%{filter:brightness(1);transform:scale(.99)}45%{filter:brightness(1.55);transform:scale(1.012)}100%{filter:brightness(1);transform:scale(1)}}
+@keyframes scarc-start{0%{filter:brightness(1)}42%{filter:brightness(1.65) saturate(1.3)}100%{filter:brightness(1)}}
+@keyframes scarc-drift{0%{filter:brightness(1)}50%{filter:brightness(1.28)}100%{filter:brightness(1)}}
+@keyframes scarc-boost{0%{filter:brightness(1)}35%{filter:brightness(1.55) saturate(1.5)}100%{filter:brightness(1)}}
+@keyframes scarc-shield{0%{filter:brightness(1)}50%{filter:brightness(1.35) hue-rotate(12deg)}100%{filter:brightness(1)}}
+@keyframes scarc-pickup{0%{filter:brightness(1)}45%{filter:brightness(1.5) saturate(1.35)}100%{filter:brightness(1)}}
+@keyframes scarc-rank{0%{filter:brightness(1)}50%{filter:brightness(1.4)}100%{filter:brightness(1)}}
+@keyframes scarc-finish{0%{filter:brightness(1)}35%{filter:brightness(1.7) saturate(1.35)}100%{filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){
+ .scarc-shell.scarc-enter,.scarc-canvas[class*="scarc-"]{animation:none!important;filter:none!important;transform:none!important}
+}
