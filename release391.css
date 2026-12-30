@@ -9,3 +9,18 @@ html.desk35 #updateNotice36.release391-notice #updateAuto391:not([hidden]){font-
 html.desk35 body.emergency33 #updateNotice36.release391-notice,html.desk35 body:has(#deskStage[data-zone="6"]) #updateNotice36.release391-notice,html.desk35 body:has(#home[hidden]) #updateNotice36.release391-notice{display:none!important}
 
 html.desk35 body:not(.emergency33):not(:has(#home[hidden])):not(:has(#deskStage[data-zone="6"])) #updateNotice36.release391-notice:has(#updateAuto391:not([hidden])){display:flex!important}
+
+/* Startup release notes: compact, keyboard-accessible native dialog. */
+#releaseLogDialog36.release-log36{width:min(560px,calc(100% - 28px));max-width:560px;max-height:min(82dvh,680px);padding:0;border:1px solid var(--line,#52677c);border-radius:20px;background:var(--panel,#fff);color:var(--ink,#102a43);box-shadow:0 18px 60px #0005}
+#releaseLogDialog36.release-log36::backdrop{background:#071317b8;backdrop-filter:blur(3px)}
+#releaseLogDialog36 .rl36-panel{padding:clamp(18px,4vw,26px);overflow:auto;max-height:min(82dvh,680px)}
+#releaseLogDialog36 .rl36-eyebrow{margin:0 0 8px;color:var(--muted,#52677c);font-size:11px;font-weight:800;letter-spacing:.16em}
+#releaseLogDialog36 .rl36-title{margin:0 0 8px;color:var(--ink,#102a43);font-size:clamp(21px,5vw,27px);line-height:1.25}
+#releaseLogDialog36 .rl36-intro{margin:0 0 14px;color:var(--muted,#52677c);font-size:13px}
+#releaseLogDialog36 .rl36-list{margin:0;padding:0 0 0 1.25em;display:grid;gap:10px;line-height:1.65;font-size:14px}
+#releaseLogDialog36 .rl36-list li{padding-left:2px}
+#releaseLogDialog36 .rl36-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:20px}
+#releaseLogDialog36 .rl36-actions button{min-height:44px;padding:10px 16px;border:1px solid var(--line,#cbd5e1);border-radius:12px;background:var(--panel,#fff);color:var(--ink,#102a43);font:inherit;font-weight:700}
+#releaseLogDialog36 .rl36-actions .rl36-update{border-color:var(--accent,#075985);background:var(--accent,#075985);color:#fff}
+#releaseLogDialog36 .rl36-actions button[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){#releaseLogDialog36::backdrop{backdrop-filter:none}}
