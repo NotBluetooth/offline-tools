@@ -1,6 +1,6 @@
 {
-  "version": "4.3.20",
-  "cache": "offline-v4.3.20",
+  "version": "4.3.21",
+  "cache": "offline-v4.3.21",
   "files": [
     "./",
     "./index.html",
@@ -226,6 +226,7 @@
     "./starcore-mode-maps431.js",
     "./map-gtfs434.js",
     "./map-gtfs-ui434.js",
+    "./map-transit-quick436.js",
     "./map-transit-sync435.js",
     "./map-transit-fares435.js",
     "./map-transit-rt435.js",
@@ -297,8 +298,8 @@
     "./home-launcher.js": "44fc4207c668fa6720634611861d1a21db74de4da5cdbeabfc0e69ba8a09c6bc",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
-    "./index.html": "a67cf6f01f5a74fee67edfcff59f74faed6bbcb951b9da028c9d38e479843667",
-    "./install.html": "9f2e3029ef189b6a11938356ca1f82315fe4713b45565d29e6b38d47eb00f581",
+    "./index.html": "0ef8df86fcb51790e633df2fb112dc5ba74af25ae351e17b93b540b3151fe3a2",
+    "./install.html": "d6f873abb7a697c425c9191b1ec700fe2c0a0e21a3b171b723b255fc949ea2e1",
     "./living-desk422.css": "486bdb1bb251ee9ea314606c2b42860cf2de081a9e50a69ff29970730b295f81",
     "./living-desk422.js": "77b26cee617773887bc0533bbba6b1ba93c87550f0928c6edc77378f411631c6",
     "./lobby.css": "98067b318e5d469580d9669a85564106572927f48b21a19990065ca1a6d69d35",
@@ -374,7 +375,7 @@
     "./map-transit433.js": "86ffed579870885b01771d13d664651f4f3f724654a80c1cb90ed9001ebf4a9c",
     "./map-ui4137.js": "6fbdbff9eed2be04182f0d7efe8e2c37d8d9c6c9d133e604380feae117263a49",
     "./map39.css": "db04a8a5c5506e0e6b3e30913f39d41d31920c9fa8460c93fb89f5f6670b98ee",
-    "./map39.html": "f753f804712a47f06c8de14398e85c3dc82b6e2be11558e43bf03d0433e6b986",
+    "./map39.html": "b418580391c95344203fad3ffbe4d7c1422e67d26b95be66fff6addd7d00afa9",
     "./map39.js": "aafddbc29837c03afa77e55e760b4fe3eba684f7416bc1348ceb79f5fdce5769",
     "./mascot.svg": "f783541b19fe330886778cb7800237d5ae9eafb30fb6a38971bfa66cb89f422e",
     "./match-config.js": "c38c4336dea895fd899dcd57b268bdcd0d9a3b3e3f7aab803d2120f676803772",
@@ -474,7 +475,7 @@
     "./ui41.css": "b42e983421ade2e862e39aeeffc67cebafa0fa396922d10fb8426a05bcc0b4a2",
     "./ui41.js": "ddc20ac93f30463c160109f390296ca9bdde0147c3b298d68121563894d662b6",
     "./update.html": "e9621ec73cbabe9a5c4915d0641208f9837b680a960b10dafca39fc3da9e38ad",
-    "./update.js": "acc2155ccc2845e281ae699610f2a755cbd52bfeff2b78452315e98fa35c0c90",
+    "./update.js": "3c8b839b1e402567b99a5790d638a75f7fee20bb5054b930c340f21a95b7a667",
     "./vault40-core.js": "d5a52695184db4559364b0f3e66bb1c0bb4b0c69dec5aeca72066f5571df762a",
     "./vault40.html": "acde72646f759ec388023f610abe9b61b5f4fc204d2394dcd4df7a8eb574f2a0",
     "./vault40.js": "ac85c650dec365103631657a77597a865528ff19e1845eb63131f598b9e6fc78",
@@ -483,6 +484,7 @@
     "./workshop33.css": "b4d1b9a547cc53754d75c23800d0bc293cb3ae7efe0f306829bb89b8db1e900d",
     "./workshop33.js": "9c518ecad10c7046bdb425bd9e55cd8f7285be97e39670beca4efa85469efd43",
     "./starcore-combat-feedback54.js": "0644523cc059979c7cd85323f4dadce2e2c0e38b9b5ea95049056f62de2c089e",
-    "./starcore-combat-feedback54.css": "43e789d6e2f2f431edd8b53cef280c5ff43ccb3aacc68062afe2a8006c3c798e"
+    "./starcore-combat-feedback54.css": "43e789d6e2f2f431edd8b53cef280c5ff43ccb3aacc68062afe2a8006c3c798e",
+    "./map-transit-quick436.js": "164759e6576eb5d5ec400526b7e94cbd6160aff255b77c8671a3aea984b51ba6"
   }
 }
