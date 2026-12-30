@@ -46,6 +46,17 @@ test('bounded parallel updater drains workers before cleanup and preserves Wi-Fi
  const result=[];await run([1,2,3,4,5],3,async f=>result.push(f),()=>{throw Error('unexpected abort')});assert.deepEqual(result.sort(),[1,2,3,4,5]);
 });
 
+
+test('current release includes and automatically displays its startup changelog',()=>{
+ const name='UPDATE-'+m.version+'.txt',log=read(name).toString('utf8'),css=read('release391.css').toString('utf8');
+ assert.ok(m.files.includes('./'+name));assert.ok(log.startsWith('OFFLINE '+m.version));
+ assert.ok(Array.isArray(latest.releaseNotes)&&latest.releaseNotes.length>0);
+ const update=read('update.js').toString('utf8');
+ assert.ok(update.includes('function showReleaseLog(release,force=false)'));
+ assert.ok(update.includes('if(available)showReleaseLog(available)'));
+ assert.ok(css.includes('#releaseLogDialog36'));assert.ok(update.includes("sessionStorage.getItem('offline-release-log-pending')"));assert.ok(update.includes("showReleaseLog({version,releaseNotes:notes},true)"));assert.ok(read('wait-desk.js').toString('utf8').includes("sessionStorage.setItem('offline-release-log-pending',done)"));assert.ok(read('install.html').toString('utf8').includes(update.trim()));
+});
+
 test('automatic metadata check defaults ON; explicit OFF persists; download still requires Wi-Fi',()=>{
  const update=read('update.js').toString('utf8'),install=read('install.html').toString('utf8');
  const a=update.match(/function readAutoPreference\(store\)\{[^\n]+\}/)[0],b=update.match(/function metadataAllowed\(online,enabled,manual\)\{[^\n]+\}/)[0];assert.ok(install.includes(a)&&install.includes(b));
