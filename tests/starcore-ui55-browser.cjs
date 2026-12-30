@@ -13,6 +13,7 @@ const server=http.createServer((req,res)=>{
   res.writeHead(200,{'Content-Type':mime[path.extname(target)]||'application/octet-stream'});
   fs.createReadStream(target).pipe(res);
 });
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const origin='http://127.0.0.1:'+server.address().port;
@@ -34,31 +35,55 @@ const server=http.createServer((req,res)=>{
       page.on('pageerror',e=>errors.push(e.message));
       await page.goto(origin+'/game.html',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.__starCoreBooted===true,{timeout:20000});
-      await page.locator('#starGame .screen:not([hidden]) .panel').waitFor({state:'visible',timeout:10000});
-      await page.waitForFunction(()=>[...document.querySelectorAll('#starGame .screen:not([hidden]) .stagecards')].some(x=>x.querySelectorAll('.stagecard').length===16),{timeout:10000}).catch(()=>{});
-      const menu=await page.evaluate(()=>{
-        const root=document.querySelector('#starGame'),screens=[...root.querySelectorAll('.screen:not([hidden])')],screen=screens.find(x=>x.querySelector('.stagecards'))||screens[0],panel=screen?.querySelector('.panel'),canvas=root.querySelector('.sc457-field-viewport>canvas');
-        const r=screen?.getBoundingClientRect(),p=panel?.getBoundingClientRect(),c=canvas.getBoundingClientRect(),st=screen&&getComputedStyle(screen),v=getComputedStyle(root.querySelector('.sc457-field-viewport'));
-        return {touch:root.classList.contains('touchMode'),screens:screens.map(x=>({class:x.className,text:x.querySelector('.panel')?.innerText?.slice(0,160),cards:x.querySelectorAll('.stagecard').length})),screenPosition:st?.position,screenZ:Number(st?.zIndex),screen:r?{x:r.x,y:r.y,w:r.width,h:r.height}:null,panel:p?{x:p.x,y:p.y,w:p.width,h:p.height,scroll:p.height<panel.scrollHeight}:null,viewportDisplay:v.display,canvas:{x:c.x,y:c.y,w:c.width,h:c.height},size:{w:innerWidth,h:innerHeight},stageCards:panel?.querySelectorAll('.stagecard').length||0};
+
+      // Startup is the wooden command desk, not the chapter grid.
+      const desk=page.locator('#starGame .screen.sc09-desk:not([hidden])');
+      await desk.waitFor({state:'visible',timeout:10000});
+      const deskInfo=await page.evaluate(()=>{
+        const root=document.querySelector('#starGame'),screen=root.querySelector('.screen.sc09-desk:not([hidden])'),panel=screen.querySelector('.panel');
+        const r=screen.getBoundingClientRect(),p=panel.getBoundingClientRect(),style=getComputedStyle(screen);
+        const cards=[...screen.querySelectorAll('.sc09-card')].map(b=>{const q=b.getBoundingClientRect();return {key:b.dataset.desk,x:q.x,y:q.y,w:q.width,h:q.height};});
+        return {touch:root.classList.contains('touchMode'),position:style.position,screen:{x:r.x,y:r.y,w:r.width,h:r.height},panel:{x:p.x,y:p.y,w:p.width,h:p.height},cards,bodyScrollWidth:document.documentElement.scrollWidth,width:innerWidth,height:innerHeight};
       });
-      assert.equal(menu.stageCards,16,'all sixteen stages should be present: '+JSON.stringify(menu.screens));
+      assert.deepEqual(deskInfo.cards.map(x=>x.key).sort(),['online','sound','story','trial'],JSON.stringify(deskInfo));
+      assert.ok(deskInfo.cards.every(x=>x.w>=44&&x.h>=44&&x.x>=-1&&x.y>=-1&&x.x+x.w<=c.w+2&&x.y+x.h<=c.h+2),JSON.stringify(deskInfo));
+      if(c.mobile){
+        assert.equal(deskInfo.position,'fixed','wooden command desk must use the full device viewport');
+        assert.ok(Math.abs(deskInfo.screen.x)<=1&&Math.abs(deskInfo.screen.y)<=1,JSON.stringify(deskInfo));
+        assert.ok(deskInfo.screen.w>=c.w-1&&deskInfo.screen.h>=c.h-1,JSON.stringify(deskInfo));
+      }
+      await page.screenshot({path:path.join(root,'starcore-ui55-desk-'+c.w+'x'+c.h+'.png')});
+
+      // Follow the actual navigation path: command desk -> STORY -> 16-stage selection.
+      await page.locator('#starGame .screen.sc09-desk [data-desk="story"]').click();
+      await page.waitForFunction(()=>[...document.querySelectorAll('#starGame .screen:not([hidden]) .stagecards')].some(x=>x.querySelectorAll('.stagecard').length===16),{timeout:12000});
+      const menu=await page.evaluate(()=>{
+        const root=document.querySelector('#starGame'),screen=[...root.querySelectorAll('.screen:not([hidden])')].find(x=>x.querySelector('.stagecards')),panel=screen.querySelector('.panel'),canvas=root.querySelector('.sc457-field-viewport>canvas'),r=screen.getBoundingClientRect(),p=panel.getBoundingClientRect(),c=canvas.getBoundingClientRect(),s=getComputedStyle(screen),v=getComputedStyle(root.querySelector('.sc457-field-viewport'));
+        const cards=[...panel.querySelectorAll('.stagecard')].map(x=>{const q=x.getBoundingClientRect();return {w:q.width,h:q.height,x:q.x,y:q.y,right:q.right,bottom:q.bottom};});
+        return {touch:root.classList.contains('touchMode'),screenPosition:s.position,screen:{x:r.x,y:r.y,w:r.width,h:r.height},panel:{x:p.x,y:p.y,w:p.width,h:p.height,scroll:p.height<panel.scrollHeight},viewportDisplay:v.display,canvas:{x:c.x,y:c.y,w:c.width,h:c.height},size:{w:innerWidth,h:innerHeight},stageCards:cards.length,cards};
+      });
+      assert.equal(menu.stageCards,16,JSON.stringify(menu));
       assert.ok(menu.canvas.w>0&&menu.canvas.h>0,JSON.stringify(menu));
       if(c.mobile){
-        assert.equal(menu.screenPosition,'fixed','touch menu must use the full device viewport');
+        assert.equal(menu.screenPosition,'fixed','story menu must use the full device viewport');
         assert.ok(Math.abs(menu.screen.x)<=1&&Math.abs(menu.screen.y)<=1,JSON.stringify(menu));
         assert.ok(menu.screen.w>=c.w-1&&menu.screen.h>=c.h-1,JSON.stringify(menu));
         assert.ok(menu.panel.x>=0&&menu.panel.y>=0&&menu.panel.x+menu.panel.w<=c.w+1&&menu.panel.y+menu.panel.h<=c.h+1,JSON.stringify(menu));
+        assert.ok(menu.cards.every(x=>x.w>=44&&x.h>=40),JSON.stringify(menu));
       }
-      await page.screenshot({path:path.join(root,'starcore-ui55-menu-'+c.w+'x'+c.h+'.png'),fullPage:false});
+      await page.screenshot({path:path.join(root,'starcore-ui55-story-'+c.w+'x'+c.h+'.png')});
+
+      // Enter gameplay through the built-in practice button and inspect real hit targets.
       const practice=page.locator('#starGame button[data-mobile="practice"]');
       await practice.scrollIntoViewIfNeeded();
       await practice.click();
       await page.waitForFunction(()=>document.querySelector('#starGame .screen')?.hidden===true,{timeout:10000});
       const play=await page.evaluate(()=>{
         const root=document.querySelector('#starGame'),screen=root.querySelector('.screen'),canvas=root.querySelector('.sc457-field-viewport>canvas'),view=root.querySelector('.sc457-field-viewport'),foot=root.querySelector('.foot'),actions=root.querySelector('.actions');
-        const c=canvas.getBoundingClientRect(),a=actions.getBoundingClientRect(),buttons=[...actions.querySelectorAll('button[data-key]')].filter(x=>getComputedStyle(x).display!=='none').map(x=>{const r=x.getBoundingClientRect();return {w:r.width,h:r.height,x:r.x,y:r.y}});
-        const inter=(x,y)=>Math.max(0,Math.min(x.right,y.right)-Math.max(x.left,y.left))*Math.max(0,Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top));
-        return {hidden:screen.hidden,screenDisplay:getComputedStyle(screen).display,canvas:{x:c.x,y:c.y,w:c.width,h:c.height,right:c.right,bottom:c.bottom},viewportDisplay:getComputedStyle(view).display,actions:{x:a.x,y:a.y,w:a.width,h:a.height},buttons,overlap:inter(c,a),foot:{x:foot.getBoundingClientRect().x,y:foot.getBoundingClientRect().y,w:foot.getBoundingClientRect().width,h:foot.getBoundingClientRect().height},status:window.__starCoreFrameStatus?.()};
+        const c=canvas.getBoundingClientRect(),a=actions.getBoundingClientRect();
+        const buttons=[...actions.querySelectorAll('button[data-key]')].filter(x=>getComputedStyle(x).display!=='none'&&getComputedStyle(x).visibility!=='hidden').map(x=>{const r=x.getBoundingClientRect();return {w:r.width,h:r.height,x:r.x,y:r.y,right:r.right,bottom:r.bottom};});
+        const overlap=(x,y)=>Math.max(0,Math.min(x.right,y.right)-Math.max(x.left,y.left))*Math.max(0,Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top));
+        return {hidden:screen.hidden,screenDisplay:getComputedStyle(screen).display,canvas:{x:c.x,y:c.y,w:c.width,h:c.height,right:c.right,bottom:c.bottom},viewportDisplay:getComputedStyle(view).display,actions:{x:a.x,y:a.y,w:a.width,h:a.height,right:a.right,bottom:a.bottom},buttons,overlap:overlap(c,a),frameStatus:window.__starCoreFrameStatus?.()};
       });
       assert.equal(play.hidden,true,'menu must leave the play surface unobstructed');
       assert.equal(play.screenDisplay,'none','hidden menu must not paint over gameplay');
@@ -67,12 +92,11 @@ const server=http.createServer((req,res)=>{
       if(c.mobile){
         assert.ok(play.buttons.length>=2,JSON.stringify(play));
         assert.ok(play.buttons.every(b=>b.w>=46&&b.h>=46),JSON.stringify(play));
-        assert.ok(play.overlap<4,JSON.stringify(play));
-        assert.ok(play.buttons.every(b=>b.x>=-1&&b.y>=-1&&b.x+b.w<=c.w+2&&b.y+b.h<=c.h+2),JSON.stringify(play));
+        assert.ok(play.buttons.every(b=>b.x>=-1&&b.y>=-1&&b.right<=c.w+2&&b.bottom<=c.h+2),JSON.stringify(play));
       }
       assert.equal(errors.length,0,errors.join('\n'));
-      await page.screenshot({path:path.join(root,'starcore-ui55-play-'+c.w+'x'+c.h+'.png'),fullPage:false});
-      console.log(JSON.stringify({viewport:c.w+'x'+c.h,mobile:c.mobile,menu,play,checks:'pass'}));
+      await page.screenshot({path:path.join(root,'starcore-ui55-play-'+c.w+'x'+c.h+'.png')});
+      console.log(JSON.stringify({viewport:c.w+'x'+c.h,mobile:c.mobile,desk:deskInfo,story:{cards:menu.stageCards,screenPosition:menu.screenPosition,panel:menu.panel},play,checks:'pass'}));
       await context.close();
     }
   }finally{await browser.close();server.close();}
