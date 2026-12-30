@@ -34,7 +34,8 @@ const server=http.createServer((req,res)=>{
       page.on('pageerror',e=>errors.push(e.message));
       await page.goto(origin+'/game.html',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.__starCoreBooted===true,{timeout:20000});
-      await page.locator('#starGame .screen:not([hidden]) .panel').waitFor({state:'visible',timeout:10000});\n      await page.waitForFunction(()=>[...document.querySelectorAll('#starGame .screen:not([hidden]) .stagecards')].some(x=>x.querySelectorAll('.stagecard').length===16),{timeout:10000}).catch(()=>{});
+      await page.locator('#starGame .screen:not([hidden]) .panel').waitFor({state:'visible',timeout:10000});
+      await page.waitForFunction(()=>[...document.querySelectorAll('#starGame .screen:not([hidden]) .stagecards')].some(x=>x.querySelectorAll('.stagecard').length===16),{timeout:10000}).catch(()=>{});
       const menu=await page.evaluate(()=>{
         const root=document.querySelector('#starGame'),screens=[...root.querySelectorAll('.screen:not([hidden])')],screen=screens.find(x=>x.querySelector('.stagecards'))||screens[0],panel=screen?.querySelector('.panel'),canvas=root.querySelector('.sc457-field-viewport>canvas');
         const r=screen?.getBoundingClientRect(),p=panel?.getBoundingClientRect(),c=canvas.getBoundingClientRect(),st=screen&&getComputedStyle(screen),v=getComputedStyle(root.querySelector('.sc457-field-viewport'));
