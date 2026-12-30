@@ -17,5 +17,5 @@ test('disjoint railway sections do not become guessed links; same-name distant s
 test('road guide uses real stored geometry and detects route deviation',()=>{
  const points=[[139,35],[139,35.001],[139.001,35.001]];
  assert.match(W.guide(points,[139,35],T.meters).message,/右/);assert.match(W.guide(points,[140,35],T.meters).message,/離れ/);assert.match(W.guide(points,points.at(-1),T.meters).message,/到着/);
- const h=fs.readFileSync(require.resolve('../map39.html'),'utf8'),j=fs.readFileSync(require.resolve('../map39.js'),'utf8');assert.match(h,/id="route" disabled/);assert.match(j,/if\(!routeCoverage433\(\)\)throw/);
+ const h=fs.readFileSync(require.resolve('../map39.html'),'utf8'),j=fs.readFileSync(require.resolve('../map39.js'),'utf8');assert.match(h,/id="route" disabled/);assert.match(j,/OFFLINE_DETAIL393\.routeSaved/);
 });
