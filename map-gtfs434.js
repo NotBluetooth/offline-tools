@@ -65,14 +65,16 @@ function model(feeds,{walk=null,maxWalk=500,access=null}={}){
   const a=byKey.get(key(p.from_stop_id)),b=byKey.get(key(p.to_stop_id));if(a===undefined||b===undefined||a===b)continue;
   const mode=Number(p.pathway_mode),length=Number(p.length),time=Number(p.traversal_time);
   if(!Number.isInteger(mode)||mode<1||mode>7)continue;
+  const rootId=i=>stops[i].parent||stops[i].rawId;
+  // The presence of an explicit station pathway suppresses a synthetic platform shortcut,
+  // even when that particular pathway lacks enough data to estimate its duration.
+  pathwayStations.add(stops[a].feed+'|'+rootId(a));pathwayStations.add(stops[b].feed+'|'+rootId(b));
   const speed=mode===2||mode===4||mode===5?.65:mode===3?1.4:1.15;
   const sec=Number.isFinite(time)&&time>=0?Math.max(1,Math.ceil(time)):Number.isFinite(length)&&length>=0?Math.max(1,Math.ceil(length/speed)):null;
   if(sec===null)continue;
   const edge={to:b,sec,kind:'pathway',pathwayMode:mode,estimated:!(Number.isFinite(time)&&time>=0),distance:Number.isFinite(length)&&length>=0?length:null,stairCount:Number(p.stair_count)||0,maxSlope:Number(p.max_slope)||0,minWidth:Number(p.min_width)||0};
   edges[a].push(edge);
   if(p.is_bidirectional==='1')edges[b].push({...edge,to:a});
-  const rootId=i=>stops[i].parent||stops[i].rawId;
-  pathwayStations.add(stops[a].feed+'|'+rootId(a));pathwayStations.add(stops[b].feed+'|'+rootId(b));
  }
  }
  for(const [parent,g] of groups)if(!pathwayStations.has(stops[parent].feed+'|'+stops[parent].rawId))for(const a of g)for(const b of g)if(a!==b&&!edges[a].some(e=>e.to===b))edges[a].push({to:b,sec:180,kind:'transfer'});
