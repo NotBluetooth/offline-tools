@@ -35,14 +35,14 @@
    const raw=await response.text();if(!raw.startsWith('OFFLINE '+version))return;
    const notes=raw.split(/\r?\n/).map(x=>x.trim()).filter(x=>x.startsWith('- ')).map(x=>x.slice(2));
    if(!notes.length)return;
-   showReleaseLog({version,releaseNotes:notes});
+   showReleaseLog({version,releaseNotes:notes},true);
    try{sessionStorage.removeItem('offline-release-log-pending')}catch{}
   }catch{}
  }
- function showReleaseLog(release){
+ function showReleaseLog(release,force=false){
   if(setup||!release||!Array.isArray(release.releaseNotes)||document.body?.dataset?.atPage!=='home'||emergency())return;
   const notes=release.releaseNotes.filter(x=>typeof x==='string'&&x.trim()).slice(0,12);if(!notes.length)return;
-  const key='offline-release-log-seen-v1';let seen='';try{seen=localStorage.getItem(key)||''}catch{}if(seen===release.version)return;
+  const key='offline-release-log-seen-v1';let seen='';try{seen=localStorage.getItem(key)||''}catch{}if(!force&&seen===release.version)return;
   let dlg=document.getElementById('releaseLogDialog36');
   if(!dlg){
    dlg=document.createElement('dialog');dlg.id='releaseLogDialog36';dlg.className='release-log36';dlg.setAttribute('aria-labelledby','releaseLogTitle36');
