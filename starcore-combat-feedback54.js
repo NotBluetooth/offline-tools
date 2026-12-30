@@ -6,6 +6,8 @@ const doc=root.document,app=doc?.getElementById('starGame');
 if(!doc||!app||app.dataset.sc54FeedbackReady==='1')return;
 app.dataset.sc54FeedbackReady='1';
 const reduced=typeof root.matchMedia==='function'?root.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false,addEventListener(){}};
+const bridge=root.__StarCoreUXBridge;
+const motionAllowed=()=>{if(disposed||doc.hidden||reduced.matches)return false;try{return typeof bridge?.effectsLevel!=='function'||Number(bridge.effectsLevel())>0}catch{return false}};
 const last=new Map(),active=new Set();let layer=null;
 const maxActive=10;
 function category(name){
@@ -33,7 +35,7 @@ function addPoint(canvas,kind,x,y,damage){
  host.style.left=Math.max(0,box.left)+'px';host.style.top=Math.max(0,box.top)+'px';
  host.style.width=Math.max(0,Math.min(root.innerWidth,box.right)-Math.max(0,box.left))+'px';
  host.style.height=Math.max(0,Math.min(root.innerHeight,box.bottom)-Math.max(0,box.top))+'px';
- host.style.clipPath='inset('+Math.max(0,box.top)+'px '+Math.max(0,root.innerWidth-box.right)+'px '+Math.max(0,root.innerHeight-box.bottom)+'px '+Math.max(0,box.left)+'px)';
+ host.style.clipPath='inset(0)';
  while(active.size>=maxActive){const oldest=active.values().next().value;if(!oldest)break;active.delete(oldest);oldest.remove();}
  const point=doc.createElement('span');point.className='sc54-feedback-point sc54-point-'+kind;
  const logicalX=Number.isFinite(x)?Math.max(0,Math.min(960,x)):480,logicalY=Number.isFinite(y)?Math.max(0,Math.min(560,y)):280;
@@ -45,7 +47,7 @@ function addPoint(canvas,kind,x,y,damage){
  host.append(point);active.add(point);
 }
 function onCue(event){
- if(disposed||doc.hidden||reduced.matches||!app.isConnected)return;
+ if(!motionAllowed()||!app.isConnected)return;
  const detail=event.detail||{},name=String(detail.name||''),kind=category(name);if(!kind)return;
  const now=Date.now(),gap=kind==='impact'?65:kind==='mobility'?95:kind==='reward'?115:kind==='defense'?120:180;
  if(now-(last.get(kind)||0)<gap)return;last.set(kind,now);
@@ -60,5 +62,5 @@ doc.addEventListener('visibilitychange',()=>{if(doc.hidden)clear()});
 reduced.addEventListener?.('change',()=>{if(reduced.matches)clear()});
 function dispose(){if(disposed)return;disposed=true;root.removeEventListener('starcore:cue',onCue);clear();}
 root.addEventListener('pagehide',dispose,{once:true});
-root.StarCoreCombatFeedback54=Object.freeze({version:'4.3.20',refresh:()=>{if(!disposed&&!reduced.matches)feedbackLayer()},dispose});
+root.StarCoreCombatFeedback54=Object.freeze({version:'4.3.20',refresh:()=>{if(motionAllowed())feedbackLayer()},dispose});
 })(window);
