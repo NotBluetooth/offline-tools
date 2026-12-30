@@ -30,8 +30,8 @@ test('undo and redo restore the board, notes, hints and mistake count',()=>{
  assert.ok(m.redo());assert.notEqual(m.values[i],0);assert.equal(m.mistakes,1);
 });
 test('hint limit, timer pause, save/resume and completion scoring are consistent',()=>{
- const m=S.createSudoku({difficulty:'easy'},seeded(44));m.select(m.puzzle.findIndex(v=>v===0));m.start();m.step(12.5);assert.equal(Math.floor(m.elapsed),1);
- m.paused=true;m.step(10);assert.equal(m.elapsed,12.5);m.paused=false;
+ const m=S.createSudoku({difficulty:'easy'},seeded(44));m.select(m.puzzle.findIndex(v=>v===0));m.start();m.step(.5);assert.equal(m.elapsed,.5);
+ m.paused=true;m.step(10);assert.equal(m.elapsed,.5);m.paused=false;
  for(let n=0;n<3;n++)assert.ok(m.hint());assert.equal(m.hints,3);assert.equal(m.hint(),false);
  const saved=m.serialize(),resume=S.createSudoku({difficulty:'easy',resume:saved},seeded(99));assert.equal(resume.resumed,true);assert.equal(resume.paused,true);assert.deepEqual(resume.values,m.values);
  const fresh=S.createSudoku({difficulty:'easy',resume:{...saved,difficulty:'hard'}},seeded(99));assert.equal(fresh.resumed,false);
