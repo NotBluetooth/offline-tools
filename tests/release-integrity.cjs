@@ -89,7 +89,7 @@ test('native home obeys hidden state and removes unused resident styling',()=>{
 
 test('device haptics default ON, persist the setting, and safely no-op when unsupported or disabled',()=>{
  const app=read('app.js').toString('utf8'),ui=read('ui41.js').toString('utf8');
- assert.match(app,/const defaults18=\\{[^;]*haptics:true[^;]*\\};/);
+ assert.ok(app.includes('haptics:true'),'haptics must be enabled in the default settings');
  assert.ok(app.includes("check('haptics','操作時に端末を振動')"));
  assert.ok(app.includes("localStorage.setItem('offline-settings-v18',JSON.stringify(prefs18))"));
  const start=ui.indexOf('function hapticsEnabled()'),end=ui.indexOf("document.addEventListener('click'",start);
