@@ -1,0 +1,25 @@
+name: OFFLINE
+options:
+  bundleIdPrefix: com.notbluetooth
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+targets:
+  OFFLINE:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: OFFLINE
+        OFFLINEBaseURL: https://notbluetooth.github.io/offline-tools/
+        NSLocationWhenInUseUsageDescription: OFFLINEの位置・高度計測と移動記録に使用します。位置情報は対応機能を利用するときだけ取得します。
+        UILaunchScreen: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.notbluetooth.offline
+        SWIFT_VERSION: "5.9"
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
