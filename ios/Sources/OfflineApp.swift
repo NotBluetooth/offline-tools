@@ -53,6 +53,10 @@ struct OfflineWebContainer: UIViewRepresentable {
         return webView
     }
 
+    func updateUIView(_ uiView: WKWebView, context: Context) {
+        // The web app manages its own navigation and state; no SwiftUI props need syncing.
+    }
+
     static func dismantleUIView(_ webView: WKWebView, coordinator: OfflineWebCoordinator) {
         webView.configuration.userContentController.removeScriptMessageHandler(forName: "offlineHaptics")
         webView.navigationDelegate = nil
