@@ -13,6 +13,7 @@ const motionAllowed=()=>{
  try{return typeof bridge.effectsLevel!=='function'||Number(bridge.effectsLevel())>0}catch{return false}
 };
 function playUi(){try{bridge.playUi?.()}catch{/* Sound failure must never interrupt a control. */}}
+
 function gameplayControl(button){
  return button.matches('[data-key],[data-ui="sound"],[data-act^="listen-"]')||
   !!button.closest('.actions,.stickZone,.pad,.ft-guest-pad,.ft-guest-toolbar,[data-sc53-no-ux]');

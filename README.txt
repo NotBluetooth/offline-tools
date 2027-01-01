@@ -1,4 +1,4 @@
-OFFLINE Ver.4.3.20 COMPLETE
+OFFLINE Ver.4.3.25 COMPLETE
 
 Extract this ZIP and overwrite the existing offline-tools repository files. Commit and Push. No command scripts are required. Keep the existing .git directory and browser storage. All previous games and audio are retained.
 
@@ -17,3 +17,5 @@ Online update: private friend codes are four numeric digits (0001-9999), not aut
 4.3.19: STAR CORE now adds shared sound feedback to menu, settings and selection controls, animated panel/card entry, and button feedback. Existing combat sounds and canvas effects are preserved; the previously unhandled dash sound uses the original dodge sample. Reduced-motion and effects-level preferences remain respected.
 
 4.3.20: STAR CORE now links combat, movement, item, defense, reward, stage and result cues to bounded animations. Frontline and Turbo Rally add battle, recovery, knockout, countdown, drift, boost, shield, pickup, ranking and finish feedback. Existing offline sounds are reused; mute and reduced-motion preferences are respected.
+
+4.3.25: Added optional smartphone haptic feedback to touch controls and STAR CORE combat events. Haptics can be disabled in settings. Devices and browsers without the Vibration API remain unaffected. SOS text display continues to use no sound, vibration or flashing.

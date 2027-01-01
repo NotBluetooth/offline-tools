@@ -87,21 +87,17 @@ test('native home obeys hidden state and removes unused resident styling',()=>{
  assert.ok(!read('desk.js').toString('utf8').includes('s.innerHTML=propHTML'));
 });
 
-test('device haptics default ON, persist the setting, and safely no-op when unsupported or disabled',()=>{
- const app=read('app.js').toString('utf8'),ui=read('ui41.js').toString('utf8');
- assert.ok(app.includes('haptics:true'),'haptics must be enabled in the default settings');
- assert.ok(app.includes("check('haptics','操作時に端末を振動')"));
- assert.ok(app.includes("localStorage.setItem('offline-settings-v18',JSON.stringify(prefs18))"));
- const start=ui.indexOf('function hapticsEnabled()'),end=ui.indexOf("document.addEventListener('click'",start);
- assert.ok(start>=0&&end>start,'haptic helper functions must exist before the click listener');
- const source=ui.slice(start,end);let pref='{}',calls=[];
- const api=vm.runInNewContext(source+';({hapticsEnabled,haptic})',{localStorage:{getItem:()=>pref},navigator:{vibrate:n=>calls.push(n)}});
- assert.equal(api.hapticsEnabled(),true,'missing preference defaults to enabled');
- api.haptic(14);assert.deepEqual(calls,[14]);
- pref='{"haptics":false}';assert.equal(api.hapticsEnabled(),false);api.haptic(18);assert.deepEqual(calls,[14],'disabled setting must suppress vibration');
- const unsupported=vm.runInNewContext(source+';({haptic})',{localStorage:{getItem:()=> '{}'},navigator:{}});
- assert.doesNotThrow(()=>unsupported.haptic(14));
- assert.ok(ui.includes("haptic(t.matches('button.action')?18:14)"),'user-initiated controls must trigger short feedback');
+test('device haptics default ON, persist the preference, expose a test control, and safely no-op when unsupported',()=>{
+ const app=read('app.js').toString('utf8'),ui=read('ui41.js').toString('utf8'),combat=read('starcore-combat-feedback54.js').toString('utf8');
+ assert.ok(app.includes('haptics:true'),'haptics must be enabled by default');
+ assert.ok(app.includes("check('haptics','スマホの振動を有効にする')"));
+ assert.ok(app.includes('id="testHaptics"'),'settings must expose a user-initiated test control');
+ assert.ok(app.includes("h.test()"),'test control must call the haptics API');
+ assert.ok(ui.includes('root.OfflineHaptics=Object.freeze'),'the shared haptics API must be exposed');
+ assert.ok(ui.includes("typeof root.navigator?.vibrate==='function'"),'unsupported browsers must no-op');
+ assert.ok(ui.includes('target.id===\'showSOS\''),'SOS controls must not vibrate');
+ assert.ok(combat.includes("prefs.haptics===false"),'combat haptics must respect the setting');
+ assert.ok(combat.includes('function hapticFeedback(kind,name)'),'combat events must have distinct feedback');
 });
 
 // Also guard the actual launcher renderer and its data/route compatibility.

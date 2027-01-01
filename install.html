@@ -130,5 +130,4 @@ return {progress,size,newRun,jump,step};
  button.addEventListener('click',()=>check(true));download.addEventListener('click',install);
  showPendingReleaseLog();
  if(!setup){const auto=()=>{updateAutoButton();if(autoAllowed()&&!document.hidden&&!emergency())check(false)};window.addEventListener('online',auto);window.addEventListener('pageshow',auto);document.addEventListener('visibilitychange',auto);conn?.addEventListener?.('change',auto);window.setInterval(auto,600000);const home=document.getElementById('home');if(home&&typeof MutationObserver!=='undefined')new MutationObserver(auto).observe(home,{attributes:true,attributeFilter:['hidden']});auto();if(typeof refreshOffline==='function')refreshOffline();}
-})();
-</script></body></html>
+})();</script></body></html>

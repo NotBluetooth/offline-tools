@@ -9,7 +9,8 @@ app.dataset.sc54FeedbackReady='1';
 const reduced=typeof root.matchMedia==='function'?root.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false,addEventListener(){}};
 const bridge=root.__StarCoreUXBridge;
 let disposed=false,layer=null,layerViewport=null;
-const last=new Map(),active=new Set();
+const last=new Map(),active=new Set(),hapticLast=new Map();
+let lastHapticAt=0;
 const maxActive=4;
 function effectsLevel(){
  try{
@@ -26,6 +27,27 @@ function category(name){
  if(/^(guard|shield|shieldStart433|shieldBreak433|shieldEnd433|freeze433|thaw433|stun433|net433|capture433|rescue433|revive433|wingBuff433|buffEnd433|heal433|healBeam433|radar433|smoke433)$/.test(name))return 'defense';
  if(/^(clear|full|start|ready|lose|win|finish|resultBlast433|resultLaunch433|resultLand433|ko433|event433|score433)$/.test(name))return 'stage';
  return null;
+}
+function hapticFeedback(kind,name){
+ if(!kind||doc.hidden||typeof root.navigator?.vibrate!=='function')return;
+ let prefs={};try{prefs=JSON.parse(root.localStorage?.getItem('offline-settings-v18')||'{}')}catch{return}
+ if(prefs.haptics===false)return;
+ const type=/^(lose|ko433)/.test(name)?'lose':kind;
+ const profiles={
+  impact:{pattern:15,cooldown:180},
+  mobility:{pattern:8,cooldown:250},
+  reward:{pattern:[10,22,10],cooldown:400},
+  defense:{pattern:11,cooldown:280},
+  stage:{pattern:[12,24,12],cooldown:700},
+  lose:{pattern:[18,30,8],cooldown:800}
+ };
+ const profile=profiles[type];if(!profile)return;
+ const now=Date.now();
+ if(now-lastHapticAt<75||now-(hapticLast.get(type)||0)<profile.cooldown)return;
+ try{
+  if(root.navigator.vibrate(profile.pattern)===false)return;
+  lastHapticAt=now;hapticLast.set(type,now);
+ }catch{/* Unsupported haptics never affect the game loop. */}
 }
 function visible(el){
  if(!el?.isConnected)return false;
@@ -75,8 +97,10 @@ function addPoint(canvas,kind,x,y,damage,level){
  host.append(point);active.add(point);
 }
 function onCue(event){
- if(!motionAllowed()||!app.isConnected)return;
+ if(!app.isConnected)return;
  const detail=event.detail||{},name=String(detail.name||''),kind=category(name);
+ hapticFeedback(kind,name);
+ if(!motionAllowed())return;
  // Unknown and positionless incidental sounds must not flood the game surface.
  if(!kind)return;
  const hasPosition=Number.isFinite(detail.x)&&Number.isFinite(detail.y);

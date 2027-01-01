@@ -8,6 +8,54 @@ const stored=k=>{try{return localStorage.getItem(k)}catch{return null}};
 let style=stored(key)==='calm'?'calm':'rich';
 root.classList.add('ui41');root.dataset.ui41Page=route;
 function motionMode(motion,low,reduced,choice,hidden,emergency){return motion==='off'||reduced||hidden||emergency?'off':low||choice==='calm'?'calm':'rich'}
+
+const hapticProfiles=Object.freeze({
+ tap:{pattern:8,cooldown:110},
+ toggle:{pattern:12,cooldown:160},
+ test:{pattern:22,cooldown:0}
+});
+let lastHapticAt=0;
+const hapticGroups=new Map();
+function hapticsEnabled(){const p=read('offline-settings-v18',{});return p.haptics!==false}
+function hapticsSupported(){return typeof root.navigator?.vibrate==='function'}
+function hapticsBlocked(target){
+ if(emergency())return true;
+ if(!target)return false;
+ return target.id==='showSOS'||!!target.closest?.('[data-haptic="off"],[data-haptic="none"],.emergency,.desk-urgent,.desk-urgent-shortcut,#deskSkipMotion,.desk-page-skip');
+}
+function triggerHaptic(kind='tap',target=null){
+ const profile=hapticProfiles[kind];
+ if(!profile||!hapticsEnabled()||!hapticsSupported()||document.hidden||hapticsBlocked(target))return false;
+ const now=Date.now();
+ if(now-lastHapticAt<80||now-(hapticGroups.get(kind)||0)<profile.cooldown)return false;
+ try{
+  const accepted=root.navigator.vibrate(profile.pattern);
+  if(accepted===false)return false;
+  lastHapticAt=now;hapticGroups.set(kind,now);return true;
+ }catch{return false}
+}
+function tapHaptic(target){
+ if(!target||target.disabled||target.getAttribute('aria-disabled')==='true'||hapticsBlocked(target))return false;
+ const toggle=target.matches('input[type="checkbox"],input[type="radio"],select,[role="switch"]');
+ return triggerHaptic(toggle?'toggle':'tap',target);
+}
+root.OfflineHaptics=Object.freeze({
+ supported:hapticsSupported,
+ enabled:hapticsEnabled,
+ test:()=>triggerHaptic('test'),
+ tap:tapHaptic
+});
+document.addEventListener('pointerdown',event=>{
+ if(event.button!==0)return;
+ const target=event.target instanceof Element?event.target.closest('button,a[href],input[type="checkbox"],input[type="radio"],select,[role="button"],[role="switch"]'):null;
+ if(target)tapHaptic(target);
+},{capture:true,passive:true});
+document.addEventListener('click',event=>{
+ if(event.detail!==0)return;
+ const target=event.target instanceof Element?event.target.closest('button,a[href],input[type="checkbox"],input[type="radio"],select,[role="button"],[role="switch"]'):null;
+ if(target)tapHaptic(target);
+},{capture:true,passive:true});
+
 function emergency(){return route==='home'&&(body.classList.contains('emergency33')||document.querySelector('#deskStage[data-zone="6"]')||typeof page==='string'&&typeof emergency19!=='undefined'&&emergency19.has(page))}
 function sync(){const opt=read('offline19-options',{}),pref=read('offline-settings-v18',{}),intensity=Number(stored('offline-motion-intensity')??100),motion=intensity===0?'off':root.dataset.motion19||opt.motion,low=stored('offline19-power')==='low'||opt.power==='low'||intensity>0&&intensity<=25;root.dataset.ui41Motion=motionMode(motion,low,reduce.matches,style,document.hidden,!!emergency());const colors={mint:'#12695d',blue:'#245d9b',purple:'#6b439e',orange:'#a24b22'};root.style.setProperty('--ui-action',colors[opt.accent]||'#235840');root.dataset.ui41Theme=pref.theme==='dark'||pref.theme==='light'?pref.theme:'auto';const control=$('ui41Style');if(control)control.value=style}
 const timers=new WeakMap(),activeEffects=new Set(),classes=['ui41-tap','ui41-in','ui41-result','ui41-button-tap','ui41-paper-in'];
@@ -47,10 +95,8 @@ if(route==='map'){observe('manager',()=>appear($('manager')),{attributes:true,at
 // Only explicit result updates trigger feedback, never errors or live sensor output.
 const statusIds=route==='tools'?['qrStatus','imageStatus','videoStatus','winner']:route==='vault'?['status']:route==='connect'?['result']:[];
 for(const id of statusIds)observe(id,()=>{const e=$(id),t=e?.textContent.trim()||'';if(id==='winner'&&t||/^(資料を端末内に保存しました|資料を削除しました|書き出しを開始しました|コピーしました|生成しました|変換完了|保存しました|完了|作成しました)/.test(t))animate(e,'ui41-result')},{childList:true,characterData:true,subtree:true});
-function hapticsEnabled(){try{const p=JSON.parse(localStorage.getItem('offline-settings-v18')||'{}');return p.haptics!==false}catch{return true}}
-function haptic(ms){if(!hapticsEnabled()||typeof navigator==='undefined'||typeof navigator.vibrate!=='function')return;try{navigator.vibrate(ms)}catch{}}
-document.addEventListener('click',e=>{const t=e.target instanceof Element?e.target.closest('button,a,input[type=checkbox],select,[role=button]'):null;if(!t||t.disabled||t.getAttribute('aria-disabled')==='true'||emergency()||t.closest('.desk-urgent,.desk-urgent-shortcut,#deskSkipMotion,.desk-page-skip'))return;if(t.matches('button,a,input[type=checkbox],select,[role=button]'))haptic(t.matches('button.action')?18:14);if(t.matches('.desk-choice,.tile,.game-link,input[type=checkbox]')&&(route==='home'||route==='vault'||route==='tools'))animate(t,'ui41-tap');else if(route==='tools'&&t.matches('nav button,section button')||route==='vault'&&t.matches('button')||route==='games'&&t.closest('#nav37,#gamehome38')||route==='map'&&t.closest('#searchbox,#mapLaunch395,#manager')||route==='versus'&&t.closest('#lobby'))animate(t,'ui41-button-tap',260)},{capture:true,passive:true});
+document.addEventListener('click',e=>{const t=e.target instanceof Element?e.target.closest('button,a,input[type=checkbox]'):null;if(!t||t.disabled||t.getAttribute('aria-disabled')==='true'||emergency()||t.closest('.desk-urgent,.desk-urgent-shortcut,#deskSkipMotion,.desk-page-skip'))return;if(t.matches('.desk-choice,.tile,.game-link,input[type=checkbox]')&&(route==='home'||route==='vault'||route==='tools'))animate(t,'ui41-tap');else if(route==='tools'&&t.matches('nav button,section button')||route==='vault'&&t.matches('button')||route==='games'&&t.closest('#nav37,#gamehome38')||route==='map'&&t.closest('#searchbox,#mapLaunch395,#manager')||route==='versus'&&t.closest('#lobby'))animate(t,'ui41-button-tap',260)},{capture:true,passive:true});
 window.addEventListener('offline-motion-intensity-change',sync);document.addEventListener('change',()=>sync(),{passive:true});
 document.addEventListener('visibilitychange',()=>{sync();clearInactiveEffects()});window.addEventListener('pageshow',()=>{sync();if(route==='home')homeRefresh();syncTabs()});window.addEventListener('storage',e=>{if(e.key===key)style=stored(key)==='calm'?'calm':'rich';sync()});reduce.addEventListener?.('change',()=>{sync();clearInactiveEffects()});window.addEventListener('pagehide',()=>{for(const el of [...activeEffects])clearEffect(el)});sync();
-if(window.__OFFLINE_UI41_TEST__)window.__offlineUI41={motionMode};
+if(window.__OFFLINE_UI41_TEST__)window.__offlineUI41={motionMode,hapticProfiles,hapticsEnabled,hapticsSupported,triggerHaptic};
 })();
