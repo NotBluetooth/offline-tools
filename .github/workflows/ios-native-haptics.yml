@@ -31,6 +31,6 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate Xcode project
-        run: xcodegen generate --spec ios/project.yml --project ios/OFFLINE.xcodeproj
+        run: xcodegen generate --spec ios/project.yml --project ios
       - name: Build iOS Simulator app
         run: xcodebuild -project ios/OFFLINE.xcodeproj -scheme OFFLINE -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
