@@ -1,0 +1,100 @@
+// !$*UTF8*$!
+{
+  archiveVersion = 1;
+  classes = {};
+  objectVersion = 56;
+  objects = {
+    A10000000000000000000001 /* OFFLINEApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* OFFLINEApp.swift */; };
+    A10000000000000000000002 /* OfflineWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* OfflineWebView.swift */; };
+    A10000000000000000000003 /* HapticsBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* HapticsBridge.swift */; };
+    B10000000000000000000001 /* OFFLINEApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OFFLINEApp.swift; sourceTree = "<group>"; };
+    B10000000000000000000002 /* OfflineWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineWebView.swift; sourceTree = "<group>"; };
+    B10000000000000000000003 /* HapticsBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticsBridge.swift; sourceTree = "<group>"; };
+    B10000000000000000000004 /* OFFLINE.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OFFLINE.app; sourceTree = BUILT_PRODUCTS_DIR; };
+    C10000000000000000000001 = {
+      isa = PBXGroup;
+      children = (
+        C10000000000000000000002 /* OFFLINE */,
+        C10000000000000000000003 /* Products */,
+      );
+      sourceTree = "<group>";
+    };
+    C10000000000000000000002 /* OFFLINE */ = {
+      isa = PBXGroup;
+      children = (
+        B10000000000000000000001 /* OFFLINEApp.swift */,
+        B10000000000000000000002 /* OfflineWebView.swift */,
+        B10000000000000000000003 /* HapticsBridge.swift */,
+      );
+      path = OFFLINE;
+      sourceTree = "<group>";
+    };
+    C10000000000000000000003 /* Products */ = {
+      isa = PBXGroup;
+      children = (B10000000000000000000004 /* OFFLINE.app */);
+      name = Products;
+      sourceTree = "<group>";
+    };
+    D10000000000000000000001 /* OFFLINE */ = {
+      isa = PBXNativeTarget;
+      buildConfigurationList = E10000000000000000000002 /* Build configuration list for PBXNativeTarget "OFFLINE" */;
+      buildPhases = (
+        F10000000000000000000001 /* Sources */,
+        F10000000000000000000002 /* Frameworks */,
+        F10000000000000000000003 /* Resources */,
+      );
+      buildRules = ();
+      dependencies = ();
+      name = OFFLINE;
+      productName = OFFLINE;
+      productReference = B10000000000000000000004 /* OFFLINE.app */;
+      productType = "com.apple.product-type.application";
+    };
+    E10000000000000000000001 /* Build configuration list for PBXProject "OFFLINE" */ = {isa = XCConfigurationList; buildConfigurations = (E20000000000000000000001, E20000000000000000000002); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+    E10000000000000000000002 /* Build configuration list for PBXNativeTarget "OFFLINE" */ = {isa = XCConfigurationList; buildConfigurations = (E20000000000000000000003, E20000000000000000000004); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+    E20000000000000000000001 /* Debug project */ = {isa = XCBuildConfiguration; buildSettings = {CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; }; name = Debug; };
+    E20000000000000000000002 /* Release project */ = {isa = XCBuildConfiguration; buildSettings = {CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; }; name = Release; };
+    E20000000000000000000003 /* Debug target */ = {isa = XCBuildConfiguration; buildSettings = {
+      CODE_SIGNING_ALLOWED = NO;
+      GENERATE_INFOPLIST_FILE = YES;
+      INFOPLIST_KEY_CFBundleDisplayName = OFFLINE;
+      INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+      INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+      IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+      PRODUCT_BUNDLE_IDENTIFIER = jp.notbluetooth.offline;
+      PRODUCT_NAME = "$(TARGET_NAME)";
+      SWIFT_VERSION = 5.0;
+      TARGETED_DEVICE_FAMILY = "1,2";
+    }; name = Debug; };
+    E20000000000000000000004 /* Release target */ = {isa = XCBuildConfiguration; buildSettings = {
+      CODE_SIGNING_ALLOWED = NO;
+      GENERATE_INFOPLIST_FILE = YES;
+      INFOPLIST_KEY_CFBundleDisplayName = OFFLINE;
+      INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+      INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+      IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+      PRODUCT_BUNDLE_IDENTIFIER = jp.notbluetooth.offline;
+      PRODUCT_NAME = "$(TARGET_NAME)";
+      SWIFT_VERSION = 5.0;
+      TARGETED_DEVICE_FAMILY = "1,2";
+    }; name = Release; };
+    F10000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001, A10000000000000000000002, A10000000000000000000003); runOnlyForDeploymentPostprocessing = 0; };
+    F10000000000000000000002 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+    F10000000000000000000003 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+    900000000000000000000001 /* Project object */ = {
+      isa = PBXProject;
+      attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1600; TargetAttributes = {D10000000000000000000001 = {CreatedOnToolsVersion = 16.0; }; }; };
+      buildConfigurationList = E10000000000000000000001;
+      compatibilityVersion = "Xcode 14.0";
+      developmentRegion = ja;
+      hasScannedForEncodings = 0;
+      knownRegions = (ja, en, Base);
+      mainGroup = C10000000000000000000001;
+      productRefGroup = C10000000000000000000003;
+      projectDirPath = "";
+      projectRoot = "";
+      targets = (D10000000000000000000001 /* OFFLINE */);
+    };
+  };
+  rootObject = 900000000000000000000001 /* Project object */;
+}
