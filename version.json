@@ -1,6 +1,6 @@
 {
-  "version": "4.3.24",
-  "cache": "offline-v4.3.24",
+  "version": "4.3.25",
+  "cache": "offline-v4.3.25",
   "files": [
     "./",
     "./FIELD-MAP-SOURCES.txt",
@@ -249,11 +249,12 @@
     "./UPDATE-4.3.23.txt",
     "./game-viewport.js",
     "./game-viewport.css",
-    "./UPDATE-4.3.24.txt"
+    "./UPDATE-4.3.24.txt",
+    "./UPDATE-4.3.25.txt"
   ],
   "sha256": {
     "./FIELD-MAP-SOURCES.txt": "7642289b7270583bc2e6b4d0cb1050fb91d4e1076ee9f19b3ebc918c3eb093fd",
-    "./app.js": "b98fe29ff3aaeba000ce36f9b31efe64465378fad946fc6dbecc5748672d9305",
+    "./app.js": "85dc705472a556c6c44d563684510c5b256b794971cb316c268ae0a123d33c59",
     "./arcade392.js": "abf1fa3725df175cdb7bda9deea0fe103a24895245e5bae889b70e99a3abc0ba",
     "./arcade418.js": "6a39a1d410790648d3afa6943cf305a7ce3538448683145d4f401ada3185449c",
     "./arena.html": "7e5803bb9808de65af2513ca1eaabd4c02ab3e816f968e4cdf6a21f641ec6ead",
@@ -305,7 +306,7 @@
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
     "./index.html": "05b79f947514faaa0b399d4960f0ac53ac83e3bf5125ff34f9597faf7c533053",
-    "./install.html": "083c667ac5f6268d96f33bcc66048919ee8f5634068fd48226929487a7010b88",
+    "./install.html": "bad7ff92a8edeecdc79b16a372384ab10e2cbf6c9a7aa4bd64b26e9339a7750b",
     "./living-desk422.css": "486bdb1bb251ee9ea314606c2b42860cf2de081a9e50a69ff29970730b295f81",
     "./living-desk422.js": "77b26cee617773887bc0533bbba6b1ba93c87550f0928c6edc77378f411631c6",
     "./lobby.css": "98067b318e5d469580d9669a85564106572927f48b21a19990065ca1a6d69d35",
@@ -479,9 +480,9 @@
     "./trophy-collection.js": "6dd1ddd0dc718acc64c7ce02d98ced9485ea12774fb4d2331f3937354d4f0860",
     "./trophy-page.js": "ae81aefe32cf237bcd0737888386b32d5777457519717fe6f11b6a42079f6101",
     "./ui41.css": "b42e983421ade2e862e39aeeffc67cebafa0fa396922d10fb8426a05bcc0b4a2",
-    "./ui41.js": "ddc20ac93f30463c160109f390296ca9bdde0147c3b298d68121563894d662b6",
+    "./ui41.js": "8a4fc4aa8934757cdacb392449694bf39dde0ed66034510827d92b929d830261",
     "./update.html": "e9621ec73cbabe9a5c4915d0641208f9837b680a960b10dafca39fc3da9e38ad",
-    "./update.js": "6faa68102c0c7f384651e6aed7cce44d9b1f94942866250c40cad23f073ee5fd",
+    "./update.js": "53690d5dd61704356fa9fd2b9ce2ffad1f02550c9f8cd4307d4b751b82cd076c",
     "./vault40-core.js": "d5a52695184db4559364b0f3e66bb1c0bb4b0c69dec5aeca72066f5571df762a",
     "./vault40.html": "acde72646f759ec388023f610abe9b61b5f4fc204d2394dcd4df7a8eb574f2a0",
     "./vault40.js": "ac85c650dec365103631657a77597a865528ff19e1845eb63131f598b9e6fc78",
@@ -497,6 +498,7 @@
     "./UPDATE-4.3.23.txt": "8ad02c2fd29d2b811078bfda4ec7a70db1cc06801a2e691f87f62155ae67feb6",
     "./game-viewport.js": "a41f62630e1ea6fc7c5cb1a66aecaeb0b13d91039c0e90d269c84b473c5a66a4",
     "./game-viewport.css": "fb5309368ea7ea741b946396021d8ead5f8c311a070a38ef6c71827206406230",
-    "./UPDATE-4.3.24.txt": "49258d83278a11b00767d27ce1667e2d6446347c79631f61b0fc8b8530e16490"
+    "./UPDATE-4.3.24.txt": "49258d83278a11b00767d27ce1667e2d6446347c79631f61b0fc8b8530e16490",
+    "./UPDATE-4.3.25.txt": "b566c059f3a86b7d5f4f250e9b9ef0f61de7a793ef7791e8582c84a5503d6ea0"
   }
 }
