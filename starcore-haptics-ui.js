@@ -48,5 +48,12 @@
   if(!root.OfflineNativeHaptics?.supported?.()){status.textContent=statusForUnsupported();return}
   status.textContent=root.OfflineNativeHaptics.play('test')?'テスト振動を送信しました。':'端末が振動を受け付けませんでした。';
  });
+ let lastTapAt=0;
+ document.addEventListener('pointerdown',event=>{
+  const target=event.target instanceof Element?event.target.closest('#starGame button'):null;
+  if(!target||target.disabled||target.dataset.haptic==='off'||!enabled()||!root.OfflineNativeHaptics?.supported?.())return;
+  const now=Date.now();if(now-lastTapAt<110)return;lastTapAt=now;
+  root.OfflineNativeHaptics.play('tap',8);
+ },{capture:true,passive:true});
  refresh();
 })(typeof window!=='undefined'?window:globalThis);
