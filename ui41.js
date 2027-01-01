@@ -17,20 +17,26 @@ const hapticProfiles=Object.freeze({
 let lastHapticAt=0;
 const hapticGroups=new Map();
 function hapticsEnabled(){const p=read('offline-settings-v18',{});return p.haptics!==false}
-function hapticsSupported(){return typeof root.navigator?.vibrate==='function'}
+function nativeHapticsAvailable(){
+ return typeof window!=='undefined'&&typeof window.webkit?.messageHandlers?.offlineHaptics?.postMessage==='function';
+}
+function hapticsSupported(){return nativeHapticsAvailable()||typeof window.navigator?.vibrate==='function'}
+function sendNativeHaptic(kind){
+ try{window.webkit.messageHandlers.offlineHaptics.postMessage({type:kind});return true}catch{return false}
+}
 function hapticsBlocked(target){
  if(emergency())return true;
  if(!target)return false;
  return target.id==='showSOS'||!!target.closest?.('[data-haptic="off"],[data-haptic="none"],.emergency,.desk-urgent,.desk-urgent-shortcut,#deskSkipMotion,.desk-page-skip');
 }
 function triggerHaptic(kind='tap',target=null){
- const profile=hapticProfiles[kind];
- if(!profile||!hapticsEnabled()||!hapticsSupported()||document.hidden||hapticsBlocked(target))return false;
+ const profile=hapticProfiles[kind],native=nativeHapticsAvailable();
+ if(!profile||!hapticsEnabled()||(!native&&typeof window.navigator?.vibrate!=='function')||document.hidden||hapticsBlocked(target))return false;
  const now=Date.now();
  if(now-lastHapticAt<80||now-(hapticGroups.get(kind)||0)<profile.cooldown)return false;
  try{
-  const accepted=root.navigator.vibrate(profile.pattern);
-  if(accepted===false)return false;
+  if(native){if(!sendNativeHaptic(kind))return false}
+  else if(window.navigator.vibrate(profile.pattern)===false)return false;
   lastHapticAt=now;hapticGroups.set(kind,now);return true;
  }catch{return false}
 }
