@@ -1,6 +1,6 @@
 {
   "version": "4.3.25",
-  "manifestHash": "f0d23deef2009f4e534e210fe56d6f2df9f816b982b4d719606b438d4c643aac",
+  "manifestHash": "a3e063f23c03735cb5d48062d339c00c3662db61889110abed1fbe701c367ffb",
   "releaseNotes": [
     "端末振動（触覚フィードバック）を追加。対応スマートフォンでは通常操作やSTAR COREの戦闘イベントに短い振動で反応します。",
     "設定から振動のON/OFFを切り替え、「振動を試す」で端末の対応状況を確認できます。連続入力時の振動を抑制します。",
