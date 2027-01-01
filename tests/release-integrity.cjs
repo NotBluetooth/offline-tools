@@ -100,7 +100,10 @@ test('device haptics default ON, persist the preference, expose a test control, 
  assert.ok(app.includes('id="testHaptics"'),'settings must expose a user-initiated test control');
  assert.ok(app.includes("h.test()"),'test control must call the haptics API');
  assert.ok(ui.includes('root.OfflineHaptics=Object.freeze'),'the shared haptics API must be exposed');
- assert.ok(ui.includes("typeof root.navigator?.vibrate==='function'"),'unsupported browsers must no-op');
+ assert.ok(ui.includes("typeof window.navigator?.vibrate==='function'"),'browser vibration capability must be checked on window.navigator');
+ assert.ok(ui.includes('nativeHapticsAvailable()'),'the shared controller must detect an iOS native bridge');
+ assert.ok(ui.includes('window.webkit?.messageHandlers?.offlineHaptics'),'the shared controller must call the native iOS bridge');
+ assert.ok(combat.includes('root.webkit?.messageHandlers?.offlineHaptics'),'STAR CORE must use the iOS native bridge when present');
  assert.ok(ui.includes('target.id===\'showSOS\''),'SOS controls must not vibrate');
  assert.ok(combat.includes("prefs.haptics===false"),'combat haptics must respect the setting');
  assert.ok(combat.includes('function hapticFeedback(kind,name)'),'combat events must have distinct feedback');
