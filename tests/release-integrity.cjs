@@ -100,13 +100,16 @@ test('device haptics default ON, persist the preference, expose a test control, 
  assert.ok(app.includes('id="testHaptics"'),'settings must expose a user-initiated test control');
  assert.ok(app.includes("h.test()"),'test control must call the haptics API');
  assert.ok(ui.includes('root.OfflineHaptics=Object.freeze'),'the shared haptics API must be exposed');
- assert.ok(ui.includes("typeof root.navigator?.vibrate==='function'"),'unsupported browsers must no-op');
+ assert.ok(ui.includes("root.OfflineNativeHaptics?.supported?.()===true"),'iOS native haptics bridge must be detected');
+ assert.ok(combat.includes('const bridge=root.OfflineNativeHaptics'),'combat feedback must use the native bridge');
+ assert.ok(read('game.html').toString('utf8').includes('starcore-haptics-ui.js'),'STAR CORE must expose haptics settings and test UI');
  assert.ok(ui.includes('target.id===\'showSOS\''),'SOS controls must not vibrate');
  assert.ok(combat.includes("prefs.haptics===false"),'combat haptics must respect the setting');
  assert.ok(combat.includes('function hapticFeedback(kind,name)'),'combat events must have distinct feedback');
 });
 
 // Also guard the actual launcher renderer and its data/route compatibility.
+require('./ios-haptics-bridge.cjs');
 require('./atelier-studio.cjs');
 
 require('./new-games427.cjs');
