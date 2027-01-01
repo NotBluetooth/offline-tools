@@ -2,7 +2,7 @@
 
 This is the native iOS host for the existing OFFLINE web app.
 
-- The app opens the same HTTPS origin as the PWA, so the web app's existing routes, stored data, and service-worker cache remain in the WKWebView's persistent website data store.
+- The app opens the same HTTPS origin as the PWA and uses WKWebView's persistent website data store. Safari / Home Screen PWA storage is separate; existing local data is not automatically copied into this native app.
 - JavaScript sends named haptic events through the `offlineHaptics` WebKit message handler.
 - The Swift bridge maps taps, selections, rewards, impacts, and results to UIKit haptic feedback generators.
 
