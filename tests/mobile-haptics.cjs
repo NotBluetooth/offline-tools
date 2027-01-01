@@ -37,16 +37,18 @@ test('settings default haptics on and expose a user test control',()=>{
  assert.match(app,/defaults18=\{haptics:true,/);
  assert.match(app,/check\('haptics','スマホの振動を有効にする'\)/);
  assert.match(app,/id="testHaptics"/);
- assert.match(app,/id\('testHaptics'\)/);
- assert.match(app,/h\.supported\(\)/);
+ assert.match(app,/closest\?\.\('#testHaptics'\)/);
+ assert.match(app,/h\?\.supported\(\)/);
 });
 
-test('common feedback uses guarded Vibration API patterns and respects the setting',()=>{
+test('common feedback uses guarded Vibration API patterns and respects the setting',async()=>{
  const runtime=makeRuntime();
  assert.equal(runtime.api.supported(),true);
  assert.equal(runtime.api.enabled(),true);
  assert.equal(runtime.api.tap(target()),true);
  assert.deepEqual(runtime.calls,[8]);
+ assert.equal(runtime.api.tap(target({toggle:true})),false,'global cooldown suppresses rapid repeat');
+ await new Promise(resolve=>setTimeout(resolve,90));
  assert.equal(runtime.api.tap(target({toggle:true})),true);
  assert.deepEqual(runtime.calls,[8,12]);
  const off=makeRuntime({enabled:false});
@@ -74,7 +76,8 @@ test('unsupported devices are handled without throwing or pretending to vibrate'
 test('STAR CORE routes combat event classes to bounded haptic patterns',()=>{
  const ui=read('starcore-ux-feedback53.js');
  const combat=read('starcore-combat-feedback54.js');
- assert.ok(ui.includes("root.OfflineHaptics")||ui.includes("navigator?.vibrate"));
+ assert.equal(ui.includes('hapticUi'),false,'common controller owns UI haptics; avoid duplicate vibrations');
+ assert.equal(ui.includes('navigator.vibrate'),false);
  assert.match(combat,/impact:\{pattern:\d+,cooldown:\d+\}/);
  assert.match(combat,/mobility:\{pattern:\d+,cooldown:\d+\}/);
  assert.match(combat,/reward:\{pattern:\[[^\]]+\],cooldown:\d+\}/);
