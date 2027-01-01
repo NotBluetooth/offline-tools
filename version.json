@@ -1,6 +1,6 @@
 {
-  "version": "4.3.25",
-  "cache": "offline-v4.3.25",
+  "version": "4.3.26",
+  "cache": "offline-v4.3.26",
   "files": [
     "./",
     "./FIELD-MAP-SOURCES.txt",
@@ -250,7 +250,8 @@
     "./game-viewport.js",
     "./game-viewport.css",
     "./UPDATE-4.3.24.txt",
-    "./UPDATE-4.3.25.txt"
+    "./UPDATE-4.3.25.txt",
+    "./UPDATE-4.3.26.txt"
   ],
   "sha256": {
     "./FIELD-MAP-SOURCES.txt": "7642289b7270583bc2e6b4d0cb1050fb91d4e1076ee9f19b3ebc918c3eb093fd",
@@ -305,8 +306,8 @@
     "./home-launcher.js": "4956949f765d6dfe888e7ae0067d0b9d74104d378d47420ca4fdb53c565a5d52",
     "./icon.png": "ab26531be5564ae233775933421979495e31eb54bab513990e1cae0458cd7ee0",
     "./icon512.png": "047ec1c81ae2267a0c292226131d510ac7808ffb8f317c30e5987ca998da713d",
-    "./index.html": "05b79f947514faaa0b399d4960f0ac53ac83e3bf5125ff34f9597faf7c533053",
-    "./install.html": "bad7ff92a8edeecdc79b16a372384ab10e2cbf6c9a7aa4bd64b26e9339a7750b",
+    "./index.html": "574fa531e67840405f1d977f5510ae8c9a021fe408bf335b5d1b305b0cc56e0f",
+    "./install.html": "a37d79c74e5dfd127a6ffd96825231642657be027d9cc0641a79b69ac9c5839d",
     "./living-desk422.css": "486bdb1bb251ee9ea314606c2b42860cf2de081a9e50a69ff29970730b295f81",
     "./living-desk422.js": "77b26cee617773887bc0533bbba6b1ba93c87550f0928c6edc77378f411631c6",
     "./lobby.css": "98067b318e5d469580d9669a85564106572927f48b21a19990065ca1a6d69d35",
@@ -453,7 +454,7 @@
     "./story-field442.js": "4fbcf4559a993072b6736289a495e61e4d8c2c360f619d40fe32c8adbc716221",
     "./sudoku53.css": "a873f0b3b37543476f912c21d77aa5082e51ae95cbf249baf1d23a24a0a1b69e",
     "./sudoku53.js": "64ac0f43d4bcbbf344670abe1ba7456d76b7907f36ae8e5900ce2c00c8efc440",
-    "./sw.js": "7c01fc23077121b71e258d15c53c13a970f7b3dc22e41f1da8172a3172c7661d",
+    "./sw.js": "406426218fd3bb5f62ece4a1cecc1205e1c704ef399f32d675508343f2f52280",
     "./theater-core.js": "dc866a4597fd6356d352955f8a0f874c23f9ab69836848bc5746d97fdb4d6178",
     "./theater-download-core.js": "fb76317dd11c33da164208b108585bea59a003fe6ea33e4d33ace1ec4acf9767",
     "./theater-download-worker.js": "b3ded37d705a87c51051750d900aa813d63fed60f78211461c65575c45af24cf",
@@ -482,7 +483,7 @@
     "./ui41.css": "b42e983421ade2e862e39aeeffc67cebafa0fa396922d10fb8426a05bcc0b4a2",
     "./ui41.js": "8a4fc4aa8934757cdacb392449694bf39dde0ed66034510827d92b929d830261",
     "./update.html": "e9621ec73cbabe9a5c4915d0641208f9837b680a960b10dafca39fc3da9e38ad",
-    "./update.js": "53690d5dd61704356fa9fd2b9ce2ffad1f02550c9f8cd4307d4b751b82cd076c",
+    "./update.js": "06df4c638924292bfdf3d4b8c8e32b8bef310942e4d220e98a54d79886d025da",
     "./vault40-core.js": "d5a52695184db4559364b0f3e66bb1c0bb4b0c69dec5aeca72066f5571df762a",
     "./vault40.html": "acde72646f759ec388023f610abe9b61b5f4fc204d2394dcd4df7a8eb574f2a0",
     "./vault40.js": "ac85c650dec365103631657a77597a865528ff19e1845eb63131f598b9e6fc78",
@@ -499,6 +500,7 @@
     "./game-viewport.js": "a41f62630e1ea6fc7c5cb1a66aecaeb0b13d91039c0e90d269c84b473c5a66a4",
     "./game-viewport.css": "fb5309368ea7ea741b946396021d8ead5f8c311a070a38ef6c71827206406230",
     "./UPDATE-4.3.24.txt": "49258d83278a11b00767d27ce1667e2d6446347c79631f61b0fc8b8530e16490",
-    "./UPDATE-4.3.25.txt": "b566c059f3a86b7d5f4f250e9b9ef0f61de7a793ef7791e8582c84a5503d6ea0"
+    "./UPDATE-4.3.25.txt": "b566c059f3a86b7d5f4f250e9b9ef0f61de7a793ef7791e8582c84a5503d6ea0",
+    "./UPDATE-4.3.26.txt": "0d4aac8c5875c20f7356ff346024d800aae46554cad7d511daef420b6668dba6"
   }
 }
