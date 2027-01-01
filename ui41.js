@@ -17,7 +17,7 @@ const hapticProfiles=Object.freeze({
 let lastHapticAt=0;
 const hapticGroups=new Map();
 function hapticsEnabled(){const p=read('offline-settings-v18',{});return p.haptics!==false}
-function hapticsSupported(){return typeof root.navigator?.vibrate==='function'}
+function hapticsSupported(){return root.OfflineNativeHaptics?.supported?.()===true||typeof root.navigator?.vibrate==='function'}
 function hapticsBlocked(target){
  if(emergency())return true;
  if(!target)return false;
@@ -29,8 +29,9 @@ function triggerHaptic(kind='tap',target=null){
  const now=Date.now();
  if(now-lastHapticAt<80||now-(hapticGroups.get(kind)||0)<profile.cooldown)return false;
  try{
-  const accepted=root.navigator.vibrate(profile.pattern);
-  if(accepted===false)return false;
+  const bridge=root.OfflineNativeHaptics;
+  const accepted=bridge?.play?bridge.play(kind,profile.pattern):root.navigator.vibrate(profile.pattern);
+  if(accepted===false||accepted===undefined)return false;
   lastHapticAt=now;hapticGroups.set(kind,now);return true;
  }catch{return false}
 }
@@ -42,7 +43,9 @@ function tapHaptic(target){
 root.OfflineHaptics=Object.freeze({
  supported:hapticsSupported,
  enabled:hapticsEnabled,
+ isNative:()=>root.OfflineNativeHaptics?.isNative?.()===true,
  test:()=>triggerHaptic('test'),
+ play:(kind='tap')=>triggerHaptic(kind),
  tap:tapHaptic
 });
 document.addEventListener('pointerdown',event=>{
