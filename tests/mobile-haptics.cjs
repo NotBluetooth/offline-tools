@@ -14,8 +14,9 @@ function makeRuntime({supported=true,enabled=true,isEmergency=false}={}){
   navigator:supported?{vibrate(pattern){calls.push(pattern);return true}}:{},
   OfflineHaptics:null
  };
- const document={hidden:false,addEventListener(type,fn){listeners.push([type,fn])}};
- const context={root,document,read:()=>({haptics:enabled}),emergency:()=>isEmergency};
+ const document={hidden:false,addEventListener(type,fn){listeners.push([type,fn])},querySelector(){return null}};
+ const body={classList:{contains(){return isEmergency}}};
+ const context={root,document,body,route:isEmergency?'home':'other',read:()=>({haptics:enabled})};
  const source=read('ui41.js');
  const start=source.indexOf('const hapticProfiles=');
  const end=source.indexOf('const timers=',start);
