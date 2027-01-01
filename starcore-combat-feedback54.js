@@ -34,16 +34,16 @@ function hapticFeedback(kind,name){
  if(prefs.haptics===false)return;
  const type=/^(lose|ko433)/.test(name)?'lose':kind;
  const profiles={
-  impact:{pattern:17,cooldown:125},
-  mobility:{pattern:9,cooldown:180},
-  reward:{pattern:[11,20,11],cooldown:260},
-  defense:{pattern:13,cooldown:190},
-  stage:{pattern:[15,24,15],cooldown:560},
-  lose:{pattern:[23,30,10],cooldown:650}
+  impact:{pattern:15,cooldown:180},
+  mobility:{pattern:8,cooldown:250},
+  reward:{pattern:[10,22,10],cooldown:400},
+  defense:{pattern:11,cooldown:280},
+  stage:{pattern:[12,24,12],cooldown:700},
+  lose:{pattern:[18,30,8],cooldown:800}
  };
  const profile=profiles[type];if(!profile)return;
  const now=Date.now();
- if(now-lastHapticAt<48||now-(hapticLast.get(type)||0)<profile.cooldown)return;
+ if(now-lastHapticAt<75||now-(hapticLast.get(type)||0)<profile.cooldown)return;
  try{
   if(root.navigator.vibrate(profile.pattern)===false)return;
   lastHapticAt=now;hapticLast.set(type,now);
