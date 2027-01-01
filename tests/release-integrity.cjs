@@ -87,6 +87,12 @@ test('native home obeys hidden state and removes unused resident styling',()=>{
  assert.ok(!read('desk.js').toString('utf8').includes('s.innerHTML=propHTML'));
 });
 
+test('legacy service worker serves the current updater instead of a dead-end placeholder',()=>{
+ const sw=read('sw.js').toString('utf8'),home=read('index.html').toString('utf8');
+ assert.ok(sw.includes("if(legacy.test(a.cache)&&name==='update.js'){e.respondWith(fetch(q,{cache:'no-store'}));return;}"));
+ assert.ok(home.includes('VERSION / '+m.version));
+});
+
 test('device haptics default ON, persist the setting, and safely no-op when unsupported or disabled',()=>{
  const app=read('app.js').toString('utf8'),ui=read('ui41.js').toString('utf8');
  assert.ok(app.includes('haptics:true'),'haptics must be enabled in the default settings');
