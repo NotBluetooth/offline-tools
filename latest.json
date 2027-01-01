@@ -1,9 +1,9 @@
 {
-  "version": "4.3.26",
-  "manifestHash": "8518329f45b1d542e76753b545e59f340cb4530293bc3b119ea2a5b2ddbe51dc",
+  "version": "4.3.27",
+  "manifestHash": "3d09178cdd65eff7b65f7ce7f5d3785289607af430b670c828e69a715cca9989",
   "releaseNotes": [
-    "旧バージョンで更新通知が届かない問題を修正。",
-    "旧版のサービスワーカーから最新の更新確認処理へ移行できるよう改善。",
-    "ホーム画面のバージョン表示を4.3.26に統一。"
+    "STAR COREに振動のON/OFFとテスト操作を追加。",
+    "iPhoneネイティブ版にiOSの触覚フィードバックを接続。",
+    "AndroidのWeb振動APIは従来どおり利用可能。iPhoneのSafari／ホーム画面版では任意の振動に非対応です。"
   ]
 }
