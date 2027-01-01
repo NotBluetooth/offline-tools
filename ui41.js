@@ -10,8 +10,8 @@ root.classList.add('ui41');root.dataset.ui41Page=route;
 function motionMode(motion,low,reduced,choice,hidden,emergency){return motion==='off'||reduced||hidden||emergency?'off':low||choice==='calm'?'calm':'rich'}
 
 const hapticProfiles=Object.freeze({
- tap:{pattern:8,cooldown:55},
- toggle:{pattern:12,cooldown:85},
+ tap:{pattern:8,cooldown:110},
+ toggle:{pattern:12,cooldown:160},
  test:{pattern:22,cooldown:0}
 });
 let lastHapticAt=0;
@@ -27,7 +27,7 @@ function triggerHaptic(kind='tap',target=null){
  const profile=hapticProfiles[kind];
  if(!profile||!hapticsEnabled()||!hapticsSupported()||document.hidden||hapticsBlocked(target))return false;
  const now=Date.now();
- if(now-lastHapticAt<45||now-(hapticGroups.get(kind)||0)<profile.cooldown)return false;
+ if(now-lastHapticAt<80||now-(hapticGroups.get(kind)||0)<profile.cooldown)return false;
  try{
   const accepted=root.navigator.vibrate(profile.pattern);
   if(accepted===false)return false;
