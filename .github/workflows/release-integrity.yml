@@ -10,6 +10,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node --test tests/ios-haptics-bridge.cjs tests/mobile-haptics.cjs
       - run: node --test tests/starcore-combat-feedback54.cjs
       - run: node tests/starcore-arcade437.cjs
       - run: node --test tests/release-integrity.cjs
