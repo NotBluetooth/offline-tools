@@ -6,6 +6,7 @@ on:
       - 'ui41.js'
       - 'starcore-combat-feedback54.js'
       - 'tests/ios-haptics-bridge.cjs'
+      - 'tests/mobile-haptics.cjs'
       - '.github/workflows/ios-native-haptics.yml'
   pull_request:
     paths:
