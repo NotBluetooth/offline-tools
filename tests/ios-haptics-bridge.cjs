@@ -32,7 +32,7 @@ test('Android Web Vibration API remains supported as a fallback',()=>{
  assert.equal(api.isNative(),false);
  assert.equal(api.supported(),true);
  assert.equal(api.play('stage'),true);
- assert.deepEqual(patterns,[[12,24,12]]);
+ assert.equal(JSON.stringify(patterns),JSON.stringify([[12,24,12]]));
 });
 
 test('unsupported browsers safely return false',()=>{
