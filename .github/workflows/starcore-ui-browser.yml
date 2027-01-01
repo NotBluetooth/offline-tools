@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --ignore-scripts playwright-core@1.51.1
-      - run: node --test tests/game-viewport.test.cjs tests/arcade44.cjs tests/shogi43.cjs
+      - run: node --test tests/mobile-haptics.cjs tests/game-viewport.test.cjs tests/arcade44.cjs tests/shogi43.cjs
       - if: matrix.engine == 'webkit'
         run: npx playwright-core install --with-deps webkit
       - run: node tests/starcore-ui55-browser.cjs
