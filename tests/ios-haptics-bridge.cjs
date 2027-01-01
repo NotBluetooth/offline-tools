@@ -13,6 +13,9 @@ test('iOS wrapper builds a WKWebView and registers the haptics message handler',
  assert.match(swift,/WKScriptMessageHandler/);
  assert.match(swift,/message\.frameInfo\.isMainFrame/);
  assert.match(swift,/message\.frameInfo\.securityOrigin\.host/);
+ assert.match(swift,/runJavaScriptAlertPanelWithMessage/);
+ assert.match(swift,/runJavaScriptConfirmPanelWithMessage/);
+ assert.match(swift,/runJavaScriptTextInputPanelWithPrompt/);
 });
 
 test('native haptics accept only the documented event set and map to UIKit feedback',()=>{
