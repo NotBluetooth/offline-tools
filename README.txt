@@ -1,4 +1,4 @@
-OFFLINE Ver.4.3.25 COMPLETE
+OFFLINE Ver.4.3.27 COMPLETE
 
 Extract this ZIP and overwrite the existing offline-tools repository files. Commit and Push. No command scripts are required. Keep the existing .git directory and browser storage. All previous games and audio are retained.
 
@@ -18,4 +18,10 @@ Online update: private friend codes are four numeric digits (0001-9999), not aut
 
 4.3.20: STAR CORE now links combat, movement, item, defense, reward, stage and result cues to bounded animations. Frontline and Turbo Rally add battle, recovery, knockout, countdown, drift, boost, shield, pickup, ranking and finish feedback. Existing offline sounds are reused; mute and reduced-motion preferences are respected.
 
-4.3.25: Added optional smartphone haptic feedback to touch controls and STAR CORE combat events. Haptics can be disabled in settings. Devices and browsers without the Vibration API remain unaffected. SOS text display continues to use no sound, vibration or flashing.
+OFFLINE 4.3.27
+
+- iOS用WKWebViewアプリを追加し、iPhoneのネイティブ触覚フィードバックに対応。
+- 通常UIとSTAR COREの操作・戦闘イベントを、アプリ内のネイティブ触覚エンジンへ接続。
+- SafariなどWebブラウザーでは従来どおり非対応を正しく判定し、未対応環境で振動したように表示しない。
+- Android等では window.navigator.vibrate を使うよう共通判定を修正。
+- iOSアプリは署名・インストールが必要。Safari単体では任意振動しない。
