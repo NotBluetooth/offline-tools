@@ -1,6 +1,6 @@
 {
   "version": "4.3.27",
-  "manifestHash": "93830539d4cb255912b23afba6de8cd3907ef855b72181230551078c04b2f5c0",
+  "manifestHash": "3a649b75cbd925bdcb7741eddb99441f3f055c3b9eb757b4dfd0d576c13ba2d9",
   "releaseNotes": [
     "STAR COREに振動のON/OFFとテスト操作を追加。",
     "iPhoneネイティブ版にiOSの触覚フィードバックを接続。",
