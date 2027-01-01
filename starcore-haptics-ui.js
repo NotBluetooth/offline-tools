@@ -3,6 +3,9 @@
  const key='offline-settings-v18';
  const host=document.querySelector('#starGame .utility');
  if(!host||host.querySelector('.sc-haptics-entry'))return;
+ const style=document.createElement('style');
+ style.textContent='#starGame .sc-haptics-entry{position:relative;display:inline-flex;align-items:center;visibility:visible}#starGame .sc-haptics-open{min-height:34px;padding:5px 8px;border:1px solid #54728c;border-radius:8px;background:#172b3e;color:#f2f8ff;font:inherit;font-size:11px}#starGame .sc-haptics-panel{position:absolute;z-index:30;top:calc(100% + 8px);right:0;width:min(270px,calc(100vw - 24px));display:grid;gap:10px;padding:12px;border:1px solid #54728c;border-radius:12px;background:#101e32;color:#f2f8ff;box-shadow:0 8px 24px #0009;text-align:left}#starGame .sc-haptics-panel[hidden]{display:none!important}#starGame .sc-haptics-panel label{display:flex;align-items:center;gap:9px;font-size:13px}#starGame .sc-haptics-panel input{width:20px;height:20px}#starGame .sc-haptics-panel button{min-height:38px;border:1px solid #54728c;border-radius:8px;background:#23465b;color:#fff;font:inherit}#starGame .sc-haptics-panel p{margin:0;color:#b8cfdf;font-size:12px;line-height:1.5}#starGame.touchMode[data-mode="menu"] .utility .sc-haptics-entry{visibility:visible}';
+ document.head.append(style);
  function readPrefs(){
   try{const value=JSON.parse(root.localStorage.getItem(key)||'{}');return value&&typeof value==='object'?value:{}}catch{return {}}
  }
