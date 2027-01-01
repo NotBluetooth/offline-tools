@@ -94,3 +94,10 @@ test('release version is synchronized across the updater and visible launchers',
  assert.ok(games.includes('Ver.4.3.25'));
  assert.ok(update.includes("const CURRENT='4.3.25'"));
 });
+
+test('installer embeds the exact current updater and release version',()=>{
+ const install=read('install.html');
+ const update=read('update.js');
+ assert.ok(install.includes(update.trim()));
+ assert.ok(install.includes('更新ページの版：4.3.25（'));
+});
