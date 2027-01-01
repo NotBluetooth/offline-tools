@@ -87,6 +87,19 @@ test('native home obeys hidden state and removes unused resident styling',()=>{
  assert.ok(!read('desk.js').toString('utf8').includes('s.innerHTML=propHTML'));
 });
 
+test('device haptics default ON, persist the preference, expose a test control, and safely no-op when unsupported',()=>{
+ const app=read('app.js').toString('utf8'),ui=read('ui41.js').toString('utf8'),combat=read('starcore-combat-feedback54.js').toString('utf8');
+ assert.ok(app.includes('haptics:true'),'haptics must be enabled by default');
+ assert.ok(app.includes("check('haptics','スマホの振動を有効にする')"));
+ assert.ok(app.includes('id="testHaptics"'),'settings must expose a user-initiated test control');
+ assert.ok(app.includes("h.test()"),'test control must call the haptics API');
+ assert.ok(ui.includes('root.OfflineHaptics=Object.freeze'),'the shared haptics API must be exposed');
+ assert.ok(ui.includes("typeof root.navigator?.vibrate==='function'"),'unsupported browsers must no-op');
+ assert.ok(ui.includes('target.id===\'showSOS\''),'SOS controls must not vibrate');
+ assert.ok(combat.includes("prefs.haptics===false"),'combat haptics must respect the setting');
+ assert.ok(combat.includes('function hapticFeedback(kind,name)'),'combat events must have distinct feedback');
+});
+
 // Also guard the actual launcher renderer and its data/route compatibility.
 require('./atelier-studio.cjs');
 
