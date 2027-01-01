@@ -25,7 +25,7 @@ self.addEventListener('fetch',e=>{
  e.respondWith((async()=>{
   const a=await current();if(a){
    // Legacy cached pages can reach the migration page without deleting their saved data.
-   if(legacy.test(a.cache)&&name==='update.js')return new Response(`(()=>{const b=document.getElementById('updateCheck'),s=document.getElementById('updateStatus');if(!b||!s)return;s.textContent='更新データがあります';b.addEventListener('click',()=>{if(confirm('Wi-Fiに接続し、モバイルデータ通信をオフにしてから更新しますか？'))location.href='install.html?setup=1'})})();`,{headers:{'Content-Type':'application/javascript; charset=utf-8'}});
+   if(legacy.test(a.cache)&&name==='update.js'){e.respondWith(fetch(q,{cache:'no-store'}));return;}
    const c=await caches.open(a.cache);const r=await c.match(q,{ignoreSearch:true});if(r){const range=q.headers.get('range');return range&&/\.mp3$/i.test(name)?sliceAudio(r,range):r;}}
   // Explicit online API calls are not app-update traffic.
   if(name.startsWith('api/match/'))return fetch(q);
