@@ -1,0 +1,36 @@
+name: iOS simulator build
+
+on:
+  pull_request:
+    paths:
+      - "ios/**"
+      - "haptics-bridge.js"
+      - "starcore-haptics-ui.js"
+      - "ui41.js"
+      - "starcore-combat-feedback54.js"
+      - ".github/workflows/ios-simulator-build.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - "haptics-bridge.js"
+      - "starcore-haptics-ui.js"
+      - "ui41.js"
+      - "starcore-combat-feedback54.js"
+      - ".github/workflows/ios-simulator-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build iOS Simulator app
+        run: |
+          xcodebuild \
+            -project ios/OFFLINE.xcodeproj \
+            -scheme OFFLINE \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build
