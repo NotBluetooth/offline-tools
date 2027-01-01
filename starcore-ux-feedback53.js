@@ -7,19 +7,13 @@ app.dataset.sc53UxReady='1';
 const reduced=typeof root.matchMedia==='function'?root.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false,addEventListener(){}};
 const lastFeedback=new WeakMap();
 let lastPanel=null,lastFirst=null,lastMode=app.dataset.mode||'';
-let observer=null,modeObserver=null,disposed=false,lastHapticAt=0;
+let observer=null,modeObserver=null,disposed=false;
 const motionAllowed=()=>{
  if(disposed||doc.hidden||reduced.matches)return false;
  try{return typeof bridge.effectsLevel!=='function'||Number(bridge.effectsLevel())>0}catch{return false}
 };
 function playUi(){try{bridge.playUi?.()}catch{/* Sound failure must never interrupt a control. */}}
-function hapticUi(){
- if(disposed||doc.hidden||typeof root.navigator?.vibrate!=='function')return;
- let prefs={};try{prefs=JSON.parse(root.localStorage?.getItem('offline-settings-v18')||'{}')}catch{return}
- if(prefs.haptics===false)return;
- const now=Date.now();if(now-lastHapticAt<65)return;
- try{if(root.navigator.vibrate(9)!==false)lastHapticAt=now}catch{/* Haptics are optional and must never interrupt gameplay. */}
-}
+
 function gameplayControl(button){
  return button.matches('[data-key],[data-ui="sound"],[data-act^="listen-"]')||
   !!button.closest('.actions,.stickZone,.pad,.ft-guest-pad,.ft-guest-toolbar,[data-sc53-no-ux]');
@@ -39,7 +33,6 @@ function feedback(button){
  const now=Date.now(),previous=lastFeedback.get(button)||0;
  if(now-previous<145)return;
  lastFeedback.set(button,now);
- if(!button.matches('[data-haptic="off"]'))hapticUi();
  playUi();
  pulse(button);
 }
