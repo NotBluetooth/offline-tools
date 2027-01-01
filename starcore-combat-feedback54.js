@@ -29,9 +29,12 @@ function category(name){
  return null;
 }
 function hapticFeedback(kind,name){
- if(!kind||doc.hidden||typeof root.navigator?.vibrate!=='function')return;
+ if(!kind||doc.hidden)return;
  let prefs={};try{prefs=JSON.parse(root.localStorage?.getItem('offline-settings-v18')||'{}')}catch{return}
  if(prefs.haptics===false)return;
+ const native=root.webkit?.messageHandlers?.offlineHaptics;
+ const vibration=typeof root.navigator?.vibrate==='function';
+ if(!native&& !vibration)return;
  const type=/^(lose|ko433)/.test(name)?'lose':kind;
  const profiles={
   impact:{pattern:15,cooldown:180},
@@ -45,7 +48,8 @@ function hapticFeedback(kind,name){
  const now=Date.now();
  if(now-lastHapticAt<75||now-(hapticLast.get(type)||0)<profile.cooldown)return;
  try{
-  if(root.navigator.vibrate(profile.pattern)===false)return;
+  if(native)native.postMessage({type});
+  else if(root.navigator.vibrate(profile.pattern)===false)return;
   lastHapticAt=now;hapticLast.set(type,now);
  }catch{/* Unsupported haptics never affect the game loop. */}
 }
