@@ -70,6 +70,12 @@ test('automatic metadata check defaults ON; explicit OFF persists; download stil
  assert.ok(update.includes("window.addEventListener('online',auto)"));assert.ok(update.includes("window.addEventListener('pageshow',auto)"));assert.ok(update.includes("document.addEventListener('visibilitychange',auto)"));
 });
 
+test('legacy service worker serves the current updater instead of a dead-end placeholder',()=>{
+ const sw=read('sw.js').toString('utf8'),home=read('index.html').toString('utf8');
+ assert.ok(sw.includes("if(legacy.test(a.cache)&&name==='update.js'){e.respondWith(fetch(q,{cache:'no-store'}));return;}"));
+ assert.ok(home.includes('VERSION / '+m.version));
+});
+
 test('native home removes resident assets and preserves profile customization',()=>{
  const home=read('index.html').toString('utf8'),profile=read('profile.html').toString('utf8'),controller=read('living-desk422.js').toString('utf8'),custom=read('desk78.js').toString('utf8');
  assert.ok(!/resident87|desk41-resident|desk78Companion|机の住人/.test(home+controller+custom));
