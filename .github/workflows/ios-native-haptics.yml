@@ -1,0 +1,35 @@
+name: iOS native haptics build
+on:
+  push:
+    paths:
+      - 'ios/**'
+      - 'ui41.js'
+      - 'starcore-combat-feedback54.js'
+      - 'tests/ios-haptics-bridge.cjs'
+      - '.github/workflows/ios-native-haptics.yml'
+  pull_request:
+    paths:
+      - 'ios/**'
+      - 'ui41.js'
+      - 'starcore-combat-feedback54.js'
+      - 'tests/ios-haptics-bridge.cjs'
+      - '.github/workflows/ios-native-haptics.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ios-haptics-bridge.cjs tests/mobile-haptics.cjs
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate --spec ios/project.yml --project ios/OFFLINE.xcodeproj
+      - name: Build iOS Simulator app
+        run: xcodebuild -project ios/OFFLINE.xcodeproj -scheme OFFLINE -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
