@@ -1,6 +1,6 @@
 {
   "version": "4.3.25",
-  "manifestHash": "a149d335b1b732aa857ed9cdd303d21f32f8da2a5927b222bef45ec011ef6108",
+  "manifestHash": "1ad69288d59eee6bdab110fb497a14784d0998026ba8fa45c9c3709cd0b68617",
   "releaseNotes": [
     "スマートフォンのボタン操作に短い端末振動を追加（初期設定ON）。",
     "設定画面から振動をOFFにでき、設定は端末内に保存。",
