@@ -1,0 +1,6 @@
+OFFLINE 4.3.27
+
+- STAR COREに振動のON/OFFとテスト操作を追加。
+- iPhoneネイティブ版にUIKitの触覚フィードバックを接続。
+- AndroidのWeb振動APIは従来どおり利用可能。
+- iPhoneのSafari／ホーム画面版では任意の振動に非対応。iPhoneでのゲーム振動にはネイティブ版が必要です。

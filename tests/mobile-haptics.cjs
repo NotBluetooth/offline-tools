@@ -88,17 +88,19 @@ test('STAR CORE routes combat event classes to bounded haptic patterns',()=>{
 });
 
 test('release version is synchronized across the updater and visible launchers',()=>{
+ const version=JSON.parse(read('version.json')).version;
  const index=read('index.html');
  const games=read('games.html');
  const update=read('update.js');
- assert.ok(index.includes('VERSION / 4.3.25'));
- assert.ok(games.includes('Ver.4.3.25'));
- assert.ok(update.includes("const CURRENT='4.3.25'"));
+ assert.ok(index.includes('VERSION / '+version));
+ assert.ok(games.includes('Ver.'+version));
+ assert.ok(update.includes("const CURRENT='"+version+"'"));
 });
 
 test('installer embeds the exact current updater and release version',()=>{
+ const version=JSON.parse(read('version.json')).version;
  const install=read('install.html');
  const update=read('update.js');
  assert.ok(install.includes(update.trim()));
- assert.ok(install.includes('更新ページの版：4.3.25（'));
+ assert.ok(install.includes('更新ページの版：'+version+'（'));
 });
