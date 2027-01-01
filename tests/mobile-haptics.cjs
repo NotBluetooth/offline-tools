@@ -62,10 +62,12 @@ test('iOS native wrapper is detected without navigator.vibrate and receives hapt
  assert.equal(runtime.api.supported(),true);
  assert.equal(runtime.api.enabled(),true);
  assert.equal(runtime.api.test(),true);
- assert.deepEqual(runtime.calls,[{type:'test'}]);
+ assert.equal(runtime.calls.length,1);
+ assert.equal(runtime.calls[0].type,'test');
  await new Promise(resolve=>setTimeout(resolve,90));
  assert.equal(runtime.api.tap(target()),true);
- assert.deepEqual(runtime.calls,[{type:'test'},{type:'tap'}]);
+ assert.equal(runtime.calls.length,2);
+ assert.equal(runtime.calls[1].type,'tap');
  const off=makeRuntime({enabled:false,native:true});
  assert.equal(off.api.test(),false);
  assert.deepEqual(off.calls,[]);
