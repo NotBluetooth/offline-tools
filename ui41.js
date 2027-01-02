@@ -55,7 +55,7 @@ function tapHaptic(target){
  const toggle=target.matches('input[type="checkbox"],input[type="radio"],select,[role="switch"]');
  return triggerHaptic(toggle?'toggle':'tap',target);
 }
-root.OfflineHaptics=Object.freeze({
+window.OfflineHaptics=Object.freeze({
  supported:hapticsSupported,
  enabled:hapticsEnabled,
  test:()=>iosNativeSwitchHaptics?(hapticsEnabled()&&lastNativeHapticTarget===$('testHaptics')&&Date.now()-lastNativeHapticAt<1500):triggerHaptic('test'),
